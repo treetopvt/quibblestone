@@ -20,8 +20,8 @@ safety applies to pack content exactly as it does to base content).
 | Story | Issue | Title | Status |
 |---|---|---|---|
 | 01 | #75 | Pack catalog model + Guardian's Vault browser | Not Started |
-| 02 | #76 | Free-vs-locked gating | Not Started |
-| 03 | #77 | First themed packs (seed content) | Not Started |
+| 02 | #76 | Free-vs-locked gating | In Progress |
+| 03 | #77 | First themed packs (seed content) | In Progress |
 
 ## Dependencies
 - template-model (a pack is a curated grouping of templates; it reuses the
@@ -106,3 +106,10 @@ safety applies to pack content exactly as it does to base content).
 - 2026-07-07: Correction to the first entry above: the three stories did not
   stay at Issue "TBD" - issues #75/#76/#77 were filed 2026-07-01 (see the
   Stories table).
+- 2026-12-24: Stories 02 and 03 started with one pack, Spooky (12 tales). Differences from
+  the plan above: the pack's text is an embedded server file
+  (`api/src/Content/Packs/spooky.json`), not Table Storage, so it ships and is tested with
+  the code and never enters the public web bundle. The gate is
+  `StoryPackAccess.MayPlay`, applied in `GameHub.StartRound` for rooms and
+  `GET /api/packs` for solo. An unlocked pack simply joins the random pool. Still open:
+  the Vault browser (01), choosing a pack to play from, and the Holiday and Road-Trip packs.

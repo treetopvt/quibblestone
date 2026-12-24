@@ -790,6 +790,12 @@ else
 // SECRETS, never committed / never VITE_*, AC-01). Registered as a singleton so the
 // checkout service and webhook handler share one bound instance.
 var stripeOptions = builder.Configuration.GetSection(StripeOptions.SectionName).Get<StripeOptions>() ?? new StripeOptions();
+// Never sell what we cannot remember selling: see BillingStorageGuard.
+var billingDisabledForStorage = BillingStorageGuard.MustDisable(stripeOptions, builder.Environment.IsDevelopment(), entitlementsConnectionString);
+if (billingDisabledForStorage)
+{
+    stripeOptions = new StripeOptions();
+}
 builder.Services.AddSingleton(stripeOptions);
 
 // billing-entitlements/06 (live/test mode toggle): the persisted active-mode flag,
@@ -1283,6 +1289,13 @@ builder.Services.AddCors(options =>
 });
 
 var app = builder.Build();
+
+if (billingDisabledForStorage)
+{
+    app.Logger.LogError(
+        "Billing is OFF: Stripe is configured but {Setting} is not, so purchases would be lost at the next restart.",
+        BillingStorageGuard.StorageSetting);
+}
 
 // --- HTTP request pipeline ----------------------------------------------------
 

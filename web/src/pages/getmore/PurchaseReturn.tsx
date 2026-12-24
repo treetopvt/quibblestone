@@ -43,7 +43,7 @@ export function PurchaseReturn({ outcome, item }: PurchaseReturnProps) {
       <Banner
         icon="circle-info"
         color="gold"
-        text="Thank you! Your unlock is taking a little longer than usual. If you paid, it is safe: open Account in a few minutes, sign in, and choose Play with these on this device."
+        text="Thank you! Your unlock is taking a little longer than usual. If you paid, it is safe: open Account in a few minutes, sign in, and choose Use on this device."
       />
     );
   }

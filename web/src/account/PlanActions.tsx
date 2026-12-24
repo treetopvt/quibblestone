@@ -66,7 +66,7 @@ export function PlanActions({ credential, entitlements }: PlanActionsProps) {
           onClick={() => void handleUseHere()}
           startIcon={<FontAwesomeIcon icon="play" style={{ width: 16, height: 16 }} />}
         >
-          Play with these on this device
+          Use on this device
         </Button>
       )}
       {hasSubscription && (
