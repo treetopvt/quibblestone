@@ -1,0 +1,139 @@
+// ----------------------------------------------------------------------------
+//  StoryWriter - asks the AI for ONE story and hands back a valid draft or nothing
+//  (ai-content-factory/01).
+//
+//  CONSUMES THE GATE, DOES NOT FORK IT: the call goes through GatedAiCompletionClient,
+//  so the quota, the monthly spend cap, cost attribution and line-by-line moderation
+//  all apply exactly as they do for the word-bank jumble.
+//
+//  ALL OR NOTHING: for a jumble, dropping one unsafe word is fine. For a story, a
+//  dropped line is a hole in a sentence, and a story that needed censoring is not one
+//  to polish. If moderation dropped anything, or the script breaks a rule, the whole
+//  story is discarded.
+//
+//  Prose: hyphens / colons / parentheses, never em dashes.
+// ----------------------------------------------------------------------------
+
+using QuibbleStone.Api.Ai;
+
+namespace QuibbleStone.Api.Content.Factory;
+
+/// <summary>How one attempt at a story ended.</summary>
+public enum StoryWriteOutcome
+{
+    /// <summary>A valid, moderated story came back.</summary>
+    Written,
+
+    /// <summary>The reply was unsafe or malformed and was thrown away. Another try may work.</summary>
+    Discarded,
+
+    /// <summary>The gate said no (spend cap, quota, or AI unavailable). Another try will not help.</summary>
+    Unavailable,
+}
+
+/// <summary>The result of <see cref="StoryWriter.WriteAsync"/>. Draft is set only when Written.</summary>
+public sealed record StoryWriteResult(StoryWriteOutcome Outcome, StoryDraft? Draft, string ModelId);
+
+/// <summary>Generates single stories through the AI cost gate. Stateless singleton.</summary>
+public sealed class StoryWriter
+{
+    /// <summary>The cost-attribution tag for every story call.</summary>
+    public const string FeatureTag = "story-batch";
+
+    // A ten-blank story with a word bank runs about 1,300 tokens. The headroom is free
+    // (billing is on actual tokens) and still bounds the worst case to half a cent.
+    private const int MaxOutputTokens = 2_400;
+
+    // Background work nobody is waiting on, so it can outlast the player-facing default.
+    private const int TimeoutSeconds = 60;
+
+    private const string FormatRules =
+        """
+        Write one story in exactly this line format, with nothing before or after it:
+        TITLE: a short, silly title
+        THEMES: one to three single-word themes, separated by commas
+        TEXT: story text up to the first blank
+        BLANK: category :: prompt for the player :: short extra hint :: word, word, word
+        TEXT: story text up to the next blank
+        (keep alternating TEXT and BLANK, and finish with a TEXT line that lands the joke)
+        BANK: category :: word, word, word, word, word
+
+        Rules:
+        - Use 7 to 9 blanks. Categories: adjective, noun, plural-noun, verb, name, place, exclamation, number.
+        - Write one BANK line for every category you used, with exactly five words each.
+        - Players fill the blanks without seeing the story, so a prompt must never give the plot away.
+        - The sentence must still read correctly with any word of that category. Never put "a" or "an" right before a blank.
+        - For a verb blank, say which form you need in the prompt, for example "an action word ending in -ing".
+        - Never use :: inside a field, and never use a comma inside an example word.
+        - No real people, brands, songs, films or book characters.
+        """;
+
+    private readonly GatedAiCompletionClient _gate;
+    private readonly ILogger<StoryWriter> _logger;
+
+    public StoryWriter(GatedAiCompletionClient gate, ILogger<StoryWriter> logger)
+    {
+        _gate = gate;
+        _logger = logger;
+    }
+
+    /// <summary>Writes one story, or reports why there is none. Never throws on a provider fault.</summary>
+    /// <param name="theme">An optional, already-sanitized theme.</param>
+    /// <param name="familySafe">The age tier: true for all-ages, false for teen-plus.</param>
+    /// <param name="avoidTitles">Titles already written in this batch, so the stories differ.</param>
+    /// <param name="meterKey">The batch key the gate meters quota and cost against.</param>
+    public async Task<StoryWriteResult> WriteAsync(
+        string? theme,
+        bool familySafe,
+        IReadOnlyList<string> avoidTitles,
+        string meterKey,
+        CancellationToken cancellationToken = default)
+    {
+        var request = new AiCompletionRequest(
+            BuildSystemInstruction(familySafe),
+            BuildPrompt(theme, avoidTitles),
+            MaxOutputTokens,
+            TimeoutSeconds);
+
+        var reply = await _gate.CompleteGatedAsync(request, meterKey, FeatureTag, familySafe, cancellationToken);
+        if (!reply.IsAvailable)
+        {
+            return new StoryWriteResult(StoryWriteOutcome.Unavailable, null, string.Empty);
+        }
+
+        if (reply.DroppedItems > 0)
+        {
+            _logger.LogInformation("Story discarded: moderation dropped {Count} line(s).", reply.DroppedItems);
+            return new StoryWriteResult(StoryWriteOutcome.Discarded, null, reply.ModelId);
+        }
+
+        var parsed = StoryScript.Parse(string.Join('\n', reply.Output));
+        if (parsed.Draft is null)
+        {
+            _logger.LogInformation("Story discarded: {Reason}", parsed.Error);
+            return new StoryWriteResult(StoryWriteOutcome.Discarded, null, reply.ModelId);
+        }
+
+        return new StoryWriteResult(StoryWriteOutcome.Written, parsed.Draft, reply.ModelId);
+    }
+
+    private static string BuildSystemInstruction(bool familySafe) =>
+        "You write very short fill-in-the-blank comedy stories for QuibbleStone, a party word game. " +
+        "The humor comes from ordinary situations going absurdly wrong. " +
+        (familySafe
+            ? "Players include young children: everything must be wholesome and kind, with no violence, weapons, " +
+              "scares, romance, alcohol, insults or bathroom humor beyond a gentle burp. "
+            : "The players are adults and older teens: cheeky, PG-13 everyday humor is welcome (dating, work, parties), " +
+              "but no slurs, hate, drugs, or anything explicit or graphic. ") +
+        FormatRules;
+
+    private static string BuildPrompt(string? theme, IReadOnlyList<string> avoidTitles)
+    {
+        var prompt = string.IsNullOrEmpty(theme)
+            ? "Write a story about any everyday situation you like."
+            : $"Write a story on the theme: {theme}.";
+        return avoidTitles.Count == 0
+            ? prompt
+            : $"{prompt} Make it clearly different from these: {string.Join("; ", avoidTitles)}.";
+    }
+}
