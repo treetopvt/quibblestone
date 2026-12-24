@@ -133,6 +133,10 @@ public sealed class TableStorageFamilyDeviceTokenStore : IFamilyDeviceTokenStore
         }
     }
 
+    /// <inheritdoc />
+    public Task DeleteAllForAccountAsync(Guid accountId, CancellationToken ct = default) =>
+        TablePartitionEraser.EraseAsync(_table, accountId.ToString(), ct);
+
     // Create the table ONCE (lazy); after the first success the guard skips the round-trip.
     private async Task EnsureTableAsync(CancellationToken ct)
     {

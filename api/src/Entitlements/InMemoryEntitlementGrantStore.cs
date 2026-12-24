@@ -62,4 +62,11 @@ public sealed class InMemoryEntitlementGrantStore : IEntitlementGrantStore
         partition[grant.CapabilityKey] = grant;
         return Task.CompletedTask;
     }
+
+    /// <inheritdoc />
+    public Task DeleteAllForAccountAsync(Guid accountId, CancellationToken ct = default)
+    {
+        _byAccount.TryRemove(accountId, out _);
+        return Task.CompletedTask;
+    }
 }

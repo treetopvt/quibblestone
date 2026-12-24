@@ -196,6 +196,10 @@ public sealed class TableStorageSeatPresetStore : ISeatPresetStore
         }
     }
 
+    /// <inheritdoc />
+    public Task DeleteAllForAccountAsync(Guid accountId, CancellationToken ct = default) =>
+        TablePartitionEraser.EraseAsync(_table, accountId.ToString(), ct);
+
     // Create the table ONCE (lazy); after the first success the guard skips the extra
     // round-trip on every subsequent create.
     private async Task EnsureTableAsync(CancellationToken ct)

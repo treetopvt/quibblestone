@@ -77,4 +77,10 @@ public interface IEntitlementGrantStore
     /// <param name="grant">The lease to persist (capability key, validThrough, source).</param>
     /// <param name="ct">Cancellation for the (storage-bound) write.</param>
     Task PutGrantAsync(Guid accountId, EntitlementGrant grant, CancellationToken ct = default);
+
+    /// <summary>
+    /// Permanently deletes every grant for the account (accounts-identity/11). Idempotent;
+    /// throws on a real storage failure so a deletion is never reported early.
+    /// </summary>
+    Task DeleteAllForAccountAsync(Guid accountId, CancellationToken ct = default);
 }

@@ -104,4 +104,15 @@ public interface IAccountStore
     /// <param name="ct">Cancellation for the (storage-bound) lookup.</param>
     /// <returns>The account if one exists with this id, else null (never created here).</returns>
     Task<Account?> GetByIdAsync(Guid accountId, CancellationToken ct = default);
+
+    /// <summary>
+    /// Permanently deletes the account row and its email index (accounts-identity/11).
+    /// Idempotent: a missing account is a no-op, so an interrupted deletion can simply be
+    /// run again. Throws on a real storage failure, never reporting a deletion that did
+    /// not happen. Erases ONLY the account itself: AccountDeletionService clears
+    /// everything keyed to it first.
+    /// </summary>
+    /// <param name="account">The account to delete (its id and its email index both go).</param>
+    /// <param name="ct">Cancellation for the storage writes.</param>
+    Task DeleteAsync(Account account, CancellationToken ct = default);
 }

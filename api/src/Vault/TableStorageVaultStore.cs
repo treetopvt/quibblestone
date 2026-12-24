@@ -49,10 +49,12 @@
 //  Prose: hyphens / colons / parentheses, never em dashes.
 // ----------------------------------------------------------------------------
 
+using System.Runtime.CompilerServices;
 using System.Text.Json;
 using Azure;
 using Azure.Data.Tables;
 using Microsoft.Extensions.Logging;
+using QuibbleStone.Api.Accounts;
 
 namespace QuibbleStone.Api.Vault;
 
@@ -510,6 +512,75 @@ public sealed class TableStorageVaultStore : IVaultStore
             ClaimCodeExpiresUtc: entity.GetDateTimeOffset("ClaimCodeExpiresUtc") ?? DateTimeOffset.MinValue,
             ClaimCodeFailedAttempts: entity.GetInt32("ClaimCodeFailedAttempts") ?? 0,
             ClaimedUtc: entity.GetDateTimeOffset("ClaimedUtc") ?? DateTimeOffset.MinValue);
+    }
+
+    /// <inheritdoc />
+    public async Task DeleteAllForAccountAsync(Guid accountId, CancellationToken ct = default)
+    {
+        foreach (var claim in await ListClaimsAsync(accountId, ct))
+        {
+            // The claim row is the only thing that ties the vault to the account, so it
+            // goes LAST: if anything before it fails, a retry can still find this vault.
+            await EraseAliasesAsync(claim.VaultId, ct);
+            if (claim.ClaimCode.Length > 0)
+            {
+                await TablePartitionEraser.EraseRowAsync(_table, ClaimCodeIndexPartition, claim.ClaimCode, ct);
+            }
+            await EraseTalesAsync(claim.VaultId, ct);
+            await TablePartitionEraser.EraseRowAsync(_table, claim.VaultId, ClaimRowKey, ct);
+        }
+    }
+
+    // Every claim row held by one account. Claims live in their vault's partition, so
+    // this scans the table: acceptable for a rare, user-initiated deletion.
+    private async Task<List<VaultClaim>> ListClaimsAsync(Guid accountId, CancellationToken ct)
+    {
+        var filter = TableClient.CreateQueryFilter($"RowKey eq {ClaimRowKey} and AccountId eq {accountId.ToString()}");
+        var claims = new List<VaultClaim>();
+        await foreach (var entity in QueryOrEmptyAsync(filter, ct))
+        {
+            claims.Add(ClaimFromEntity(entity));
+        }
+        return claims;
+    }
+
+    private async Task EraseAliasesAsync(string vaultId, CancellationToken ct)
+    {
+        var filter = TableClient.CreateQueryFilter($"PartitionKey eq {AliasPartition} and CanonicalVaultId eq {vaultId}");
+        await foreach (var alias in QueryOrEmptyAsync(filter, ct))
+        {
+            await TablePartitionEraser.EraseRowAsync(_table, AliasPartition, alias.RowKey, ct);
+        }
+    }
+
+    private async Task EraseTalesAsync(string vaultId, CancellationToken ct)
+    {
+        var filter = TableClient.CreateQueryFilter($"PartitionKey eq {vaultId} and RowKey ne {ClaimRowKey}");
+        await foreach (var tale in QueryOrEmptyAsync(filter, ct))
+        {
+            await TablePartitionEraser.EraseRowAsync(_table, vaultId, tale.RowKey, ct);
+        }
+    }
+
+    // Runs a query, treating a table that was never created as no rows.
+    private async IAsyncEnumerable<TableEntity> QueryOrEmptyAsync(string filter, [EnumeratorCancellation] CancellationToken ct)
+    {
+        await using var rows = _table.QueryAsync<TableEntity>(filter, cancellationToken: ct).GetAsyncEnumerator(ct);
+        while (true)
+        {
+            try
+            {
+                if (!await rows.MoveNextAsync())
+                {
+                    yield break;
+                }
+            }
+            catch (RequestFailedException ex) when (ex.Status == 404)
+            {
+                yield break;
+            }
+            yield return rows.Current;
+        }
     }
 
     // ---- code-index + alias helpers ------------------------------------------

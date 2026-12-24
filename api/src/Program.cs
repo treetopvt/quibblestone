@@ -1007,6 +1007,13 @@ builder.Services.AddSingleton<FamilyDeviceLinkService>();
 // policy claims it); the controller checks this process-wide fixed-window counter first.
 builder.Services.AddSingleton<FamilyDeviceRedeemGlobalThrottle>();
 
+// accounts-identity/11 (account deletion): erases a family account across every store
+// that keys data to it, after ending any live subscription. Both are singletons over the
+// stores registered above; with billing off, the canceller finds nothing to end.
+builder.Services.AddSingleton<IStripeSubscriptionTerminator, StripeSubscriptionTerminator>();
+builder.Services.AddSingleton<ISubscriptionCanceller, SubscriptionCanceller>();
+builder.Services.AddSingleton<AccountDeletionService>();
+
 // platform-devops/08 (AC-07): the single-use magic-link nonce store. Config-presence
 // split mirroring the account store above: WITH a storage connection string
 // (Accounts:StorageConnectionString - a deployed environment) it persists consumed
