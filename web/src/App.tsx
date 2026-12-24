@@ -237,7 +237,7 @@ function GroupReveal({
   onReact,
   isHost,
   goldenGuardianVotedCount,
-  goldenGuardianTotalVoters,
+  presentPlayerCount,
   goldenGuardianResolved,
   goldenGuardianWinningBlankId,
   onCastGoldenGuardianVote,
@@ -252,7 +252,8 @@ function GroupReveal({
   onReact: (type: ReactionType) => void;
   isHost: boolean;
   goldenGuardianVotedCount: number;
-  goldenGuardianTotalVoters: number;
+  /** Everyone in the room: the "M" in "N of M voted", correct before the first vote. */
+  presentPlayerCount: number;
   goldenGuardianResolved: boolean;
   goldenGuardianWinningBlankId: string | null;
   onCastGoldenGuardianVote: (blankId: string) => void;
@@ -359,9 +360,9 @@ function GroupReveal({
 
   // group-play/05 (AC-03): resolve the round's mode to its REVEAL-time surface via
   // the shared registry, restricted to the OFFERED GROUP set (findGroupMode).
-  // Progressive Reveal supplies a paced, word-by-word body (each client paces the
-  // SAME already-broadcast assembled story locally - no new hub message); Classic
-  // Blind / Word Bank supply none, so Reveal renders its default coral body. ANY
+  // Progressive Reveal supplies a slower pace (each client paces the SAME
+  // already-broadcast story locally - no new hub message); Classic Blind / Word
+  // Bank supply none, so Reveal uses its default pace. ANY
   // non-offered id - including a known-but-deferred "progressive-story" (AC-05) -
   // falls back to Classic Blind, so a wire drift renders the safe default, never a
   // Progressive Story reveal surface and never crashes.
@@ -397,7 +398,7 @@ function GroupReveal({
       playAgainLabel="See the round recap"
       onHome={onHome}
       exitAction={{ label: 'Back to home', onClick: onHome }}
-      revealPresentation={revealSurfaces.revealPresentation}
+      revealPaceMs={revealSurfaces.revealPaceMs}
       wordAttribution={wordAttribution}
       saveImageByline={saveImageByline}
       publicShare={publicShare}
@@ -434,7 +435,7 @@ function GroupReveal({
         },
         myVote,
         votedCount: goldenGuardianVotedCount,
-        totalVoters: goldenGuardianTotalVoters,
+        totalVoters: presentPlayerCount,
         winningBlankId: goldenGuardianWinningBlankId ?? undefined,
         // Host-only low-pressure "Reveal the winner" affordance (AC-03).
         onCloseVoting: isHost ? onCloseGoldenGuardianVoting : undefined,
@@ -588,12 +589,12 @@ export default function App() {
     react,
     crownedNickname,
     goldenGuardianVotedCount,
-    goldenGuardianTotalVoters,
     goldenGuardianResolved,
     goldenGuardianWinningBlankId,
     castGoldenGuardianVote,
     closeGoldenGuardianVoting,
     submitWord,
+    skipPlayer,
     remixWord,
     createRoom,
     joinRoom,
@@ -1128,6 +1129,7 @@ export default function App() {
               assignedBlankIndices={assignedBlankIndices}
               collectProgress={collectProgress}
               submitWord={submitWord}
+              onSkipPlayer={isHost ? skipPlayer : undefined}
               crownedNickname={crownedNickname}
               // game-modes/07 AC-03: the AI "Fresh runes" jumble needs the join
               // code (the server resolves it to the room's anonymous InstanceId)
@@ -1158,7 +1160,7 @@ export default function App() {
               onReact={handleReact}
               isHost={isHost}
               goldenGuardianVotedCount={goldenGuardianVotedCount}
-              goldenGuardianTotalVoters={goldenGuardianTotalVoters}
+              presentPlayerCount={room.players.length}
               goldenGuardianResolved={goldenGuardianResolved}
               goldenGuardianWinningBlankId={goldenGuardianWinningBlankId}
               onCastGoldenGuardianVote={castGoldenGuardianVote}

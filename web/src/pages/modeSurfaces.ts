@@ -30,9 +30,8 @@
 //  Contract, not behavior: this module exports no components, no logic - just
 //  a type and one documented default. FillBlank.tsx and Reveal.tsx interpret
 //  each field (render seeContext above the prompt card; replace the free-text
-//  input + spark chips with answerSurface; replace the coral-highlight body
-//  with revealPresentation) - see their own header comments for the render
-//  contract on each slot.
+//  input + spark chips with answerSurface; pace the landing words with
+//  revealPaceMs) - see their own header comments for the contract on each slot.
 // ----------------------------------------------------------------------------
 
 import type { ReactNode } from 'react';
@@ -60,11 +59,11 @@ export interface ModeSurfaces {
    */
   seeContext?: ReactNode;
   /**
-   * Replaces Reveal's default coral-highlight body when supplied - e.g. a
-   * paced, word-by-word reveal for the progressively-reveal mode
-   * (game-modes/06).
+   * Beat in milliseconds between the players' words landing on the Reveal. Omit for the
+   * default pace. The reveal itself is one shared screen for every mode, so voting,
+   * sound and read-aloud work the same everywhere; a mode only sets the tempo.
    */
-  revealPresentation?: ReactNode;
+  revealPaceMs?: number;
 }
 
 /**
@@ -80,3 +79,9 @@ export interface ModeSurfaces {
  * future mode's own ModeSurfaces value is diffed against.
  */
 export const classicBlindSurfaces: ModeSurfaces = {};
+
+/**
+ * Progressive Reveal (game-modes/06): the same reveal as every mode, slowed down so each
+ * word gets its own moment.
+ */
+export const progressiveRevealSurfaces: ModeSurfaces = { revealPaceMs: 1150 };

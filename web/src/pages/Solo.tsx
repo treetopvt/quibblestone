@@ -688,8 +688,8 @@ export function Solo({ onExit, initialFavorite }: SoloProps) {
   const assembled = assembleStory(template, collectionRef.current);
   const filledCount = countFilledWords(collectionRef.current);
   // Classic blind / Word Bank / Progressive Story return {} here (no override),
-  // so Reveal renders its default at-end coral body; Progressive Reveal
-  // supplies revealPresentation to pace the finished story one word at a time.
+  // so Reveal lands words at its default pace; Progressive Reveal slows that
+  // down with revealPaceMs.
   const revealSurfaces = mode.revealSurfaces({ template, assembled });
 
   // replay-remix/02 (AC-02/AC-04/AC-06): the "Remix a word" slot. `blanks` is the
@@ -732,7 +732,7 @@ export function Solo({ onExit, initialFavorite }: SoloProps) {
       onHome={onExit}
       exitAction={{ label: 'Back to home', onClick: onExit }}
       favorite={{ templateId: template.id, title: template.title }}
-      revealPresentation={revealSurfaces.revealPresentation}
+      revealPaceMs={revealSurfaces.revealPaceMs}
       reactionRow={<ReactionRow counts={reactions.counts} selected={reactions.mine} onReact={handleReact} />}
       remix={{ blanks: listRemixableBlanks(assembled, template), onSubmit: handleRemixWord }}
     />

@@ -21,7 +21,7 @@
 //      game-modes/04 AC-06);
 //    - `fillSurfaces` / `revealSurfaces`: factories that turn the round's
 //      runtime context into the ModeSurfaces (answerSurface / seeContext /
-//      revealPresentation) FillBlank / Reveal render through their game-modes/03
+//      revealPaceMs) FillBlank / Reveal render through their game-modes/03
 //      optional slots.
 //
 //  This is CONFIGURATION, not new engine behavior (README section 4 / CLAUDE.md
@@ -61,8 +61,7 @@ import { wordBank } from '../engine/modes/wordBank';
 import type { Blank, Template, WordBankEntry } from '../engine/template';
 import { wordBankSurfaces, type RequestAiJumble } from './fillblank/WordBankAnswer';
 import { progressiveStorySurfaces } from './fillblank/StorySoFarContext';
-import { progressiveRevealSurfaces } from './reveal/ProgressiveRevealPresentation';
-import { classicBlindSurfaces, type ModeSurfaces } from './modeSurfaces';
+import { classicBlindSurfaces, progressiveRevealSurfaces, type ModeSurfaces } from './modeSurfaces';
 
 /**
  * The runtime context a mode needs to build its FILL-time surfaces
@@ -95,7 +94,7 @@ export interface FillContext {
   requestAiJumble?: RequestAiJumble;
 }
 
-/** The runtime context a mode needs to build its REVEAL-time surface (revealPresentation). */
+/** The runtime context a mode needs to build its REVEAL-time surface (revealPaceMs). */
 export interface RevealContext {
   template: Template;
   /** The already-complete assembled story (Progressive Reveal paces this; never a partial). */
@@ -118,7 +117,7 @@ export interface GameMode {
   eligibleTemplates: (library: readonly Template[], familySafeOn: boolean) => Template[];
   /** Builds the FillBlank surfaces (answerSurface / seeContext) for the current blank. */
   fillSurfaces: (ctx: FillContext) => ModeSurfaces;
-  /** Builds the Reveal surface (revealPresentation) for the finished story. */
+  /** Builds the Reveal surface (revealPaceMs) for the finished story. */
   revealSurfaces: (ctx: RevealContext) => ModeSurfaces;
 }
 
@@ -178,7 +177,7 @@ export const GAME_MODES: readonly GameMode[] = [
     icon: 'star',
     eligibleTemplates: selectFamilySafe,
     fillSurfaces: () => classicBlindSurfaces,
-    revealSurfaces: ({ template, assembled }) => progressiveRevealSurfaces({ template, assembled }),
+    revealSurfaces: () => progressiveRevealSurfaces,
   },
 ];
 

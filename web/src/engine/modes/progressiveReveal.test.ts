@@ -13,10 +13,8 @@
 //       the mode-agnostic collection path for THIS mode too, and that the
 //       reveal's pacing never introduces a second, unfiltered path (AC-05).
 //    3. `buildRevealParts` is reused unmodified against a complete
-//       AssembledStory, and the pure pacing helper
-//       (howManyWordsRevealedAtStep, from ProgressiveRevealPresentation.tsx)
-//       reveals words in body order, never exceeds the total word count, and
-//       ends at the full set once every step has elapsed (AC-02/AC-03/AC-04).
+//       AssembledStory. The pacing itself is shared by every mode and covered
+//       by pages/reveal/useCarvePacing.test.tsx (AC-02/AC-03/AC-04).
 // ----------------------------------------------------------------------------
 
 import { describe, expect, it } from 'vitest';
@@ -25,7 +23,6 @@ import { collectWord, createCollection, type SafetyCheck } from '../engine';
 import { assemble } from '../assemble';
 import { blank, text, type Template } from '../template';
 import { buildRevealParts } from '../../pages/revealParts';
-import { howManyWordsRevealedAtStep } from '../../pages/reveal/ProgressiveRevealPresentation';
 
 const template: Template = {
   id: 'wobbly-wizard',
@@ -110,21 +107,5 @@ describe('progressiveReveal', () => {
       { kind: 'word', word: 'sock', blankId: 'blank-2', playerSessionId: 'p2' },
       { kind: 'text', text: '.' },
     ]);
-  });
-
-  it('paces words in body order, never exceeding the total, and ends at the full set (AC-02/AC-03)', () => {
-    const assembled = assemble(template, [
-      { playerSessionId: 'p1', word: 'gigantic' },
-      { playerSessionId: 'p2', word: 'sock' },
-    ]);
-    const parts = buildRevealParts(template, assembled);
-
-    expect(howManyWordsRevealedAtStep(parts, -1)).toBe(0);
-    expect(howManyWordsRevealedAtStep(parts, 0)).toBe(0);
-    expect(howManyWordsRevealedAtStep(parts, 1)).toBe(1);
-    expect(howManyWordsRevealedAtStep(parts, 2)).toBe(2);
-    // Once every word part has been revealed, further steps do not exceed
-    // the total (the final state matches the default reveal exactly).
-    expect(howManyWordsRevealedAtStep(parts, 99)).toBe(2);
   });
 });
