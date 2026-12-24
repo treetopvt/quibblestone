@@ -70,7 +70,9 @@ jobs:
   # broken build or a failing unit test never pays for a full-stack e2e run.
   e2e:
     name: E2E (Playwright, full stack)
-    runs-on: ubuntu-latest
+    # Pinned, not `ubuntu-latest`: that label now means 26.04, which the pinned
+    # Playwright (1.56.1) cannot install Chromium on. Unpin when Playwright moves.
+    runs-on: ubuntu-24.04
     needs: [api, web]
     # A genuine hang (e.g. the hub never comes up) fails here within minutes
     # instead of exhausting the whole run's budget.
