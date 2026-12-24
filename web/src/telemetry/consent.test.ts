@@ -33,7 +33,8 @@ describe('isConsentChoice', () => {
 });
 
 describe('effectiveConsent', () => {
-  it('resolves an unchosen player to the documented default token', () => {
+  it('is opt-in: a player who has not chosen is never measured', () => {
+    expect(ANALYTICS_DEFAULT_CONSENT).toBe('denied');
     expect(effectiveConsent('unset')).toBe(ANALYTICS_DEFAULT_CONSENT);
   });
 
