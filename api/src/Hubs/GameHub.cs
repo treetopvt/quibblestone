@@ -61,8 +61,10 @@
 
 using Microsoft.ApplicationInsights;
 using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.SignalR;
 using QuibbleStone.Api.Accounts;
+using QuibbleStone.Api.Ai.Awards;
 using QuibbleStone.Api.Content;
 using QuibbleStone.Api.Entitlements;
 using QuibbleStone.Api.Rooms;
@@ -302,6 +304,16 @@ public sealed record RevealReadyDto(string TemplateId, IReadOnlyList<RevealWordD
 /// </summary>
 /// <param name="Reason">A friendly, kid-readable explanation shown on the lobby.</param>
 public sealed record RoundAbortedDto(string Reason);
+
+/// <summary>
+/// One player's playful award (reveal-delight/06), sent as a list in "RoundAwards". No
+/// points and no order of merit: the list follows the story's own word order.
+/// </summary>
+/// <param name="Nickname">Who won it.</param>
+/// <param name="Variant">Their Guardian variant.</param>
+/// <param name="Title">The award's name.</param>
+/// <param name="Line">The hand-written line under it.</param>
+public sealed record RoundAwardDto(string Nickname, string Variant, string Title, string Line);
 
 /// <summary>
 /// Broadcast to the whole room group as "ReactionCountsChanged" whenever any
@@ -1691,6 +1703,61 @@ public sealed class GameHub : Hub
         await Clients.Group(room.Code).SendAsync(
             "ReactionCountsChanged",
             new ReactionCountsDto(tally["love"], tally["wow"], tally["nope"]));
+    }
+
+    /// <summary>
+    /// reveal-delight/06: a player's recap asks for the round's playful awards. Returns
+    /// immediately, then sends "RoundAwards" to THIS caller once the shared judging is
+    /// done: SignalR runs one invocation at a time per connection, so awaiting the AI
+    /// here would freeze the host's "Play another round" button.
+    ///
+    /// Sends nothing when the feature is off, the round moved on, or the caller is not
+    /// seated in the room (a guessed join code must not reveal anyone's words). The
+    /// client shows no awards section until something arrives, so silence is a valid,
+    /// invisible outcome.
+    /// </summary>
+    /// <param name="code">The room's join code (case-insensitive).</param>
+    /// <param name="awards">The shared per-round awards (method-injected: only this method needs it).</param>
+    /// <param name="hub">Outlives this hub instance, which is disposed as soon as the method returns.</param>
+    public Task RequestRoundAwards(
+        string code,
+        [FromServices] RoundAwardsService awards,
+        [FromServices] IHubContext<GameHub> hub)
+    {
+        var room = _rooms.TryGet(code);
+        var connectionId = Context.ConnectionId;
+        if (room is not null && room.SnapshotPlayers().Any(player => player.ConnectionId == connectionId))
+        {
+            _ = SendRoundAwardsAsync(room, connectionId, awards, hub, _logger);
+        }
+
+        return Task.CompletedTask;
+    }
+
+    /// <summary>
+    /// Waits for the round's awards and sends them to one connection. Fire-and-forget, so
+    /// it catches everything: awards are a garnish and must never surface as an error.
+    /// </summary>
+    private static async Task SendRoundAwardsAsync(
+        Room room,
+        string connectionId,
+        RoundAwardsService awards,
+        IHubContext<GameHub> hub,
+        ILogger logger)
+    {
+        try
+        {
+            if (await awards.GetAsync(room) is { Count: > 0 } results)
+            {
+                await hub.Clients.Client(connectionId).SendAsync(
+                    "RoundAwards",
+                    results.Select(award => new RoundAwardDto(award.Nickname, award.Variant, award.Title, award.Line)).ToArray());
+            }
+        }
+        catch (Exception ex)
+        {
+            logger.LogWarning(ex, "Round awards could not be delivered; the recap simply shows none.");
+        }
     }
 
     /// <summary>

@@ -26,6 +26,7 @@ competition - grounds the Golden Guardian award's "light, no scoring" stance).
 | 02 | #57 | Word-by-word "carving" reveal animation | Complete |
 | 03 | #58 | "Golden Guardian" funniest-word award | Complete |
 | 04 | #105 | Show who submitted each word on the reveal (group play) | Complete |
+| 06 | TBD | Playful end-of-round awards | Complete (off by default) |
 
 ## Dependencies
 - the-reveal (this feature builds on `Reveal.tsx` / `revealParts.ts` - it does
@@ -151,3 +152,6 @@ competition - grounds the Golden Guardian award's "light, no scoring" stance).
   wire event, same animation discipline), not a new one. Golden Guardian (03) and
   attribution (04) are UNCHANGED by this pass. See `design-system/05` for the
   rest of the de-clutter (Home, Lobby, FillBlank, Reveal layout).
+- 2026-12-24: Story 06 (awards) keeps this feature's no-scoring stance: every player gets
+  one award, none outranks another, and nothing is tallied. The AI only matches words to a
+  hand-written award list, so no live AI prose reaches a player.

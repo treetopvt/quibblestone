@@ -586,6 +586,8 @@ export default function App() {
     reveal,
     reactionCounts,
     react,
+    roundAwards,
+    requestRoundAwards,
     crownedNickname,
     goldenGuardianVotedCount,
     goldenGuardianTotalVoters,
@@ -958,6 +960,12 @@ export default function App() {
     [startRound, lastLengthPref],
   );
 
+  // reveal-delight/06: ask for the awards when this player reaches the recap (a round
+  // nobody recaps never costs an AI call), and again if a remix changes the words.
+  useEffect(() => {
+    if (showRoundComplete && reveal) requestRoundAwards();
+  }, [showRoundComplete, reveal, requestRoundAwards]);
+
   // Leave the current flow and return Home (drops the room; rooms are ephemeral and
   // the server sweeps idle ones). Solo never sets a room, so clearRoom() is a harmless
   // no-op when returning from '/solo'.
@@ -1011,6 +1019,7 @@ export default function App() {
             crew={crewWithHost}
             totalWords={totalWords}
             crownedNickname={crownedNickname}
+            awards={roundAwards}
             isHost={isHost}
             canPlayAgain={room.players.length >= 2}
             playAgainError={playAgainError}

@@ -34,6 +34,7 @@ using QuibbleStone.Api.Accounts;
 using Microsoft.AspNetCore.Authorization;
 using QuibbleStone.Api.Admin;
 using QuibbleStone.Api.Ai;
+using QuibbleStone.Api.Ai.Awards;
 using QuibbleStone.Api.Billing;
 using QuibbleStone.Api.Ai.Jumble;
 using QuibbleStone.Api.CloudGallery;
@@ -293,6 +294,11 @@ builder.Services.AddSingleton<JumbleWordGenerator>();
 // and the self-check cannot be bypassed from the console - see AiSafetySelfCheck.
 builder.Services.AddSingleton<AiSafetySelfCheck>();
 builder.Services.AddSingleton<AiFeatureSwitch>();
+
+// reveal-delight/06: playful end-of-round awards. The judge is one more consumer of the gate
+// and always has a hand-written fallback; the service shares one result with the whole room.
+builder.Services.AddSingleton<AwardJudge>();
+builder.Services.AddSingleton<RoundAwardsService>();
 
 // ai-cost-gate/03 (#122) AC-03: the per-IP abuse guard - a COARSE cap on the
 // aggregate AI call rate from one origin, on top of the per-session quota above, so
