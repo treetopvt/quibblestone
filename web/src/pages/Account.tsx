@@ -87,6 +87,7 @@ import {
   type LinkedDeviceSummary,
 } from '../account/linkedDevicesClient';
 import { formatRelativeLastSeen } from '../account/relativeLastSeen';
+import { LegalLinks } from '../legal/LegalLinks';
 import { CloudGallery } from './CloudGallery';
 
 export interface AccountProps {
@@ -680,6 +681,7 @@ export function Account({ onBack }: AccountProps) {
                 Playing is always free - no account needed
               </Typography>
             </Stack>
+            <LegalLinks />
           </>
         )}
 

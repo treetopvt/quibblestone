@@ -24,7 +24,7 @@
 // ----------------------------------------------------------------------------
 
 import { useState } from 'react';
-import { Box, Button, Stack, Typography, useTheme } from '@mui/material';
+import { Box, Button, Link, Stack, Typography, useTheme } from '@mui/material';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { setAnalyticsConsent, shouldPromptConsent } from '../telemetry/analytics';
 
@@ -107,7 +107,10 @@ export function ConsentBanner() {
               sx={{ flexGrow: 1, minWidth: 0, color: 'text.secondary', fontSize: 13, lineHeight: 1.35 }}
             >
               Grown-ups: may we use Google Analytics and Microsoft Clarity to improve the
-              game? Names and typed words stay hidden.
+              game? Names and typed words stay hidden.{' '}
+              <Link href="/privacy" color="inherit">
+                Read more
+              </Link>
             </Typography>
           </Stack>
 

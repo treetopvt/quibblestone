@@ -103,6 +103,9 @@ export type { ReactionRowProps, ReactionType, ReactionCounts } from './ReactionR
 // so main.tsx can mount it unconditionally.
 export { ConsentBanner } from './ConsentBanner';
 
+// The analytics on/off switch shown on /privacy, for changing that choice later.
+export { AnalyticsChoice } from './AnalyticsChoice';
+
 // The app's last-resort render-error safety net (B5, alpha-gate hardening):
 // a class component (required - React error boundaries have no Hook
 // equivalent) wrapping <App/> in main.tsx. Renders a minimal "Something went
