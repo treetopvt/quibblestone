@@ -116,7 +116,7 @@ public class BillingTests
             checkout.LastRequest.CapabilityKeys);
         Assert.Equal("buyer@example.com", checkout.LastRequest.PurchaserEmail);
         // Return URLs must target the paywall route that reads ?purchase (GetMore).
-        Assert.EndsWith("/get-more?purchase=success", checkout.LastRequest.SuccessUrl);
+        Assert.EndsWith("/get-more?purchase=success&item=family-plan", checkout.LastRequest.SuccessUrl);
         Assert.EndsWith("/get-more?purchase=cancel", checkout.LastRequest.CancelUrl);
     }
 

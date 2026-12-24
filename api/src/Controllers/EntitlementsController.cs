@@ -34,7 +34,7 @@ namespace QuibbleStone.Api.Controllers;
 
 /// <summary>One owned entitlement for the restore view: no player / session reference (AC-05).</summary>
 /// <param name="Key">The capability key (e.g. "library.full", "pack.spooky").</param>
-/// <param name="Label">A friendly display name (e.g. "Full Library", "Spooky Pack").</param>
+/// <param name="Label">A friendly display name (e.g. "Every story pack", "Spooky Pack").</param>
 /// <param name="Source">How it was obtained ("Subscription", "OneTime", "Operator").</param>
 /// <param name="ValidThrough">The lease end (null = permanent); lets the UI show "active until ...".</param>
 public sealed record EntitlementView(string Key, string Label, string Source, DateTimeOffset? ValidThrough);

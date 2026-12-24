@@ -78,6 +78,7 @@ public sealed class BillingController : ControllerBase
     // so this is not hardcoded to one origin. (Copilot review: the tip paths formerly
     // pointed at "/" (Home), where nothing reads ?tip - so the thank-you / cancel state
     // in Support never showed. They must target /support.)
+    // The success URL also names the item, so the shop knows which unlock to wait for.
     private const string SuccessPath = "/get-more?purchase=success";
     private const string CancelPath = "/get-more?purchase=cancel";
     private const string PortalReturnPath = "/account";
@@ -179,7 +180,8 @@ public sealed class BillingController : ControllerBase
             return Conflict(new CheckoutStartResult(_checkout.IsEnabled, Url: null, Message: "You already have this one. Nothing to buy!"));
         }
 
-        var result = await StartCheckoutAsync(product, email, SuccessPath, CancelPath, ct);
+        var result = await StartCheckoutAsync(
+            product, email, $"{SuccessPath}&item={Uri.EscapeDataString(product.ProductId)}", CancelPath, ct);
         return Ok(result);
     }
 

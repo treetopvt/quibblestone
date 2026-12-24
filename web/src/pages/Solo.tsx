@@ -120,6 +120,7 @@ import {
   BottomActionBarSpacer,
   FamilySafeToggle,
   GameSettingsSheet,
+  PackShelfNote,
   ReactionRow,
   StoryLengthChoice,
 } from '../components';
@@ -128,7 +129,8 @@ import { FAMILY_SAFE_DEFAULT, selectTemplates } from '../content/familySafe';
 import { selectFreshOrRecycle } from '../content/fresh';
 import { selectByLengthOrFallback, type LengthPreference } from '../content/length';
 import { appendPlayedId, loadPlayedIds } from '../content/playedHistory';
-import { seedLibrary } from '../content/seedLibrary';
+import type { StoryPack } from '../content/packsClient';
+import { findStory, playableStories } from '../content/storyRegistry';
 import {
   assembleStory,
   collectWord,
@@ -151,6 +153,8 @@ import { ModePicker } from './ModePicker';
 import { DEFAULT_SOLO_MODE, SOLO_MODES, type SoloMode } from './soloModes';
 
 export interface SoloProps {
+  /** The story packs on the shelf, shown as quiet lines in the settings sheet. */
+  packs: readonly StoryPack[];
   /** Return to Home. Solo never set a room, so this is purely a view change for the caller. */
   onExit: () => void;
   /**
@@ -237,6 +241,7 @@ function PersonalSummary({ filledCount }: { filledCount: number }) {
  * this component reuses the sheet as chrome without duplicating any state.
  */
 function SoloSetup({
+  packs,
   familySafe,
   onFamilySafeChange,
   lengthPref,
@@ -246,6 +251,7 @@ function SoloSetup({
   onStart,
   onExit,
 }: {
+  packs: readonly StoryPack[];
   familySafe: boolean;
   onFamilySafeChange: (checked: boolean) => void;
   lengthPref: LengthPreference;
@@ -372,12 +378,13 @@ function SoloSetup({
           familySafe={familySafe}
           label="Choose a mode"
         />
+        <PackShelfNote packs={packs} />
       </GameSettingsSheet>
     </Box>
   );
 }
 
-export function Solo({ onExit, initialFavorite }: SoloProps) {
+export function Solo({ onExit, initialFavorite, packs }: SoloProps) {
   const [phase, setPhase] = useState<SoloPhase>('setup');
   const [familySafe, setFamilySafe] = useState(FAMILY_SAFE_DEFAULT);
   // story-selection/02, AC-01/AC-06: defaults to 'full' so a session that never
@@ -447,7 +454,7 @@ export function Solo({ onExit, initialFavorite }: SoloProps) {
     // If the current mode has no eligible template at the new family-safe
     // position, fall back to Classic blind (always eligible) so the picker
     // never sits on an unstartable mode (AC-04).
-    if (mode.eligibleTemplates(seedLibrary, checked).length === 0) {
+    if (mode.eligibleTemplates(playableStories(), checked).length === 0) {
       setMode(DEFAULT_SOLO_MODE);
     }
   };
@@ -514,7 +521,7 @@ export function Solo({ onExit, initialFavorite }: SoloProps) {
   const pickTemplate = () =>
     pickRandomTemplate(
       selectFreshOrRecycle(
-        selectByLengthOrFallback(mode.eligibleTemplates(seedLibrary, familySafe), lengthPref),
+        selectByLengthOrFallback(mode.eligibleTemplates(playableStories(), familySafe), lengthPref),
         loadPlayedIds(),
       ),
     );
@@ -559,7 +566,7 @@ export function Solo({ onExit, initialFavorite }: SoloProps) {
   useEffect(() => {
     if (!initialFavorite || consumedInitialFavorite.current) return;
     consumedInitialFavorite.current = true;
-    const found = seedLibrary.find((t) => t.id === initialFavorite.templateId);
+    const found = findStory(initialFavorite.templateId);
     const eligible = found ? selectTemplates([found], familySafe) : [];
     if (found && eligible.length > 0) {
       beginRound(found, { record: false });
@@ -574,6 +581,7 @@ export function Solo({ onExit, initialFavorite }: SoloProps) {
   if (phase === 'setup' || !template) {
     return (
       <SoloSetup
+        packs={packs}
         familySafe={familySafe}
         onFamilySafeChange={handleFamilySafeChange}
         lengthPref={lengthPref}

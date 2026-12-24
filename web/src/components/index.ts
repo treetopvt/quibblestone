@@ -126,3 +126,8 @@ export type { FavoriteStarButtonProps } from './FavoriteStarButton';
 // room's main screen stays a fixed, non-scrolling layout.
 export { GameSettingsSheet } from './GameSettingsSheet';
 export type { GameSettingsSheetProps } from './GameSettingsSheet';
+
+// The quiet "story packs" lines inside the settings sheet: what is in the mix, and what a
+// grown-up could add. No prices or buttons, because children see that sheet.
+export { PackShelfNote } from './PackShelfNote';
+export type { PackShelfNoteProps } from './PackShelfNote';
