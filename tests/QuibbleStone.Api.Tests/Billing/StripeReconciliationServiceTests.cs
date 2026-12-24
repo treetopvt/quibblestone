@@ -190,7 +190,7 @@ public class StripeReconciliationServiceTests
         var result = await h.Service.ResyncAccountAsync(Purchaser);
 
         var grant = Assert.Single(await h.Grants.GetGrantsAsync(Purchaser.Id));
-        Assert.Equal(newEnd, grant.ValidThrough);
+        Assert.Equal(newEnd.AddDays(BillingLeaseMath.RenewalSlackDays), grant.ValidThrough);
         Assert.Equal(StripeMode.Test, grant.Mode);
         Assert.Equal("sub_mine", grant.StripeSubscriptionId);
         Assert.Equal(1, result.Reconciled);
@@ -266,7 +266,7 @@ public class StripeReconciliationServiceTests
         Assert.Equal(2, afterSecond.Count); // no duplicate rows
         foreach (var g in afterSecond)
         {
-            Assert.Equal(end, g.ValidThrough);
+            Assert.Equal(end.AddDays(BillingLeaseMath.RenewalSlackDays), g.ValidThrough);
             Assert.Equal(StripeMode.Test, g.Mode);
             Assert.Equal("family-plan", g.PlanId);
             Assert.Equal("sub_mine", g.StripeSubscriptionId);

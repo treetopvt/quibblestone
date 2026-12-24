@@ -93,22 +93,33 @@ public sealed class ProductCatalog : IProductCatalog
     /// <summary>Builds the fixed product definitions (no price ids - those resolve per active mode).</summary>
     public ProductCatalog()
     {
-        // The family plan: the FULL paid-tier bundle (ADR 0002 Decision C). The ai.*
-        // keys are deliberately NOT bundled yet - those features do not exist (story 04
-        // Out of Scope); they join this list when they ship, a one-line change here.
+        // The family plan, billed yearly or monthly: the same bundle at two prices. Every key
+        // here must be ENFORCED somewhere, so the plan never sells a promise the code does
+        // not keep: library.full opens every story pack, play.largeGroup raises the room
+        // size. Remote play is NOT sold: the server cannot tell two houses from one car on
+        // two phone networks, so it stays free. The ai.* keys join when those features ship.
+        IReadOnlyList<string> familyBundle = [EntitlementCatalog.LibraryFull, EntitlementCatalog.PlayLargeGroup];
+        var familyDescription =
+            $"Every story pack, including new ones as they arrive, and rooms for up to {Rooms.Room.LargeGroupMaxPlayers} players. One person pays and the whole room plays.";
+        var familyYearly = new ProductDefinition(
+            ProductId: "family-plan-yearly",
+            DisplayName: "Family Plan, yearly",
+            Description: familyDescription,
+            Mode: CheckoutMode.Subscription,
+            CapabilityKeys: familyBundle);
         var familyPlan = new ProductDefinition(
             ProductId: "family-plan",
-            DisplayName: "QuibbleStone Family Plan",
-            Description: "Unlock the full library, remote play across houses, and bigger groups for the whole family.",
+            DisplayName: "Family Plan, monthly",
+            Description: familyDescription,
             Mode: CheckoutMode.Subscription,
-            CapabilityKeys: [EntitlementCatalog.LibraryFull, EntitlementCatalog.PlayRemote, EntitlementCatalog.PlayLargeGroup]);
+            CapabilityKeys: familyBundle);
 
         // One concrete example add-on pack (story 04 ships one path, not a storefront).
         // A new pack is another entry like this + a configured price id.
         var spookyPack = new ProductDefinition(
             ProductId: "pack.spooky",
             DisplayName: "Spooky Pack",
-            Description: "A themed set of spooky fill-in-the-blank tales to add to your library.",
+            Description: "Twelve silly-spooky tales: nervous ghosts, picky vampires and one very lost mummy. Yours to keep.",
             Mode: CheckoutMode.Payment,
             CapabilityKeys: [EntitlementCatalog.Pack("spooky")]);
 
@@ -121,9 +132,10 @@ public sealed class ProductCatalog : IProductCatalog
             Mode: CheckoutMode.Payment,
             CapabilityKeys: []);
 
-        _paywall = [familyPlan, spookyPack];
+        _paywall = [familyYearly, familyPlan, spookyPack];
         _byId = new Dictionary<string, ProductDefinition>(StringComparer.Ordinal)
         {
+            [familyYearly.ProductId] = familyYearly,
             [familyPlan.ProductId] = familyPlan,
             [spookyPack.ProductId] = spookyPack,
             [tip.ProductId] = tip,

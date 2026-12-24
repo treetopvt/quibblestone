@@ -69,7 +69,7 @@ public sealed class EntitlementsController : ControllerBase
     [HttpGet("entitlements")]
     public async Task<IActionResult> Entitlements(CancellationToken cancellationToken)
     {
-        var email = _credential.ResolvePurchaserEmail(ReadCredential());
+        var email = _credential.ResolvePurchaserEmail(RequestCredential.Read(Request));
         if (email is null)
         {
             // Not signed in / expired / tampered - show nothing, direct to sign in (AC-06).
@@ -96,22 +96,5 @@ public sealed class EntitlementsController : ControllerBase
             .ToList();
 
         return Ok(new EntitlementsResult(entitlements));
-    }
-
-    // The credential: prefer the Authorization: Bearer value (the cross-origin path the
-    // SPA holds from sign-in), fall back to the HttpOnly cookie (same-site deployment).
-    private string? ReadCredential()
-    {
-        var authorization = Request.Headers.Authorization.ToString();
-        const string bearerPrefix = "Bearer ";
-        if (authorization.StartsWith(bearerPrefix, StringComparison.OrdinalIgnoreCase))
-        {
-            var value = authorization[bearerPrefix.Length..].Trim();
-            if (value.Length > 0)
-            {
-                return value;
-            }
-        }
-        return Request.Cookies.TryGetValue(PurchaserCredentialService.CookieName, out var cookie) ? cookie : null;
     }
 }

@@ -917,6 +917,11 @@ builder.Services.AddSingleton<SupportResyncAccountThrottle>();
 // is fixed after construction (price ids resolved from StripeOptions).
 builder.Services.AddSingleton<IProductCatalog, ProductCatalog>();
 
+// The shop's price tags and the self-serve "manage my plan" link. Both talk to Stripe only
+// when asked, so they are safe to register with no Stripe setup (they return null).
+builder.Services.AddSingleton<IStripePriceSource, StripePriceSource>();
+builder.Services.AddSingleton<IStripePortalService, StripePortalService>();
+
 // accounts-identity/02 (lightweight purchaser account, #68): the purchaser-account
 // store, chosen at STARTUP by whether a storage connection string is configured -
 // EXACTLY the config-presence idiom of the telemetry sink / published-tale store
@@ -1000,6 +1005,10 @@ builder.Services.AddSingleton<IFamilyLinkCodeStore, InMemoryFamilyLinkCodeStore>
 // singleton (no per-request state; shared by AccountsController and GameHub's connect-time
 // resolver, which resolves a presented device token to its family + adult-unlock signal).
 builder.Services.AddSingleton<FamilyDeviceLinkService>();
+
+// The shared "credential -> capabilities" rule, used by GET /api/packs (the hub builds its own
+// from the same class). A singleton: every dependency is one.
+builder.Services.AddSingleton<FamilyCapabilityResolver>();
 
 // accounts-identity/09: the GLOBAL redeem/refresh ceiling (ADR 0003 security posture - a
 // per-IP-only limiter is defeated by IP rotation). In-code rather than a second rate-limit
