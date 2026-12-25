@@ -39,6 +39,7 @@
 //  Prose: hyphens / colons / parentheses, never em dashes.
 // ----------------------------------------------------------------------------
 
+using System.ClientModel;
 using Azure;
 using Azure.AI.OpenAI;
 using Azure.AI.OpenAI.Chat;
@@ -130,10 +131,10 @@ public sealed class FoundryAiCompletionClient : IAiCompletionClient
         //      reasoning tokens and returns empty visible content, so every gated call
         //      would silently fall back (verified live: default effort at an 80-token cap =
         //      80 reasoning tokens, 0 words; minimal = 0 reasoning, all 10 words in ~32
-        //      tokens). Promote to a per-request field if a feature ever needs more.
+        //      tokens). A request can ask for a little more with ThinkFirst.
 #pragma warning disable AOAI001, OPENAI001
         chatOptions.SetNewMaxCompletionTokensPropertyEnabled(true);
-        chatOptions.ReasoningEffortLevel = ChatReasoningEffortLevel.Minimal;
+        chatOptions.ReasoningEffortLevel = request.ThinkFirst ? ChatReasoningEffortLevel.Low : ChatReasoningEffortLevel.Minimal;
 #pragma warning restore AOAI001, OPENAI001
 
         // At MOST one bounded retry (attempt 0, then a single retry). The breaker is
@@ -169,13 +170,25 @@ public sealed class FoundryAiCompletionClient : IAiCompletionClient
                     InputTokens: completion.Usage?.InputTokenCount ?? 0,
                     OutputTokens: completion.Usage?.OutputTokenCount ?? 0,
                     ModelId: _options.Deployment,
-                    IsAvailable: true);
+                    IsAvailable: true)
+                {
+                    // The provider's own filter cut the answer off. Its tokens were still billed.
+                    BlockedAsUnsafe = completion.FinishReason == ChatFinishReason.ContentFilter,
+                };
             }
             catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
             {
                 // The caller cancelled - not a provider fault. Fail soft, no retry.
                 _logger.LogDebug("AI completion cancelled by caller; returning Unavailable (AC-05).");
                 return AiCompletionResult.Unavailable;
+            }
+            catch (ClientResultException ex) when (IsBlockedPrompt(ex))
+            {
+                // Azure's own filter turned the prompt down (it also spots attempts to override
+                // the instructions). Not an outage, so say so. The exception is not logged,
+                // because it can describe what was typed.
+                _logger.LogInformation("AI completion refused: the provider's safety filter blocked the prompt.");
+                return AiCompletionResult.Unavailable with { BlockedAsUnsafe = true };
             }
             catch (Exception ex) when (ex is OperationCanceledException or RequestFailedException or TimeoutException)
             {
@@ -203,4 +216,10 @@ public sealed class FoundryAiCompletionClient : IAiCompletionClient
         // method total and honest.
         return AiCompletionResult.Unavailable;
     }
+
+    /// <summary>Azure answers a blocked prompt with status 400 and the error code "content_filter".</summary>
+    private static bool IsBlockedPrompt(ClientResultException ex) =>
+        ex.Status == 400
+        && (ex.Message.Contains("content_filter", StringComparison.OrdinalIgnoreCase)
+            || ex.GetRawResponse()?.Content.ToString().Contains("content_filter", StringComparison.OrdinalIgnoreCase) == true);
 }

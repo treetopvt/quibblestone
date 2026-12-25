@@ -103,7 +103,8 @@ public sealed class StoryTrialService
     /// checked <see cref="ProblemAsync"/> and the ideas' number and length.
     /// </summary>
     /// <param name="ideas">Between one and <see cref="MaxIdeas"/> cleaned ideas.</param>
-    public StoryTrial? TryStart(IReadOnlyList<string> ideas)
+    /// <param name="thinkFirst">Lets the AI think before writing, to compare its quality and cost. Families never get this.</param>
+    public StoryTrial? TryStart(IReadOnlyList<string> ideas, bool thinkFirst)
     {
         lock (_gate)
         {
@@ -116,17 +117,17 @@ public sealed class StoryTrialService
         }
 
         // Not awaited: ten stories take minutes, so the console polls instead.
-        _ = Task.Run(() => RunAsync(ideas));
+        _ = Task.Run(() => RunAsync(ideas, thinkFirst));
         return Latest;
     }
 
     /// <summary>Runs every idea in turn. Nothing awaits this, so it must not throw.</summary>
-    private async Task RunAsync(IReadOnlyList<string> ideas)
+    private async Task RunAsync(IReadOnlyList<string> ideas, bool thinkFirst)
     {
         var before = await ReadSpendAsync();
         foreach (var idea in ideas)
         {
-            var item = await TryIdeaAsync(idea);
+            var item = await TryIdeaAsync(idea, thinkFirst);
             Update(trial => trial with { Items = [.. trial.Items, item] });
         }
 
@@ -135,7 +136,7 @@ public sealed class StoryTrialService
         Update(trial => trial with { Running = false, CostUsd = after >= before ? after - before : null });
     }
 
-    private async Task<StoryTrialItem> TryIdeaAsync(string idea)
+    private async Task<StoryTrialItem> TryIdeaAsync(string idea, bool thinkFirst)
     {
         var started = TimeProvider.System.GetTimestamp();
         StoryRequestResult result;
@@ -143,7 +144,7 @@ public sealed class StoryTrialService
         {
             result = (await _wordFilter.CheckAsync(idea)).IsAllowed
                 // A key of its own per idea, as each would be the first request of a new room.
-                ? await _writer.WriteAsync(idea, $"story-trial:{Guid.NewGuid():N}")
+                ? await _writer.WriteAsync(idea, $"story-trial:{Guid.NewGuid():N}", thinkFirst)
                 : new StoryRequestResult(StoryRequestOutcome.Refused, StoppedBy: "the word filter on the idea");
         }
         catch (Exception ex)

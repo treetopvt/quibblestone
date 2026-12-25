@@ -60,7 +60,7 @@ it('sends one idea per line and shows a refusal from the server', async () => {
 
   expect((await screen.findByRole('alert')).textContent).toBe('A trial is already running.');
   const sent = fetchMock.mock.calls.find(([, init]) => init?.method === 'POST')?.[1]?.body;
-  expect(sent).toBe(JSON.stringify({ ideas: ['a cat', 'a dog'] }));
+  expect(sent).toBe(JSON.stringify({ ideas: ['a cat', 'a dog'], thinkFirst: false }));
 });
 
 it('shows each story, what stopped the others, and the cost', async () => {

@@ -40,7 +40,8 @@ public enum StoryWriteOutcome
 }
 
 /// <summary>The result of <see cref="StoryWriter.WriteAsync"/>. Draft is set only when Written.</summary>
-public sealed record StoryWriteResult(StoryWriteOutcome Outcome, StoryDraft? Draft, string ModelId);
+/// <param name="Problem">The rule a Discarded reply broke, in words the model can act on.</param>
+public sealed record StoryWriteResult(StoryWriteOutcome Outcome, StoryDraft? Draft, string ModelId, string? Problem = null);
 
 /// <summary>Generates single stories through the AI cost gate. Stateless singleton.</summary>
 public sealed class StoryWriter
@@ -51,9 +52,12 @@ public sealed class StoryWriter
     /// <summary>The cost-attribution tag for stories a family asked for.</summary>
     public const string IdeaFeatureTag = "story-request";
 
-    // A ten-blank story with a word bank runs about 1,300 tokens. The headroom is free
-    // (billing is on actual tokens) and still bounds the worst case to half a cent.
+    // A nine-blank story runs well under 1,000 tokens. The headroom is free (billing is on
+    // actual tokens) and still bounds the worst case to half a cent.
     private const int MaxOutputTokens = 2_400;
+
+    // Thinking is billed as output and shares the limit, so it needs room of its own.
+    private const int ThinkingMaxOutputTokens = 4_000;
 
     // Nobody waits for a batch, so it can outlast the player-facing default. A family does.
     private const int BatchTimeoutSeconds = 60;
@@ -73,22 +77,31 @@ public sealed class StoryWriter
 
     private const string FormatRules =
         """
-        Write one story in exactly this line format, with nothing before or after it:
-        TITLE: a short, silly title
-        THEMES: one to three single-word themes, separated by commas
-        TEXT: story text up to the first blank
-        BLANK: category :: prompt for the player :: short extra hint :: word, word, word
-        TEXT: story text up to the next blank
-        (keep alternating TEXT and BLANK, and finish with a TEXT line that lands the joke)
-        BANK: category :: word, word, word, word, word
+        The story needs a beginning, a problem that quickly gets sillier, and a last line that lands the joke.
+        Write 6 to 9 short, complete sentences, 80 to 130 words in all, that make sense from start to finish.
+        Replace 7 to 9 words with numbered blanks for the players to fill in.
+
+        Answer in exactly this format, with nothing before or after it. This example shows the format only: never reuse its story.
+        TITLE: Picture Day
+        THEMES: school, surprises
+        STORY: Milo wore his most [1 adjective] shirt for picture day. On the way to school, a goose stole his [2 noun] and ran off toward [3 place]. Milo chased it past [4 number] surprised neighbors. "[5 exclamation]!" yelled the crossing guard. By the time he got to school, his hair was full of [6 plural-noun]. The photographer took one look and began to [7 verb]. Now that photo hangs in the front hall, and the goose is smiling too.
+        WORD 1 :: Give me a describing word :: How something looks or feels :: sparkly, itchy, enormous, soggy, polite
+        WORD 2 :: Give me a thing :: Something you can carry :: sandwich, trumpet, left shoe, umbrella, map
+        WORD 3 :: Give me a place :: Near or far :: the library, Ohio, a car wash, the moon, a pond
+        WORD 4 :: Give me a number :: Any number at all :: three, nineteen, a hundred, seven, two
+        WORD 5 :: Give me something to shout :: You just had a surprise :: Holy pickles, Yikes, Oh no, Hooray, Not again
+        WORD 6 :: Give me some things :: More than one :: marshmallows, twigs, stickers, noodles, feathers
+        WORD 7 :: Give me an action word :: Something you do with your body :: dance, hiccup, twirl, snore, hop
 
         Rules:
-        - Use 7 to 9 blanks. Categories: adjective, noun, plural-noun, verb, name, place, exclamation, number.
-        - Write one BANK line for every category you used, with exactly five words each.
-        - Players fill the blanks without seeing the story, so a prompt must never give the plot away.
-        - The sentence must still read correctly with any word of that category. Never put "a" or "an" right before a blank.
-        - For a verb blank, say which form you need in the prompt, for example "an action word ending in -ing".
-        - Never use :: inside a field, and never use a comma inside an example word.
+        - Categories: adjective, noun, plural-noun, verb, name, place, exclamation, number.
+        - Every blank has its own number and one WORD line with a prompt, a short hint and exactly five example words.
+        - Each example must read correctly in its sentence. Two-word examples are fine, with a normal space.
+        - The sentence must also work with any other word of that category, so no word right before a blank may be "an".
+        - Players fill the blanks without seeing the story, so prompts and hints never give it away.
+        - All verb blanks in one story use the same form. If it is not the plain form, say so in the prompt.
+        - Start with story words, and keep story words between any two blanks.
+        - Punctuate every sentence, and put quotation marks around anything said out loud.
         - No real people, brands, songs, films or book characters.
         """;
 
@@ -127,14 +140,24 @@ public sealed class StoryWriter
     /// </summary>
     /// <param name="idea">The cleaned idea.</param>
     /// <param name="meterKey">The key the gate meters quota and cost against.</param>
+    /// <param name="lastProblem">What was wrong with the last try, so this one can avoid it. Null on a first try.</param>
+    /// <param name="thinkFirst">Lets the model think before writing. Slower and dearer, so it is for trials only.</param>
     /// <param name="cancellationToken">Cancellation for the AI call.</param>
-    public Task<StoryWriteResult> WriteForIdeaAsync(string idea, string meterKey, CancellationToken cancellationToken = default)
+    public Task<StoryWriteResult> WriteForIdeaAsync(
+        string idea,
+        string meterKey,
+        string? lastProblem = null,
+        bool thinkFirst = false,
+        CancellationToken cancellationToken = default)
     {
         var request = new AiCompletionRequest(
             BuildSystemInstruction(familySafe: true) + IdeaRules,
-            JsonSerializer.Serialize(new { idea }),
-            MaxOutputTokens,
-            IdeaTimeoutSeconds);
+            lastProblem is null
+                ? JsonSerializer.Serialize(new { idea })
+                : JsonSerializer.Serialize(new { idea, fixThisProblemFromYourLastTry = lastProblem }),
+            thinkFirst ? ThinkingMaxOutputTokens : MaxOutputTokens,
+            IdeaTimeoutSeconds,
+            thinkFirst);
         return WriteAsync(request, meterKey, IdeaFeatureTag, familySafe: true, cancellationToken);
     }
 
@@ -148,7 +171,7 @@ public sealed class StoryWriter
         var reply = await _gate.CompleteGatedAsync(request, meterKey, featureTag, familySafe, cancellationToken);
         if (!reply.IsAvailable)
         {
-            return new StoryWriteResult(StoryWriteOutcome.Unavailable, null, string.Empty);
+            return new StoryWriteResult(reply.Unsafe ? StoryWriteOutcome.Unsafe : StoryWriteOutcome.Unavailable, null, string.Empty);
         }
 
         if (reply.DroppedItems > 0)
@@ -163,11 +186,11 @@ public sealed class StoryWriter
             return new StoryWriteResult(StoryWriteOutcome.Unsafe, null, reply.ModelId);
         }
 
-        var parsed = StoryScript.Parse(string.Join('\n', reply.Output));
+        var parsed = StoryReply.Parse(reply.Output);
         if (parsed.Draft is null)
         {
             _logger.LogInformation("Story discarded: {Reason}", parsed.Error);
-            return new StoryWriteResult(StoryWriteOutcome.Discarded, null, reply.ModelId);
+            return new StoryWriteResult(StoryWriteOutcome.Discarded, null, reply.ModelId, parsed.Error);
         }
 
         return new StoryWriteResult(StoryWriteOutcome.Written, parsed.Draft, reply.ModelId);

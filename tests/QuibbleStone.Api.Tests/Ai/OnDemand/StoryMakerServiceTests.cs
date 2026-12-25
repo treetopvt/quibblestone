@@ -117,12 +117,12 @@ public class StoryMakerServiceTests
     [InlineData("I am not sure.")]
     [InlineData("YES\nYES")]
     public async Task Only_a_plain_yes_from_the_second_opinion_passes(string answer) =>
-        AssertNoStory(await new StoryMakerTestKit([StoryScriptTests.Valid, answer]).MakeAsync(StoryMakerTestKit.NewRoom()));
+        AssertNoStory(await new StoryMakerTestKit([StoryReplyTests.Valid, answer]).MakeAsync(StoryMakerTestKit.NewRoom()));
 
     [Fact]
     public async Task A_story_with_one_unsafe_line_is_never_tried_again()
     {
-        var kit = new StoryMakerTestKit([StoryScriptTests.Valid.Replace("toast", "shit"), .. StoryMakerTestKit.GoodStory]);
+        var kit = new StoryMakerTestKit([StoryReplyTests.Valid.Replace("toast", "shit"), .. StoryMakerTestKit.GoodStory]);
 
         AssertNoStory(await kit.MakeAsync(StoryMakerTestKit.NewRoom()));
         Assert.Single(kit.Model.Requests);
@@ -146,6 +146,10 @@ public class StoryMakerServiceTests
         var hopeless = new StoryMakerTestKit(["Sure! Here is a story."]);
         AssertNoStory(await hopeless.MakeAsync(StoryMakerTestKit.NewRoom()));
         Assert.Equal(2, hopeless.Model.Requests.Count);
+        // The second try is told what was wrong with the first.
+        Assert.DoesNotContain("Problem", hopeless.Model.Requests[0].Prompt);
+        Assert.Contains("Every line must start with", hopeless.Model.Requests[1].Prompt);
+        Assert.All(hopeless.Model.Requests, request => Assert.False(request.ThinkFirst));
     }
 
     [Fact]

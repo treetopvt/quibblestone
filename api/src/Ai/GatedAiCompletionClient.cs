@@ -130,7 +130,7 @@ public sealed class GatedAiCompletionClient
             if (!completion.IsAvailable)
             {
                 _logger.LogDebug("AI gate: transport unavailable for feature {Feature}; falling back.", feature);
-                return AiGateResult.FellBackWith(quota.Remaining);
+                return AiGateResult.FellBackWith(quota.Remaining) with { Unsafe = completion.BlockedAsUnsafe };
             }
 
             // Stage 5: spend record + attribution (story 04). Best-effort - a recording
@@ -151,12 +151,18 @@ public sealed class GatedAiCompletionClient
             // splitting here is a generic newline split - a real consumer (ai-on-demand-
             // generation/05) parses its own payload shape, then re-moderates through the
             // same seam; this keeps the orchestrator generic while proving the ordering.
+            // An answer the provider cut off for safety is never shown, not even the part before the cut.
+            if (completion.BlockedAsUnsafe)
+            {
+                return AiGateResult.FellBackWith(quota.Remaining) with { Unsafe = true };
+            }
+
             var items = SplitItems(completion.Text);
             var moderation = await _moderator.ModerateAsync(items, familySafe, cancellationToken).ConfigureAwait(false);
             if (!moderation.Sufficient)
             {
                 _logger.LogDebug("AI gate: insufficient safe output for feature {Feature}; falling back.", feature);
-                return AiGateResult.FellBackWith(quota.Remaining);
+                return AiGateResult.FellBackWith(quota.Remaining) with { Unsafe = items.Count > 0 };
             }
 
             return new AiGateResult(
@@ -242,6 +248,12 @@ public sealed record AiGateResult(
     /// 0 on any fall-back.
     /// </summary>
     public int DroppedItems { get; init; }
+
+    /// <summary>
+    /// On a fall-back, true when safety was the reason (the provider's filter or ours) rather
+    /// than a limit or an outage, for a feature that words the two differently.
+    /// </summary>
+    public bool Unsafe { get; init; }
 
     /// <summary>DIAGNOSTIC only: the model id the underlying call used. Empty on fall-back.</summary>
     public string ModelId { get; init; } = string.Empty;

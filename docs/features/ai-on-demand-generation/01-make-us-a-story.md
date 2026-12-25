@@ -49,6 +49,13 @@ The switch is `ai.stories.requests.enabled`, default false. Before turning it on
 shows each story or the check that stopped it, how long it took, and the estimated AI cost. Results
 stay in the server's memory until the next trial or a restart, so copy them out. Players never see them.
 
+### Trials so far
+- **2026-12-25, ten ideas, $0.0114 in all:** the four bad ideas gave no story. Of the six good ones, five
+  broke the story format twice, and one passed that read badly and stopped mid-sentence. The AI had
+  been asked to cut its own sentences into pieces. It now writes ordinary prose with numbered blanks,
+  `StoryReply` does the cutting, unfinished or run-on stories are turned down, and the retry is told what
+  was wrong. A prompt blocked by Azure's own filter now counts as refused, not as an outage.
+
 ## Out of Scope
 - Solo play, teen-plus stories, and saving a requested story to play again another day.
 - Charging for it. The capability `ai.storyOnRequest` is unlocked for everyone today. To put it in

@@ -12,7 +12,7 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { Button, LinearProgress, Stack, TextField, Typography } from '@mui/material';
+import { Button, Checkbox, FormControlLabel, LinearProgress, Stack, TextField, Typography } from '@mui/material';
 import { StoryText } from './StoryText';
 import {
   loadStoryTrials,
@@ -90,6 +90,7 @@ function TrialResults({ trial }: { trial: Trial }) {
 export function StoryTrial({ credential }: { credential: string | null }) {
   const [state, setState] = useState<StoryTrials | null>(null);
   const [ideas, setIdeas] = useState(SAMPLE_IDEAS.join('\n'));
+  const [thinkFirst, setThinkFirst] = useState(false);
   const [starting, setStarting] = useState(false);
   const [error, setError] = useState('');
 
@@ -112,7 +113,7 @@ export function StoryTrial({ credential }: { credential: string | null }) {
 
   const start = async () => {
     setStarting(true);
-    const result = await startStoryTrial(ideas, credential);
+    const result = await startStoryTrial(ideas, thinkFirst, credential);
     setError(result.message);
     await refresh();
     setStarting(false);
@@ -139,6 +140,10 @@ export function StoryTrial({ credential }: { credential: string | null }) {
             label={`Ideas, one on each line (up to ${MAX_TRIAL_IDEAS})`}
             value={ideas}
             onChange={(event) => setIdeas(event.target.value)}
+          />
+          <FormControlLabel
+            control={<Checkbox checked={thinkFirst} onChange={(event) => setThinkFirst(event.target.checked)} />}
+            label="Let the AI think first (slower, costs more, for comparison only)"
           />
           <Button
             variant="contained"
