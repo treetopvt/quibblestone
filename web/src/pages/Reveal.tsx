@@ -64,7 +64,7 @@
 //  deliberately not competing with the gold "Play another round" CTA. On tap
 //  it renders the SAME tablet via `renderTabletImage()` (../gallery/renderTablet.ts,
 //  which itself reuses `buildRevealParts` - never a second text derivation)
-//  and triggers a client-side download; there is no server round-trip (AC-06).
+//  and triggers a client-side download.
 //  A `savingImage` flag disables re-taps and swaps the label to "Saving
 //  image..." while it renders (AC-03). The optional `saveImageByline` prop
 //  carries the SAME attribution text the caller already shows via
@@ -72,12 +72,10 @@
 //  its own doc comment below for why Reveal never derives a second byline
 //  format and why this prop is presently unwired from any caller.
 //
-//  Capture into the local gallery (keepsake-gallery/03, AC-01): the SAME blob
-//  `handleSaveImage` renders for the download is ALSO handed to `saveTale()`
-//  (../gallery/localGallery.ts) - one render, two outcomes (download + a new
-//  local-gallery entry), never a second render pass. `saveTale` swallows its
-//  own storage failures internally, so a gallery-write problem can never
-//  break the existing download (AC-06 posture preserved).
+//  Keeping the story (keepsake-vault/05): the SAME blob `handleSaveImage` renders for
+//  the download is ALSO handed to `keepTale()` (../gallery/keepTale.ts), which stores it
+//  on this device, and online only when an adult has turned that on. It never throws, so
+//  it cannot break the download. A short note then says where the story was kept.
 //
 //  How the reveal plays out: the story shows at once with empty slots, the players'
 //  words land one by one with a chisel tap, then the confetti, vote, reactions and
@@ -124,7 +122,7 @@ import { useEffect, useRef, useState } from 'react';
 import type { IconProp } from '@fortawesome/fontawesome-svg-core';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { alpha, keyframes, useTheme } from '@mui/material/styles';
-import { Box, Button, Link, Stack, Typography, useMediaQuery } from '@mui/material';
+import { Box, Button, Link, Snackbar, Stack, Typography, useMediaQuery } from '@mui/material';
 import { playChiselTap, playCrowned, playTaleCarved } from '../audio/soundEffects';
 import { AppBar, FavoriteStarButton, TaleFeedback } from '../components';
 import type { GuardianVariant } from '../components';
@@ -132,8 +130,7 @@ import type { AssembledStory } from '../engine/assemble';
 import { getBlanks, type Template } from '../engine/template';
 import type { RemixableBlank } from '../engine/remixHelpers';
 import { renderTabletImage } from '../gallery/renderTablet';
-import { saveTale } from '../gallery/localGallery';
-import { autoSaveTaleToVault } from '../vault/vaultClient';
+import { describeKeptTale, keepTale } from '../gallery/keepTale';
 import { shareImageFile, slugifyTitle } from '../gallery/shareImageFile';
 import { buildRevealParts } from './revealParts';
 import { FillBlank } from './FillBlank';
@@ -721,6 +718,8 @@ export function Reveal({
   // right now" flag - disables re-taps and swaps the label while renderTablet
   // does its work. Never shared with the hub; purely a UI affordance.
   const [savingImage, setSavingImage] = useState(false);
+  // Where the last saved story was kept, shown briefly after saving (null = nothing to say).
+  const [keptNote, setKeptNote] = useState<string | null>(null);
 
   const handleSaveImage = async () => {
     if (savingImage) return;
@@ -739,20 +738,14 @@ export function Reveal({
       // same turn as the click. The delay still frees the URL, just after the
       // download has latched onto it (Copilot review, PR #130).
       setTimeout(() => URL.revokeObjectURL(url), 0);
-      if (!keepsakes) return;
-      // keepsake-gallery/03 (AC-01): persist the SAME rendered blob to the
-      // local gallery so it shows up in "Tales we've carved" - fire-and-forget
-      // (saveTale swallows its own storage failures), so a gallery-write
-      // problem can never undo or block the download above, which has
-      // already completed by this point.
-      //
-      // keepsake-gallery/05: ALSO persist the flattened display parts (the SAME
-      // already-vetted `parts` this screen renders, mapped to {isWord, text}),
-      // so a signed-in purchaser can later upload this tale to the cloud gallery
-      // as text from the Account area. This adds LOCAL data only - it does not
-      // make the reveal flow credential/sign-in aware (the auth boundary: the
-      // child-facing reveal never touches a purchaser credential).
-      void saveTale({
+      if (!keepsakes) {
+        setKeptNote('Picture saved. Party stories are not kept in the game.');
+        return;
+      }
+      // Keep the story too, without holding up the button: on this device, and online
+      // only when an adult has turned that on (keepsake-vault/05). keepTale never
+      // rejects. The player is told where the story went.
+      void keepTale({
         title: assembled.title,
         image: blob,
         bylineNames: saveImageByline,
@@ -760,25 +753,7 @@ export function Reveal({
           isWord: part.kind === 'word',
           text: part.kind === 'word' ? part.word : part.text,
         })),
-      });
-      // keepsake-vault/01 (AC-02): ALSO auto-save this completed reveal to the
-      // anonymous server-side keepsake vault - a SIBLING fire-and-forget call to
-      // saveTale above, same posture, same place. It resolves the durable device
-      // vault id (minting on first use, see vault/vaultId.ts) and POSTs the SAME
-      // already-vetted flattened parts + byline, with the vault id in the
-      // X-Vault-Id header (never a URL path). It swallows every failure, so a
-      // vault/network problem can never block, delay, or degrade the download that
-      // has already completed above. This adds NO credential/sign-in awareness to
-      // the child-facing reveal (a vault id is an anonymous random handle, not an
-      // account).
-      void autoSaveTaleToVault({
-        title: assembled.title,
-        bylineNames: saveImageByline,
-        parts: parts.map((part) => ({
-          isWord: part.kind === 'word',
-          text: part.kind === 'word' ? part.word : part.text,
-        })),
-      });
+      }).then((kept) => setKeptNote(describeKeptTale(kept)));
     } catch {
       // Rendering/download can fail (an unsupported canvas API, a blocked
       // download) - fail quietly rather than surface an error UI in Slice 1,
@@ -1276,6 +1251,15 @@ export function Reveal({
         </Stack>
       </Box>
       )}
+      <Snackbar
+        open={keptNote !== null}
+        autoHideDuration={7000}
+        onClose={(_, reason) => {
+          if (reason !== 'clickaway') setKeptNote(null);
+        }}
+        message={keptNote}
+        anchorOrigin={{ vertical: 'top', horizontal: 'center' }}
+      />
     </Box>
   );
 }

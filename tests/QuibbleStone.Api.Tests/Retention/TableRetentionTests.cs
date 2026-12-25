@@ -83,6 +83,25 @@ public class TableRetentionTests
     }
 
     [AzuriteFact]
+    public async Task An_account_lists_the_live_stories_of_its_own_vaults_only()
+    {
+        var (store, account) = (Vault(), Guid.NewGuid());
+        var (first, second, other) = (NewId(), NewId(), NewId());
+        await store.ClaimAsync(first, account);
+        await store.ClaimAsync(second, account);
+        await store.ClaimAsync(other, Guid.NewGuid());
+        foreach (var vault in new[] { first, second, other })
+        {
+            await store.SaveAsync(new VaultTale(vault, $"live-{vault}", "A tale", [], "Sam", Now));
+        }
+        await store.SaveAsync(new VaultTale(first, "deleted", "A tale", [], "Sam", Now, Now));
+
+        var listed = (await store.ListForAccountAsync(account)).Select(tale => tale.TaleId).Order();
+
+        Assert.Equal(new[] { $"live-{first}", $"live-{second}" }.Order(), listed);
+    }
+
+    [AzuriteFact]
     public async Task A_claimed_story_past_ninety_days_can_be_deleted_and_restored()
     {
         var (store, vault) = (Vault(), NewId());

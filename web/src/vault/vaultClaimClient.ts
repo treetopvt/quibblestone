@@ -19,10 +19,10 @@
 //    - Every call FAILS GRACEFULLY - a network error, non-OK status, or an
 //      unparseable body resolves null/false rather than throwing.
 //
-//  AUTH BOUNDARY (mirrors keepsake-gallery/05's invariant): `claimVault` is the
-//  ONLY call here that touches a family credential, and it takes the
-//  credential as a plain string param (like cloudGalleryClient.ts) rather than
-//  reading any session context itself - the caller (Gallery.tsx) is the one
+//  AUTH BOUNDARY (mirrors keepsake-gallery/05's invariant): `claimVault` and
+//  `getVaultClaim` take the family credential as a plain string param (like
+//  cloudGalleryClient.ts) rather than reading any session context themselves -
+//  the caller (the Gallery screen) is the one
 //  that decides whether a family credential is in scope. The child-facing
 //  reveal / join / lobby flow never imports this module's claim path.
 //
@@ -56,6 +56,8 @@ export interface VaultClaimCode {
 export interface VaultClaimStatus {
   claimed: boolean;
   code: VaultClaimCode | null;
+  /** True when the signed-in family is the one that claimed it. */
+  claimedByYou: boolean;
 }
 
 /** Narrows an unknown parsed body into a VaultClaimCode, or null if it does not match. */
@@ -71,25 +73,29 @@ function asClaimStatus(value: unknown): VaultClaimStatus | null {
   if (typeof value !== 'object' || value === null) return null;
   const r = value as Record<string, unknown>;
   if (typeof r.claimed !== 'boolean') return null;
-  if (!r.claimed) return { claimed: false, code: null };
+  if (!r.claimed) return { claimed: false, code: null, claimedByYou: false };
   // A claimed vault MUST carry a well-formed code; a malformed code shape means an
   // unparseable body, which the contract resolves to null (never { claimed: true,
   // code: null }, which would leave the UI with neither a CTA nor a code).
   const code = asClaimCode(r.code);
-  return code === null ? null : { claimed: true, code };
+  return code === null ? null : { claimed: true, code, claimedByYou: r.claimedByYou === true };
 }
 
 /**
  * GETs the given vault's claim status (GET /api/vault/claim, vault id in the
- * X-Vault-Id header). Resolves `{ claimed, code }` on success, or `null` on any
+ * X-Vault-Id header). Pass the family credential, when there is one, to learn whether
+ * that family claimed it. Resolves the status on success, or `null` on any
  * failure (network error, non-OK status, an unparseable body). Never throws.
  */
-export async function getVaultClaim(vaultId: string): Promise<VaultClaimStatus | null> {
+export async function getVaultClaim(vaultId: string, credential: string | null = null): Promise<VaultClaimStatus | null> {
   if (vaultId.length === 0) return null;
   try {
     const response = await fetch(`${BASE_URL()}/claim`, {
       method: 'GET',
-      headers: { [VAULT_ID_HEADER]: vaultId },
+      headers: {
+        [VAULT_ID_HEADER]: vaultId,
+        ...(credential === null ? {} : { Authorization: `Bearer ${credential}` }),
+      },
     });
     if (!response.ok) return null;
     const body: unknown = await response.json();

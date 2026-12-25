@@ -17,12 +17,9 @@
 //  leak the credential to access logs / Referer / history). There is no vault id in
 //  any URL this module builds.
 //
-//  FIRE-AND-FORGET AUTO-SAVE (AC-02): `autoSaveTaleToVault` is the one call the
-//  reveal screen makes. It resolves the durable vault id (minting on first use, see
-//  vaultId.ts), then POSTs - swallowing EVERY failure so a vault/network problem
-//  can never block, delay, or visibly degrade the reveal (mirrors localGallery's
-//  `saveTale()` posture at Reveal.tsx's handleSaveImage). The caller invokes it as
-//  `void autoSaveTaleToVault(...)` and never awaits it.
+//  SAVING ONLINE IS A CHOICE (keepsake-vault/05): `saveTaleOnline` is called only when an
+//  adult has turned online saving on for this device (see onlineSaving.ts). It never
+//  throws and reports what happened, so the reveal can say where the story was kept.
 //
 //  Child safety (AC-04): this client sends only the already-assembled, already-
 //  filtered story parts and the in-session nicknames - never raw submissions, never
@@ -32,7 +29,7 @@
 //  Prose: hyphens / colons / parentheses, never em dashes.
 // ----------------------------------------------------------------------------
 
-import { getVaultId } from './vaultId';
+import { readStoredVaultId } from './vaultId';
 
 /** One ordered part of a tale body sent to / read from the vault: literal text or a coral word. */
 export interface VaultTalePart {
@@ -42,7 +39,7 @@ export interface VaultTalePart {
   text: string;
 }
 
-/** Input to {@link autoSaveTaleToVault} / {@link saveTaleToVault}: the already-assembled tale plus its byline. */
+/** Input to {@link saveTaleOnline}: the already-assembled tale plus its byline. */
 export interface SaveVaultTaleInput {
   /** The tale title (already shown on the reveal). */
   title: string;
@@ -69,14 +66,16 @@ export interface VaultTaleView {
 /** The request header carrying the vault-id bearer credential (never a URL path/query). */
 const VAULT_ID_HEADER = 'X-Vault-Id';
 
+/** `refused`: no family account has claimed this device's vault, so it takes no new stories. */
+export type OnlineSaveResult = 'saved' | 'refused' | 'failed';
+
 /**
- * POSTs an already-assembled, already-filtered tale to the vault under the given
- * vault id (POST /api/vault/tales, vault id in the X-Vault-Id header). Resolves
- * `true` on success, `false` on any failure (network error, non-OK status such as
- * the 409 vault-full or a rejected re-vet, or an unparseable state) - never throws.
+ * Saves a finished, already-filtered tale to this device's vault (POST /api/vault/tales,
+ * vault id in the X-Vault-Id header). Never mints a vault id and never throws.
  */
-export async function saveTaleToVault(vaultId: string, input: SaveVaultTaleInput): Promise<boolean> {
-  if (vaultId.length === 0) return false;
+export async function saveTaleOnline(input: SaveVaultTaleInput): Promise<OnlineSaveResult> {
+  const vaultId = readStoredVaultId();
+  if (vaultId === null) return 'refused';
   try {
     const response = await fetch(`${import.meta.env.VITE_API_BASE_URL}/api/vault/tales`, {
       method: 'POST',
@@ -91,26 +90,10 @@ export async function saveTaleToVault(vaultId: string, input: SaveVaultTaleInput
         // NOTE: no createdUtc - the server stamps it (AC-02); a client value is ignored.
       }),
     });
-    return response.ok;
+    if (response.ok) return 'saved';
+    return response.status === 403 ? 'refused' : 'failed';
   } catch {
-    return false;
-  }
-}
-
-/**
- * Auto-saves a completed reveal to the vault, fire-and-forget (AC-02): resolves the
- * durable device vault id (minting on first use), then POSTs. Swallows EVERY
- * failure - a missing/failed vault id or any network error resolves silently - so
- * this can never block, delay, or degrade the reveal. Call it as
- * `void autoSaveTaleToVault(...)`.
- */
-export async function autoSaveTaleToVault(input: SaveVaultTaleInput): Promise<void> {
-  try {
-    const vaultId = await getVaultId();
-    if (vaultId === null) return; // no strong id available this time - skip (a later save retries)
-    await saveTaleToVault(vaultId, input);
-  } catch {
-    // Belt-and-braces: never let an auto-save fault reach the caller.
+    return 'failed';
   }
 }
 
@@ -149,11 +132,21 @@ function asVaultTales(value: unknown): VaultTaleView[] | null {
  */
 export async function listVaultTales(vaultId: string): Promise<VaultTaleView[] | null> {
   if (vaultId.length === 0) return null;
+  return getTales('/api/vault/tales', { [VAULT_ID_HEADER]: vaultId });
+}
+
+/**
+ * GETs the tales in every vault the signed-in family account has claimed
+ * (keepsake-vault/05), so they show on a device that never held the vault id. Resolves
+ * `null` on any failure. Never throws.
+ */
+export async function listAccountTales(credential: string): Promise<VaultTaleView[] | null> {
+  return getTales('/api/vault/account/tales', { Authorization: `Bearer ${credential}` });
+}
+
+async function getTales(path: string, headers: Record<string, string>): Promise<VaultTaleView[] | null> {
   try {
-    const response = await fetch(`${import.meta.env.VITE_API_BASE_URL}/api/vault/tales`, {
-      method: 'GET',
-      headers: { [VAULT_ID_HEADER]: vaultId },
-    });
+    const response = await fetch(`${import.meta.env.VITE_API_BASE_URL}${path}`, { method: 'GET', headers });
     if (!response.ok) return null;
     const body: unknown = await response.json();
     return asVaultTales(body);

@@ -1128,7 +1128,7 @@ export default function App() {
         path="/favorites"
         element={<Favorites onBack={handleGoHome} onPick={handlePickFavorite} />}
       />
-      <Route path="/gallery" element={<Gallery onBack={handleGoHome} />} />
+      <Route path="/gallery" element={<Gallery onBack={handleGoHome} onOpenAccount={handleOpenAccount} />} />
       <Route
         path="/host"
         element={

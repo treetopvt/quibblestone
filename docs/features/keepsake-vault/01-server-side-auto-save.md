@@ -2,6 +2,9 @@
 
 **Feature:** Keepsake Vault  ·  **Status:** Complete  ·  **Issue:** #196
 
+> Superseded in part by [story 05](./05-online-saving-is-a-choice.md): online saving is now an
+> adult's choice, not automatic.
+
 ## Context
 Today, a finished tale's ONLY durable copy is the device-local IndexedDB
 gallery (`keepsake-gallery/03`, `web/src/gallery/localGallery.ts`): a 30-tale

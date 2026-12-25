@@ -28,17 +28,13 @@
 //  createdUtc) - no new free-text entry point, no PII (AC-05); the vault id
 //  stays a bearer secret in vaultClient's X-Vault-Id header, never surfaced.
 //
-//  keepsake-vault/03 (issue #230): the list view now also renders
-//  ../vault/VaultClaimPanel.tsx above the tale grid - the claim (family-account,
-//  AC-01), claim-code display (AC-02/AC-07), and recover-onto-this-device
-//  (AC-02, account-free) affordances. This screen reads its OWN device vault id
-//  with `readStoredVaultId()` (NEVER minting one - a read-only surface must not
-//  create a vault just by being opened) and reads `usePurchaserSession()` only
-//  to decide whether the claim CTA is in scope (mirrors the auth-boundary
-//  invariant keepsake-gallery/05 established: the child-facing reveal never
-//  touches a family credential - this screen is a purchaser-reachable Home
-//  entry, so it may). A successful recovery re-runs the same merged-tale load
-//  effect so recovered tales appear immediately.
+//  keepsake-vault/03 and /05: the list view also renders ../vault/OnlineSavingPanel.tsx
+//  (where stories are kept, and an adult's choice to save new ones online) and
+//  ../vault/VaultClaimPanel.tsx below the tales (the recovery code, and recovering onto this device).
+//  This screen reads its OWN device vault id with `readStoredVaultId()` (NEVER minting
+//  one - a read-only surface must not create a vault just by being opened). When a grown-up
+//  is signed in it also lists the tales in their family account, so stories saved online
+//  show on a new device.
 //
 //  Object URLs: each thumbnail/full image is rendered from a
 //  `URL.createObjectURL(blob)` - every URL created here is tracked and
@@ -70,14 +66,17 @@ import { Box, Button, Stack, Typography } from '@mui/material';
 import { AppBar } from '../components';
 import { usePurchaserSession } from '../account/PurchaserSession';
 import { getTaleImage, listTales } from '../gallery/localGallery';
-import { fetchVaultTales, mergeGalleryTales, type MergedTale } from '../vault/vaultGallery';
+import { fetchOnlineTales, mergeGalleryTales, type MergedTale } from '../vault/vaultGallery';
 import { readStoredVaultId } from '../vault/vaultId';
+import { OnlineSavingPanel } from '../vault/OnlineSavingPanel';
 import { VaultClaimPanel } from '../vault/VaultClaimPanel';
 import { shareImageFile, slugifyTitle } from '../gallery/shareImageFile';
 
 export interface GalleryProps {
   /** Return to Home (the app-bar back action). */
   onBack: () => void;
+  /** Open the Account screen, where a grown-up signs in to save stories online. */
+  onOpenAccount: () => void;
 }
 
 /** A short, friendly saved-date string ("Jul 2, 2026"). Falls back to '' rather than throwing on an odd timestamp. */
@@ -141,7 +140,7 @@ function GalleryCard({ tale, imageUrl, onOpen }: GalleryCardProps) {
         textAlign: 'left',
         p: 0,
         border: `2px solid ${alpha(theme.palette.teal.main, 0.24)}`,
-        borderRadius: 3,
+        borderRadius: '20px',
         bgcolor: 'background.paper',
         overflow: 'hidden',
         cursor: 'pointer',
@@ -184,7 +183,24 @@ function GalleryCard({ tale, imageUrl, onOpen }: GalleryCardProps) {
   );
 }
 
-export function Gallery({ onBack }: GalleryProps) {
+/** An online tale has no picture on this device, so its story is shown as text. */
+function OnlineTaleText({ tale }: { tale: MergedTale }) {
+  return (
+    <Typography sx={{ p: 3, fontSize: 17, lineHeight: 1.6, color: 'text.primary', whiteSpace: 'pre-line' }}>
+      {(tale.parts ?? []).map((part, index) =>
+        part.isWord ? (
+          <Box key={index} component="strong" sx={{ color: 'coral.main' }}>
+            {part.text}
+          </Box>
+        ) : (
+          part.text
+        ),
+      )}
+    </Typography>
+  );
+}
+
+export function Gallery({ onBack, onOpenAccount }: GalleryProps) {
   const theme = useTheme();
   const [tales, setTales] = useState<MergedTale[]>([]);
   const [imageUrls, setImageUrls] = useState<Record<string, string>>({});
@@ -204,7 +220,9 @@ export function Gallery({ onBack }: GalleryProps) {
   // Bumped after a successful claim-code redemption to re-run the load effect
   // below so recovered tales appear without a full page reload.
   const [reloadKey, setReloadKey] = useState(0);
-  const { credential, isSignedIn } = usePurchaserSession();
+  // Bumped when online saving is turned on, so the recovery-code panel looks again.
+  const [claimVersion, setClaimVersion] = useState(0);
+  const { credential } = usePurchaserSession();
 
   // Load the merged tale list (local IndexedDB + the keepsake vault) + each
   // LOCAL tale's image as an object URL. Every URL created is tracked in the
@@ -215,7 +233,7 @@ export function Gallery({ onBack }: GalleryProps) {
   // Offline-first ordering (keepsake-vault/02, AC-02): render the LOCAL list
   // first (synchronous, fast - the device cache), then reconcile with the vault
   // fetch when it resolves OR fails. The initial paint never blocks on the
-  // network; a vault fetch failure (fetchVaultTales resolves null) simply leaves
+  // network; a vault fetch failure (fetchOnlineTales resolves null) simply leaves
   // the already-rendered local list in place (mergeGalleryTales' degrade path).
   useEffect(() => {
     let cancelled = false;
@@ -251,7 +269,7 @@ export function Gallery({ onBack }: GalleryProps) {
       // tale (a vault-only entry is image-less by construction), so one image
       // pass over `localOnly` covers them all - there is no second pass to run
       // after the reconcile, and the two never race on the same id.
-      const vaultPromise = fetchVaultTales();
+      const vaultPromise = fetchOnlineTales(credential);
       const imagesPromise = loadImages(localOnly);
 
       // 2. Reconcile as soon as the vault resolves - NOT gated behind the image
@@ -272,7 +290,7 @@ export function Gallery({ onBack }: GalleryProps) {
       cancelled = true;
       Object.values(urls).forEach((url) => URL.revokeObjectURL(url));
     };
-  }, [reloadKey]);
+  }, [reloadKey, credential]);
 
   // Re-runs the merged-tale load effect above (keepsake-vault/03): called after a
   // successful claim-code redemption so recovered tales appear without a full
@@ -284,6 +302,11 @@ export function Gallery({ onBack }: GalleryProps) {
     setDeviceVaultId(readStoredVaultId());
     setReloadKey((key) => key + 1);
   }, []);
+
+  const handleOnlineSavingOn = useCallback(() => {
+    setClaimVersion((version) => version + 1);
+    handleRecovered();
+  }, [handleRecovered]);
 
   // Clear any "sharing not available" note when switching tales / leaving the
   // detail view, so it never lingers onto a different tale (keepsake/03 WARN-01).
@@ -343,11 +366,12 @@ export function Gallery({ onBack }: GalleryProps) {
         <Stack spacing={3} sx={{ px: 5.5, pt: 3, pb: 6 }}>
           <Box
             sx={{
-              borderRadius: 3,
+              borderRadius: '20px',
               overflow: 'hidden',
               border: `2px solid ${alpha(theme.palette.stoneEdge.main, 0.3)}`,
             }}
           >
+            {selectedTale.source === 'vault' && <OnlineTaleText tale={selectedTale} />}
             {selectedUrl && (
               <Box
                 component="img"
@@ -383,15 +407,10 @@ export function Gallery({ onBack }: GalleryProps) {
       ) : (
         <Stack sx={{ px: 5.5, pt: 3, pb: 6 }} spacing={3}>
           <Typography sx={{ fontSize: 14, fontWeight: 600, color: 'text.secondary', textAlign: 'center' }}>
-            Every tale you've saved as an image on this device, newest first.
+            Every tale you've saved, newest first.
           </Typography>
 
-          <VaultClaimPanel
-            vaultId={deviceVaultId}
-            isSignedIn={isSignedIn}
-            credential={credential}
-            onRecovered={handleRecovered}
-          />
+          <OnlineSavingPanel credential={credential} onSignIn={onOpenAccount} onTurnedOn={handleOnlineSavingOn} />
 
           {tales.length === 0 ? (
             <EmptyGallery />
@@ -407,6 +426,8 @@ export function Gallery({ onBack }: GalleryProps) {
               ))}
             </Box>
           )}
+
+          <VaultClaimPanel key={claimVersion} vaultId={deviceVaultId} onRecovered={handleRecovered} />
         </Stack>
       )}
     </Box>

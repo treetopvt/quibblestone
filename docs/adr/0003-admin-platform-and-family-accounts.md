@@ -235,7 +235,8 @@ Two refinements follow from independent kid play:
 
 ### Layer 2 - recovery and support data (`keepsake-vault/01-04`, `billing-entitlements/08`)
 
-- **The vault** (Decision 2): auto-save on reveal completion, anonymous vault id, TTL for
+- **The vault** (Decision 2; since `keepsake-vault/05` saving online is an adult's choice, not
+  automatic): auto-save on reveal completion, anonymous vault id, TTL for
   unclaimed, claim-to-family, claim code, soft-delete with a restore window (takedowns become
   soft-deletes too). The device IndexedDB gallery becomes a cache/offline view over the vault.
 - **Grant metadata + reconciliation**: `EntitlementGrant` gains a grant id, plan id, and Stripe

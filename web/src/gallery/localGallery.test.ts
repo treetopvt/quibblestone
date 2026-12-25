@@ -196,6 +196,15 @@ describe('flattened parts + synced marker (keepsake-gallery/05)', () => {
 });
 
 describe('cap/eviction end-to-end (AC-04)', () => {
+  it('reports a failed save and keeps every older tale', async () => {
+    const adapter = createFakeAdapter();
+    for (let i = 0; i < GALLERY_CAP; i += 1) await saveTale({ title: `tale-${i}`, image: makeBlob() }, adapter);
+    const full = { ...adapter, putTale: () => Promise.reject(new Error('quota')) };
+
+    expect(await saveTale({ title: 'One more', image: makeBlob() }, full)).toBe(false);
+    expect(await listTales(adapter)).toHaveLength(GALLERY_CAP);
+  });
+
   it('never stores more than GALLERY_CAP tales, evicting the oldest first', async () => {
     const adapter = createFakeAdapter();
     const nowSpy = vi.spyOn(Date, 'now');

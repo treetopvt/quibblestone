@@ -62,7 +62,7 @@ describe('getVaultClaim', () => {
     const fetchFn = mockFetch(() => okJson({ claimed: false, code: null }));
     const result = await getVaultClaim(VAULT_ID);
 
-    expect(result).toEqual({ claimed: false, code: null });
+    expect(result).toEqual({ claimed: false, code: null, claimedByYou: false });
     const [url, init] = fetchFn.mock.calls[0];
     expect(url).toMatch(/\/api\/vault\/claim$/);
     expect(url).not.toContain(VAULT_ID);
@@ -73,7 +73,7 @@ describe('getVaultClaim', () => {
   it('parses a claimed vault with its live code', async () => {
     mockFetch(() => okJson({ claimed: true, code: CODE_VIEW }));
     const result = await getVaultClaim(VAULT_ID);
-    expect(result).toEqual({ claimed: true, code: CODE_VIEW });
+    expect(result).toEqual({ claimed: true, code: CODE_VIEW, claimedByYou: false });
   });
 
   it('resolves null when claimed is true but the code shape is malformed', async () => {

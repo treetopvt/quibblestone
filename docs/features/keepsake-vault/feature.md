@@ -28,6 +28,7 @@ Phase 4 "saved-story keepsakes", which this feature makes durable).
 | 02 | #212 | The device gallery becomes a view over the vault | Complete |
 | 03 | #230 | Claim and recovery | Complete |
 | 04 | #231 | Soft delete and restore | Complete |
+| 05 | | Stories stay on the device unless an adult saves them online | Complete |
 
 ## Dependencies
 - `accounts-identity/05` (the stable `AccountId` spine) and `accounts-identity/07`
@@ -78,7 +79,7 @@ Phase 4 "saved-story keepsakes", which this feature makes durable).
   vault (an anonymous, always-on surface every player hits), not
   `DisabledPublishedTaleStore`'s "off until provisioned" posture (which fits
   an opt-in growth feature, not a default-on auto-save).
-- **Auto-save is fire-and-forget, always.** `Reveal.tsx`'s existing
+- **Auto-save is fire-and-forget, always.** (Since story 05, only where an adult chose it.) `Reveal.tsx`'s existing
   `handleSaveImage` (~line 943) already calls `saveTale()` (the local gallery
   write) fire-and-forget alongside the client-side image download, and
   `saveTale`/`localGallery.ts` swallow their own storage failures so a
@@ -142,6 +143,9 @@ Phase 4 "saved-story keepsakes", which this feature makes durable).
   `Program.cs` - no support-controller change (its narrow contract already fits).
 
 ## Decisions
+- 2026-12-25: Story 05 makes the device the default home for a saved story, and online
+  saving a signed-in adult's choice. Where stories 01 and 02 say every completed reveal is
+  auto-saved, or that the vault is the source of truth, story 05 wins.
 - 2026-07-08: Feature created per ADR 0003 (accepted 2026-07-08), decomposing
   its "Layer 2 - recovery and support data" section into four build-ready
   stories. Scoped to exactly the vault's own data model, auto-save, gallery
