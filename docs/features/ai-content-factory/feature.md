@@ -27,7 +27,7 @@ out later.
 |---|---|---|---|
 | 01 | #78 | Batch generation job | Complete |
 | 02 | #79 | Vetting / moderation queue | Complete |
-| 03 | #80 | Publish to library | Not Started |
+| 03 | #80 | Publish to library | Complete |
 
 ## Dependencies
 - template-model (the generation job's output must conform to the `Template` /
@@ -123,7 +123,9 @@ from whatever this factory publishes.
     any line is dropped, the whole story is discarded.
   - **The age tier comes from the batch**, never from the model, and cannot be changed in
     review. This stands in for story 02's separate classification step.
-  - **Approved stories are not dealt to players yet.** That is story 03. Until then they
-    wait in `IStoryCandidateStore` with status `Approved`.
+  - Approved stories reach players through story 03 (next entry).
   - Estimated cost: about $0.003 a story at the configured gpt-5-mini rates (roughly 800
     tokens in, 1,400 out). An estimate: no live call has been measured.
+- 2026-12-25: Story 03 built behind its own `ai.stories.play.enabled` setting (default
+  false). Approval is the publish step; see story 03's "As built" for why there is no
+  separate library table.

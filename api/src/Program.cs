@@ -823,6 +823,11 @@ builder.Services.AddSingleton<StoryWriter>();
 builder.Services.AddSingleton<StoryBatchService>();
 builder.Services.AddHostedService(sp => sp.GetRequiredService<StoryBatchService>());
 
+// ai-content-factory/03 (#80): the approved stories, kept in memory for TemplateCatalog (group
+// play) and GET /api/stories (solo play). Empty until ai.stories.play.enabled is turned on.
+builder.Services.AddSingleton<ApprovedStoryLibrary>();
+builder.Services.AddHostedService(sp => sp.GetRequiredService<ApprovedStoryLibrary>());
+
 // billing-entitlements/03 (#72): the Stripe billing seam. StripeOptions binds the
 // "Stripe" config section (SecretKey + WebhookSigningSecret are Key Vault-backed
 // SECRETS, never committed / never VITE_*, AC-01). Registered as a singleton so the

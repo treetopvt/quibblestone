@@ -30,6 +30,13 @@ export interface StoryCandidate {
   script: string;
 }
 
+/** An approved story, listed so it can be taken back out of the game. */
+export interface ApprovedStory {
+  id: string;
+  title: string;
+  familySafe: boolean;
+}
+
 /** Progress of the latest batch. */
 export interface StoryBatch {
   requested: number;
@@ -47,6 +54,9 @@ export interface StoryQueue {
   aiAvailable: boolean;
   batch: StoryBatch | null;
   stories: StoryCandidate[];
+  /** Whether approved stories are being dealt to players. */
+  inPlay: boolean;
+  approved: ApprovedStory[];
 }
 
 /** The outcome of an action, with a message fit to show. */
@@ -88,6 +98,13 @@ function asStory(value: unknown): StoryCandidate | null {
   };
 }
 
+function asApproved(value: unknown): ApprovedStory | null {
+  if (!isRecord(value)) return null;
+  const { id, title, familySafe } = value;
+  if (typeof id !== 'string' || typeof title !== 'string' || typeof familySafe !== 'boolean') return null;
+  return { id, title, familySafe };
+}
+
 function asBatch(value: unknown): StoryBatch | null {
   if (!isRecord(value)) return null;
   const { requested, written, discarded, running, message } = value;
@@ -107,6 +124,10 @@ export function asStoryQueue(value: unknown): StoryQueue | null {
     aiAvailable,
     batch: asBatch(value.batch),
     stories: value.stories.map(asStory).filter((story): story is StoryCandidate => story !== null),
+    inPlay: value.inPlay === true,
+    approved: Array.isArray(value.approved)
+      ? value.approved.map(asApproved).filter((story): story is ApprovedStory => story !== null)
+      : [],
   };
 }
 
@@ -158,10 +179,10 @@ export function saveStory(id: string, script: string, credential: string | null)
   return act(`/${encodeURIComponent(id)}`, 'PUT', credential, { script });
 }
 
-/** Approves or rejects a story. */
+/** Approves or rejects a waiting story, or withdraws an approved one (back to waiting). */
 export function decideStory(
   id: string,
-  decision: 'approve' | 'reject',
+  decision: 'approve' | 'reject' | 'withdraw',
   credential: string | null,
 ): Promise<StoryActionResult> {
   return act(`/${encodeURIComponent(id)}/${decision}`, 'POST', credential);

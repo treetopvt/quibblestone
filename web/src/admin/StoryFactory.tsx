@@ -1,6 +1,7 @@
 // ----------------------------------------------------------------------------
-//  StoryFactory - the Content tab's AI story section (ai-content-factory/01-02): start
-//  a batch, watch it run, then approve, edit or reject each story.
+//  StoryFactory - the Content tab's AI story section (ai-content-factory/01-03): start
+//  a batch, watch it run, approve, edit or reject each story, and take an approved one
+//  back out of the game.
 //
 //  SHOWS WHY IT IS OFF: the feature needs an operator switch, a strong enough safety
 //  filter, and working AI. When any is missing the section says which one instead of
@@ -32,6 +33,7 @@ import {
   loadStoryQueue,
   saveStory,
   startStoryBatch,
+  type ApprovedStory,
   type StoryActionResult,
   type StoryBatch,
   type StoryCandidate,
@@ -226,6 +228,54 @@ function StoryCard({
   );
 }
 
+/** The approved stories, each with a way back out. */
+function ApprovedStories({
+  stories,
+  inPlay,
+  busy,
+  credential,
+  run,
+}: {
+  stories: ApprovedStory[];
+  inPlay: boolean;
+  busy: boolean;
+  credential: string | null;
+  run: RunAction;
+}) {
+  return (
+    <Stack spacing={1.5}>
+      <Typography component="h3" sx={{ fontWeight: 800, fontSize: 18, color: 'text.primary' }}>
+        Approved stories ({stories.length})
+      </Typography>
+      <Typography sx={{ fontWeight: 600, fontSize: 14, color: 'text.secondary' }}>
+        {inPlay
+          ? 'Players can get these in solo and group games.'
+          : 'Players do not get these yet (setting: ai.stories.play.enabled).'}
+      </Typography>
+      {stories.map((story) => (
+        <Stack key={story.id} direction="row" spacing={2} alignItems="center" justifyContent="space-between">
+          <Box sx={{ minWidth: 0 }}>
+            <Typography sx={{ fontWeight: 700, color: 'text.primary' }}>{story.title}</Typography>
+            <Typography sx={{ fontWeight: 600, fontSize: 13.5, color: 'text.secondary' }}>
+              {story.familySafe ? 'All ages' : 'Teens and adults'}
+            </Typography>
+          </Box>
+          <Button
+            variant="outlined"
+            disabled={busy}
+            aria-label={`Withdraw ${story.title}`}
+            onClick={() => void run(() => decideStory(story.id, 'withdraw', credential))}
+            startIcon={<FontAwesomeIcon icon="rotate-left" />}
+            sx={{ flexShrink: 0 }}
+          >
+            Withdraw
+          </Button>
+        </Stack>
+      ))}
+    </Stack>
+  );
+}
+
 export function StoryFactory({ credential }: { credential: string | null }) {
   const [queue, setQueue] = useState<StoryQueue | null>(null);
   const [loading, setLoading] = useState(true);
@@ -299,6 +349,9 @@ export function StoryFactory({ credential }: { credential: string | null }) {
           {queue.stories.map((story) => (
             <StoryCard key={story.id} story={story} busy={busy} credential={credential} run={run} />
           ))}
+          {queue.approved.length > 0 && (
+            <ApprovedStories stories={queue.approved} inPlay={queue.inPlay} busy={busy} credential={credential} run={run} />
+          )}
         </>
       )}
     </Stack>
