@@ -1,7 +1,7 @@
 // ----------------------------------------------------------------------------
 //  EntitlementLabels - the ONE place a capability key maps to a friendly, plain-
 //  language display name (billing-entitlements/05, issue #74). The restore/manage
-//  view lists "what is unlocked" in human terms ("Full Library", "Spooky Pack"), so
+//  view lists "what is unlocked" in human terms ("Every story pack", "Spooky Pack"), so
 //  the key -> label mapping lives here once - adding a new pack does not touch the
 //  view's rendering logic (story 05 Technical Notes).
 //
@@ -28,9 +28,9 @@ public static class EntitlementLabels
     /// <returns>A friendly display name.</returns>
     public static string LabelFor(string capabilityKey) => capabilityKey switch
     {
-        EntitlementCatalog.LibraryFull => "Full Library",
+        EntitlementCatalog.LibraryFull => "Every story pack",
         EntitlementCatalog.PlayRemote => "Remote Play",
-        EntitlementCatalog.PlayLargeGroup => "Large Groups",
+        EntitlementCatalog.PlayLargeGroup => "Rooms for 10",
         EntitlementCatalog.AiOnDemand => "AI Word Bank",
         EntitlementCatalog.GalleryCloudSync => "Cloud Gallery",
         _ when capabilityKey.StartsWith(EntitlementCatalog.PackPrefix, StringComparison.Ordinal) => PackLabel(capabilityKey),

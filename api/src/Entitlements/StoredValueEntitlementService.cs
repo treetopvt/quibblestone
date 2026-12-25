@@ -43,6 +43,7 @@
 // ----------------------------------------------------------------------------
 
 using QuibbleStone.Api.Accounts;
+using QuibbleStone.Api.Billing;
 
 namespace QuibbleStone.Api.Entitlements;
 
@@ -60,6 +61,7 @@ public sealed class StoredValueEntitlementService : IEntitlementService
     private readonly IAccountStore _accounts;
     private readonly IEntitlementGrantStore _grants;
     private readonly SystemFlagEvaluator _systemFlags;
+    private readonly IActiveStripeContext? _stripe;
 
     /// <summary>
     /// Constructs the stored-value service over the composed default-unlocked
@@ -71,16 +73,19 @@ public sealed class StoredValueEntitlementService : IEntitlementService
     /// <param name="accounts">Resolves whether a purchaser account exists for the session's identity (AC-06) - no duplicate identity logic.</param>
     /// <param name="grants">The purchaser grant store (AC-05).</param>
     /// <param name="systemFlags">The system-scope flag evaluator (control-plane/02): the post-compose filter that force-removes any capability whose owning system flag reads effectively false.</param>
+    /// <param name="stripe">The active Stripe mode, so purchases made with test cards stop counting once Live is active. Null (tests, no billing) counts every grant.</param>
     public StoredValueEntitlementService(
         DefaultUnlockedEntitlementService baseline,
         IAccountStore accounts,
         IEntitlementGrantStore grants,
-        SystemFlagEvaluator systemFlags)
+        SystemFlagEvaluator systemFlags,
+        IActiveStripeContext? stripe = null)
     {
         _baseline = baseline;
         _accounts = accounts;
         _grants = grants;
         _systemFlags = systemFlags;
+        _stripe = stripe;
     }
 
     /// <inheritdoc />
@@ -117,7 +122,7 @@ public sealed class StoredValueEntitlementService : IEntitlementService
                 var grants = await _grants.GetGrantsAsync(account.Id, cancellationToken);
                 foreach (var grant in grants)
                 {
-                    if (grant.IsActiveAt(now))
+                    if (grant.IsActiveAt(now) && await CountsInActiveModeAsync(grant, cancellationToken))
                     {
                         unlocked.Add(grant.CapabilityKey);
                     }
@@ -136,4 +141,14 @@ public sealed class StoredValueEntitlementService : IEntitlementService
 
         return new SessionEntitlements(unlocked);
     }
+
+    /// <summary>
+    /// A Test-mode grant was bought with a free test card (and Stripe keeps "renewing" test
+    /// subscriptions), so it stops counting while Live is the active mode. The mode is read
+    /// only when such a grant exists, so a normal family costs no extra storage read.
+    /// </summary>
+    private async ValueTask<bool> CountsInActiveModeAsync(EntitlementGrant grant, CancellationToken ct) =>
+        grant.Mode != StripeMode.Test
+        || _stripe is null
+        || (await _stripe.GetStateAsync(ct)).Mode == StripeMode.Test;
 }
