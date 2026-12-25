@@ -20,7 +20,7 @@ straight into Azure Key Vault.
 | `family-plan-yearly` | Every story pack, 10-player rooms | $29.99 | Recurring, yearly |
 | `family-plan` | The same | $4.99 | Recurring, monthly |
 | `pack.spooky` | Spooky Pack, 12 tales, forever | $2.99 | One-time |
-| `pack.road-trip` | Road Trip Pack, 12 tales, forever | $2.99 (assumed, not yet decided) | One-time |
+| `pack.road-trip` | Road Trip Pack, 12 tales, forever | $2.99 | One-time |
 | `tip` | Nothing | $3.00 | One-time |
 
 The amount is set only in Stripe. The shop reads it from there. A pack with no price id is
