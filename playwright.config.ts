@@ -52,6 +52,8 @@ const WEB_BASE_URL = process.env.PW_WEB_BASE_URL ?? 'http://localhost:5173';
 
 export default defineConfig({
   testDir: './tests',
+  // Needs a Stripe sandbox key: it has its own config (playwright.stripe.config.ts).
+  testIgnore: '**/stripe-sandbox/**',
   // One smoke test today; fail fast on a hang rather than wait the full default.
   timeout: 30_000,
   expect: { timeout: 10_000 },

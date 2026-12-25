@@ -1,0 +1,106 @@
+# Stripe sandbox - runs the paid plan against REAL Stripe, in test mode.
+#
+# Buys through Stripe's hosted checkout with test cards, receives Stripe's own
+# webhooks, and moves Stripe's test clock through renewals. See
+# tests/stripe-sandbox/README.md for what it covers and the one secret it needs.
+#
+# Run it by hand (Actions -> Stripe sandbox -> Run workflow) after a billing change.
+# It also runs on pull requests that change the test itself. It is not part of CI:
+# it depends on an outside service, and pull requests from forks have no secret.
+#
+# SECRETS: this repository is public, so its logs are too. The key reaches only the
+# steps that need it, the webhook secret is masked, and no page recording is kept.
+name: Stripe sandbox
+
+on:
+  workflow_dispatch:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'tests/stripe-sandbox/**'
+      - 'playwright.stripe.config.ts'
+      - '.github/workflows/stripe-sandbox.yml'
+
+permissions:
+  contents: read
+
+# One run at a time: every run shares the same sandbox.
+concurrency:
+  group: stripe-sandbox
+  cancel-in-progress: false
+
+jobs:
+  paid-plan:
+    name: Paid plan against the Stripe sandbox
+    if: ${{ github.event_name == 'workflow_dispatch' || github.event.pull_request.head.repo.full_name == github.repository }}
+    # Pinned for the same reason as the e2e job in ci.yml.
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      STRIPE_CLI: stripe/stripe-cli:v1.50.2
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: '10.0.x'
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - name: Create the sandbox prices
+        env:
+          STRIPE_SANDBOX_SECRET_KEY: ${{ secrets.STRIPE_SANDBOX_SECRET_KEY }}
+        run: |
+          set -euo pipefail
+          # First, so a missing or live key stops the run before anything else happens.
+          node tests/stripe-sandbox/prepare.ts > api-prices.txt
+          cat api-prices.txt
+      - name: Install web deps
+        working-directory: web
+        run: npm ci
+      - name: Install Playwright Chromium
+        working-directory: web
+        run: npx playwright install --with-deps chromium
+      - name: Build API
+        run: dotnet build api/QuibbleStone.Api.csproj --configuration Release
+      - name: Boot the API, forward Stripe's webhooks and run the test
+        env:
+          STRIPE_SANDBOX_SECRET_KEY: ${{ secrets.STRIPE_SANDBOX_SECRET_KEY }}
+          ASPNETCORE_ENVIRONMENT: Development
+        run: |
+          set -euo pipefail
+          stripe_cli() { STRIPE_API_KEY="$STRIPE_SANDBOX_SECRET_KEY" docker run --rm --network host -e STRIPE_API_KEY "$STRIPE_CLI" "$@"; }
+
+          webhook_secret="$(stripe_cli listen --print-secret)"
+          echo "::add-mask::$webhook_secret"
+
+          mapfile -t prices < api-prices.txt
+          Stripe__Test__SecretKey="$STRIPE_SANDBOX_SECRET_KEY" \
+          Stripe__Test__WebhookSigningSecret="$webhook_secret" \
+            dotnet run --project api/QuibbleStone.Api.csproj --configuration Release --no-build \
+              --urls http://localhost:5180 "${prices[@]}" > api.log 2>&1 &
+          stripe_cli listen --forward-to http://localhost:5180/api/stripe/webhook > webhooks.log 2>&1 &
+
+          for i in $(seq 1 60); do
+            if curl -fsS http://localhost:5180/health > /dev/null 2>&1 && grep -q 'Ready!' webhooks.log; then break; fi
+            if [ "$i" -eq 60 ]; then
+              echo "::error::The API or the webhook forwarder did not start within 120s"; cat api.log webhooks.log; exit 1
+            fi
+            sleep 2
+          done
+
+          npm --prefix web run test:stripe
+      - name: Check that every webhook was accepted
+        if: always()
+        run: |
+          set -euo pipefail
+          [ -f webhooks.log ] || { echo "No webhooks were forwarded."; exit 0; }
+          # The forwarder logs "<--  [200] POST http://..." for each delivery.
+          grep -oE '<-- +\[[0-9]{3}\]' webhooks.log | sort | uniq -c || true
+          if grep -E '<-- +\[[^2]' webhooks.log; then
+            echo "::error::The API refused at least one webhook"; exit 1
+          fi
+      - name: Show the API log
+        if: failure()
+        run: tail -n 150 api.log 2>/dev/null || true

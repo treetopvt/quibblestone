@@ -10,7 +10,8 @@
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",
     "test:unit": "vitest run",
-    "test:e2e": "NODE_PATH=node_modules playwright test --config ../playwright.config.ts"
+    "test:e2e": "NODE_PATH=node_modules playwright test --config ../playwright.config.ts",
+    "test:stripe": "NODE_PATH=node_modules playwright test --config ../playwright.stripe.config.ts"
   },
   "dependencies": {
     "@emotion/react": "^11.13.3",
