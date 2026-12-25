@@ -1,5 +1,5 @@
 // ----------------------------------------------------------------------------
-//  StoryScript - the plain-text format a story is generated, moderated, edited and
+//  StoryScript - the plain-text format a story is moderated, edited and
 //  stored in (ai-content-factory/01-02).
 //
 //      TITLE: The Wobbly Wizard
@@ -12,8 +12,8 @@
 //  WHY LINES AND NOT JSON: the AI cost gate moderates output line by line
 //  (GatedAiCompletionClient.SplitItems). One field group per line means every piece
 //  of the story is vetted on its own by the existing gate, with no second filter. It
-//  is also readable enough for the operator to edit by hand, so generation, editing
-//  and storage share this one parser.
+//  is also readable enough for the operator to edit by hand. The AI itself writes an
+//  easier format, which StoryReply turns into this one.
 //
 //  STRICT ON PURPOSE: Parse returns either a fully valid draft or one readable error.
 //  A model reply that breaks a rule is thrown away (a retry costs a fraction of a

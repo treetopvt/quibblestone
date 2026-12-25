@@ -39,7 +39,7 @@ internal sealed class StoryMakerTestKit
     public const string Family = "family@example.com";
 
     /// <summary>The replies of a model that writes one good story and judges it fit.</summary>
-    public static readonly string[] GoodStory = [StoryScriptTests.Valid, "YES"];
+    public static readonly string[] GoodStory = [StoryReplyTests.Valid, "YES"];
 
     public ScriptedModel Model { get; }
     public ScriptedTextSafety TextSafety { get; }

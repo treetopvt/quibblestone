@@ -24,7 +24,7 @@ namespace QuibbleStone.Api.Admin;
 public sealed record StoryTrialsDto(string? Problem, StoryTrial? Trial);
 
 /// <summary>Body of POST: one idea per entry. Empty entries are ignored.</summary>
-public sealed record StartStoryTrialRequest(IReadOnlyList<string?>? Ideas);
+public sealed record StartStoryTrialRequest(IReadOnlyList<string?>? Ideas, bool ThinkFirst = false);
 
 [ApiController]
 [Route("api/admin/story-trials")]
@@ -62,7 +62,7 @@ public sealed class StoryTrialsController(StoryTrialService trials, IOperatorAct
         }
 
         await actionLog.AppendAsync(User.Identity?.Name ?? string.Empty, "stories.trial", "story-trial", $"{ideas.Length} ideas", cancellationToken);
-        return trials.TryStart(ideas) is { } trial ? Accepted(trial) : AlreadyRunning();
+        return trials.TryStart(ideas, request.ThinkFirst) is { } trial ? Accepted(trial) : AlreadyRunning();
     }
 
     private IActionResult AlreadyRunning() =>

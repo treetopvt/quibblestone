@@ -16,7 +16,8 @@
 //  NO HUMAN READS THESE STORIES FIRST, so every doubt is a no: a check that cannot answer
 //  stops the story just as a bad answer does.
 //
-//  RETRIES: one, and only for a story in the wrong format. An unsafe result is never
+//  RETRIES: one, only for a story that is unfinished or in the wrong format, and it tells the
+//  AI what was wrong. An unsafe result is never
 //  tried again, because repeating it is how a bad idea would eventually get through.
 //
 //  Prose: hyphens / colons / parentheses, never em dashes.
@@ -69,8 +70,10 @@ public sealed class CheckedStoryWriter
     /// <summary>Writes and checks one story.</summary>
     /// <param name="idea">The cleaned idea, already past the word filter.</param>
     /// <param name="meterKey">The key the gate meters quota and cost against.</param>
+    /// <param name="thinkFirst">Lets the model think before writing. For operator trials only: it costs more.</param>
     /// <param name="cancellationToken">Cancellation for every remote call.</param>
-    public async Task<StoryRequestResult> WriteAsync(string idea, string meterKey, CancellationToken cancellationToken = default)
+    public async Task<StoryRequestResult> WriteAsync(
+        string idea, string meterKey, bool thinkFirst = false, CancellationToken cancellationToken = default)
     {
         if (await FirstObjectionAsync(
                 ("Content Safety, looking for a takeover attempt in the idea", () => _textSafety.CheckForTakeoverAsync(idea, cancellationToken)),
@@ -79,23 +82,26 @@ public sealed class CheckedStoryWriter
             return objection;
         }
 
+        string? problem = null;
         for (var attempt = 0; attempt < MaxAttempts; attempt++)
         {
-            var written = await _writer.WriteForIdeaAsync(idea, meterKey, cancellationToken);
+            var written = await _writer.WriteForIdeaAsync(idea, meterKey, problem, thinkFirst, cancellationToken);
             switch (written.Outcome)
             {
                 case StoryWriteOutcome.Unavailable:
                     return Unavailable("the AI, or its spending or usage limit");
                 case StoryWriteOutcome.Unsafe:
-                    return Refused("the AI refusing the idea, or the word filter on its reply");
-                // Without its word bank the story could not be played in every mode.
-                case StoryWriteOutcome.Written when written.Draft is { WordBank.Count: > 0 } draft:
+                    return Refused("the AI or its own safety filter refusing the idea, or the word filter on its reply");
+                case StoryWriteOutcome.Written when written.Draft is { } draft:
                     return await CheckStoryAsync(draft, meterKey, cancellationToken)
                         ?? new StoryRequestResult(StoryRequestOutcome.Made, draft, written.ModelId);
+                default:
+                    problem = written.Problem;
+                    break;
             }
         }
 
-        return Unavailable("a story in the wrong format, twice");
+        return Unavailable($"two tries that could not be used. The last problem: {problem}");
     }
 
     /// <summary>Checks a finished story. Null means nothing objected.</summary>

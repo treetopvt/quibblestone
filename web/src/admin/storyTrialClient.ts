@@ -112,15 +112,19 @@ export async function loadStoryTrials(credential: string | null): Promise<StoryT
   }
 }
 
-/** Starts a trial from the ideas, one per line. */
-export async function startStoryTrial(lines: string, credential: string | null): Promise<StoryActionResult> {
+/** Starts a trial from the ideas, one per line. Thinking first costs more and is never used for families. */
+export async function startStoryTrial(
+  lines: string,
+  thinkFirst: boolean,
+  credential: string | null,
+): Promise<StoryActionResult> {
   const ideas = lines.split('\n').filter((line) => line.trim().length > 0);
   try {
     const response = await fetch(BASE_URL, {
       method: 'POST',
       headers: headers(credential),
       credentials: 'include',
-      body: JSON.stringify({ ideas }),
+      body: JSON.stringify({ ideas, thinkFirst }),
     });
     if (response.ok) return { ok: true, message: '' };
     const body: unknown = await response.json().catch(() => null);

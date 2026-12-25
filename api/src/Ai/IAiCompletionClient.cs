@@ -83,11 +83,13 @@ public interface IAiCompletionClient
 /// <param name="Prompt">The user-role prompt for this call.</param>
 /// <param name="MaxOutputTokens">A hard cap on generated tokens - bounds both latency and per-call cost.</param>
 /// <param name="TimeoutSeconds">Optional per-call timeout. Null uses <see cref="AiOptions.TimeoutSeconds"/>, which is sized for short player-facing calls; a longer background generation raises it here.</param>
+/// <param name="ThinkFirst">Lets a reasoning model think briefly before answering. The thinking is billed as output and counts toward <paramref name="MaxOutputTokens"/>, so leave room for it. Off by default.</param>
 public sealed record AiCompletionRequest(
     string SystemInstruction,
     string Prompt,
     int MaxOutputTokens,
-    int? TimeoutSeconds = null);
+    int? TimeoutSeconds = null,
+    bool ThinkFirst = false);
 
 /// <summary>
 /// The result of an AI completion. The token usage and model id are surfaced on
@@ -110,6 +112,12 @@ public sealed record AiCompletionResult(
     string ModelId,
     bool IsAvailable)
 {
+    /// <summary>
+    /// True when the provider's own safety filter blocked the prompt or the answer. The cause is
+    /// the content, not an outage, so trying again will not help.
+    /// </summary>
+    public bool BlockedAsUnsafe { get; init; }
+
     /// <summary>
     /// The shared typed "AI unavailable" result (AC-04, AC-06): no text, zero token
     /// usage, not available. Returned by the no-op client, and by the real client

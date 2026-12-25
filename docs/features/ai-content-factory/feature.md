@@ -118,7 +118,7 @@ from whatever this factory publishes.
   - **The setting is not enough by itself.** `AiFeatureSwitch` also requires the child
     safety filter to pass `AiSafetySelfCheck`, a short list of phrases it must block.
     There is no override.
-  - **One line-based format** (`StoryScript`) is generated, moderated, edited and stored,
+  - **One line-based format** (`StoryScript`) is edited and stored (the AI writes prose that `StoryReply` turns into it),
     so the cost gate's existing line-by-line moderation covers every part of a story. If
     any line is dropped, the whole story is discarded.
   - **The age tier comes from the batch**, never from the model, and cannot be changed in

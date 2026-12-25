@@ -47,7 +47,8 @@ public sealed class ChildFitJudge
     {
         var request = new AiCompletionRequest(SystemInstruction, JsonSerializer.Serialize(new { story }), MaxOutputTokens);
         var reply = await _gate.CompleteGatedAsync(request, meterKey, FeatureTag, familySafe: true, cancellationToken);
-        return !reply.IsAvailable ? TextSafety.TextSafetyVerdict.Unknown
+        return reply.Unsafe ? TextSafety.TextSafetyVerdict.Unsafe
+            : !reply.IsAvailable ? TextSafety.TextSafetyVerdict.Unknown
             : reply.Output is [var answer] && answer.TrimEnd('.').Equals("YES", StringComparison.OrdinalIgnoreCase) ? TextSafety.TextSafetyVerdict.Safe
             : TextSafety.TextSafetyVerdict.Unsafe;
     }
