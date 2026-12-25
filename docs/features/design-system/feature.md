@@ -18,6 +18,7 @@ MUI theme. No hardcoded colors or pixel spacing in components."
 - [x] 03 - Orientation: prefer portrait, stay readable in landscape
 - [x] 04 - Client routing (react-router) - real URLs + `/join/:code` deep link
 - [x] 05 - Fit-to-viewport screen de-clutter
+- [x] 06 - Home explains the game
 
 ## Dependencies
 None (this is the UI foundation everything else renders on top of).

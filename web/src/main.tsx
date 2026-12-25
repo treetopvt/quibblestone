@@ -36,6 +36,7 @@ import { installErrorBeacon } from './telemetry/errorBeacon';
 import { initAnalytics } from './telemetry/analytics';
 import { ConsentBanner, ErrorBoundary } from './components';
 import { unlockSoundOnFirstTouch } from './audio/soundEffects';
+import './fonts';
 import './fontawesome';
 
 // AC-06: install the anonymous client-error beacon before the app mounts, so an

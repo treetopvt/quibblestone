@@ -94,7 +94,6 @@ export const PRIVACY_POLICY: LegalDocument = {
         'Microsoft Azure OpenAI makes some word suggestions. We send it the kind of word needed and recent suggestions, not nicknames.',
         'When story awards are turned on, the words players typed are also sent to Microsoft Azure OpenAI to pick the winners. Nicknames are not sent.',
         'Stripe handles payments.',
-        'Google Fonts supplies the lettering, so Google receives the device\'s internet address when the game loads.',
         'Google Analytics and Microsoft Clarity, only on a device where someone has allowed them. Clarity records taps and movement on the page, with text hidden.',
       ],
     },
