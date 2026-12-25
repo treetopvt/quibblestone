@@ -28,7 +28,7 @@ found places where that person got stuck. See [feature.md](./feature.md).
       ("Describing word", not "ADJECTIVE").
 
 ## Out of Scope
-- A QR code to scan in the same room.
+- A QR code to scan in the same room (now [story 15](./15-scan-to-join.md)).
 - Tutorials or tooltips: each screen should explain itself.
 
 ## Technical Notes

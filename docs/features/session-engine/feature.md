@@ -36,6 +36,7 @@ reconnect + rejoin" (shipped via PR #151).
 | 12 | #180 | Email a game invite to a friend | Complete |
 | 13 | #186 | Round and room lifecycle guards (StartRound / JoinRoom / idle sweep) | Not Started |
 | 14 | - | A newcomer gets into a first game without help | Complete |
+| 15 | - | Join by scanning the host's screen | Complete |
 
 ## Dependencies
 - platform-devops (the real-time backbone must be deployable and reachable).
