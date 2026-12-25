@@ -82,10 +82,12 @@ public interface IAiCompletionClient
 /// <param name="SystemInstruction">The system-role instruction (brand voice + family-safe rules). Set by the CONSUMER, applied by the transport.</param>
 /// <param name="Prompt">The user-role prompt for this call.</param>
 /// <param name="MaxOutputTokens">A hard cap on generated tokens - bounds both latency and per-call cost.</param>
+/// <param name="TimeoutSeconds">Optional per-call timeout. Null uses <see cref="AiOptions.TimeoutSeconds"/>, which is sized for short player-facing calls; a longer background generation raises it here.</param>
 public sealed record AiCompletionRequest(
     string SystemInstruction,
     string Prompt,
-    int MaxOutputTokens);
+    int MaxOutputTokens,
+    int? TimeoutSeconds = null);
 
 /// <summary>
 /// The result of an AI completion. The token usage and model id are surfaced on

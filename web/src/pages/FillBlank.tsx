@@ -161,6 +161,21 @@ interface FillBlankFormValues {
   word: string;
 }
 
+/**
+ * Everyday names for the word types people may not remember from school
+ * (session-engine/14). A type that is already plain, like NAME, keeps its own label.
+ */
+const PLAIN_LABEL: Partial<Record<Blank['category'], string>> = {
+  adjective: 'Describing word',
+  noun: 'Thing',
+  'plural-noun': 'More than one thing',
+  verb: 'Action',
+  exclamation: 'Something you shout',
+};
+
+/** Very short phones (iPhone SE size): save room so the hint under the prompt stays visible. */
+const SHORT_SCREEN = '@media (max-height: 620px)';
+
 /** Max length enforced on the free-text word input (AC-03). */
 const WORD_MAX_LENGTH = 20;
 
@@ -205,7 +220,7 @@ function BlindChip() {
           color: 'primary.main',
         }}
       >
-        Blind
+        Secret story
       </Typography>
     </Stack>
   );
@@ -293,6 +308,7 @@ function PromptCard({ blank }: { blank: Blank }) {
         px: 5,
         pt: 5,
         pb: 4,
+        [SHORT_SCREEN]: { pt: 3.5, pb: 3 },
         // No bottom margin: the prompt card is the LAST element in the flexible
         // top zone, so trimming this (and the paddings/margins around it) hands
         // more height back to that zone and keeps the occasional overflow
@@ -338,12 +354,11 @@ function PromptCard({ blank }: { blank: Blank }) {
         </Box>
         <Typography
           variant="overline"
-          sx={{ fontSize: 12, fontWeight: 800, lineHeight: 1, color: 'primary.main' }}
+          sx={{ fontSize: 13, fontWeight: 800, lineHeight: 1, color: 'primary.main' }}
         >
-          {blank.categoryLabel}
+          {PLAIN_LABEL[blank.category] ?? blank.categoryLabel}
         </Typography>
       </Box>
-
       <Typography
         sx={{
           fontFamily: '"Fredoka", sans-serif',
@@ -361,8 +376,8 @@ function PromptCard({ blank }: { blank: Blank }) {
           mt: 1.5,
           fontFamily: '"Nunito", sans-serif',
           fontWeight: 700,
-          fontSize: 14.5,
-          color: 'text.secondary',
+          fontSize: 16.5,
+          color: 'text.primary',
         }}
       >
         {blank.subHint}
@@ -384,7 +399,7 @@ function TaleTitlePill({ subject }: { subject: string }) {
   const theme = useTheme();
 
   return (
-    <Stack direction="row" justifyContent="center" sx={{ mb: 2, minWidth: 0 }}>
+    <Stack direction="row" justifyContent="center" sx={{ mb: 2, minWidth: 0, [SHORT_SCREEN]: { display: 'none' } }}>
       <Stack
         direction="row"
         alignItems="center"
@@ -440,6 +455,7 @@ export function FillBlank({
   });
 
   const currentWord = watch('word');
+  const isLastWord = wordNumber === totalWords;
 
   const submit = async (values: FillBlankFormValues) => {
     const word = values.word.trim();
@@ -483,7 +499,7 @@ export function FillBlank({
           simply takes its own height at the top of the column. */}
       {onExit && (
         <AppBar
-          title="Carving words"
+          title="Your words"
           leftAction={{ icon: 'xmark', label: exitLabel ?? 'Leave game', onClick: onExit }}
         />
       )}
@@ -503,6 +519,12 @@ export function FillBlank({
         />
         <SegmentBar wordNumber={wordNumber} totalWords={totalWords} />
         <PromptCard blank={blank} />
+        {/* The whole game in one line, shown while a newcomer is on their first word. */}
+        {wordNumber === 1 && (
+          <Typography sx={{ mt: 2.5, textAlign: 'center', fontSize: 16, fontWeight: 700 }}>
+            Your words go into a secret story!
+          </Typography>
+        )}
       </Box>
 
       {/* Interaction zone: PINNED as the bottom cluster. It is the LAST flex child
@@ -597,8 +619,8 @@ export function FillBlank({
                     mb: 2.5,
                     fontFamily: '"Nunito", sans-serif',
                     fontWeight: 700,
-                    fontSize: 13.5,
-                    color: 'coral.main',
+                    fontSize: 16,
+                    color: 'text.primary',
                   }}
                 >
                   {errorMessage}
@@ -613,11 +635,11 @@ export function FillBlank({
                     mb: 1.25,
                     fontFamily: '"Nunito", sans-serif',
                     fontWeight: 700,
-                    fontSize: 12.5,
+                    fontSize: 15,
                     color: 'text.secondary',
                   }}
                 >
-                  Need a spark?
+                  Stuck for ideas? Tap one
                 </Typography>
                 <Stack direction="row" spacing={1.25} flexWrap="wrap" useFlexGap>
                   {blank.sparkWords.map((sparkWord) => (
@@ -629,14 +651,14 @@ export function FillBlank({
                       sx={{
                         border: 'none',
                         cursor: 'pointer',
-                        px: 2.5,
-                        py: 1.25,
+                        px: 3.5,
+                        minHeight: 44,
                         borderRadius: 999,
                         bgcolor: alpha(theme.palette.teal.main, 0.14),
-                        color: theme.palette.teal.dark,
+                        color: 'text.primary',
                         fontFamily: '"Nunito", sans-serif',
                         fontWeight: 700,
-                        fontSize: 13.5,
+                        fontSize: 16,
                         '&:hover': { bgcolor: alpha(theme.palette.teal.main, 0.22) },
                       }}
                     >
@@ -663,7 +685,7 @@ export function FillBlank({
             disabled={submitting || currentWord.trim().length === 0}
             onClick={handleSubmit(submit)}
           >
-            {submitting ? 'Checking...' : 'Next word'}
+            {submitting ? 'Checking...' : isLastWord ? 'Finish' : 'Next word'}
             <FontAwesomeIcon icon="arrow-right" style={{ width: 18, height: 18 }} />
           </Button>
         )}
@@ -676,11 +698,13 @@ export function FillBlank({
             sx={{
               fontFamily: '"Nunito", sans-serif',
               fontWeight: 700,
-              fontSize: 13.5,
+              fontSize: 16,
+              minHeight: 44,
+              px: 3,
               color: 'primary.main',
             }}
           >
-            Stuck? Skip this word
+            Skip this word
           </Link>
         </Box>
       </Box>

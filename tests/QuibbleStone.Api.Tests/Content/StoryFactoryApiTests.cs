@@ -1,0 +1,218 @@
+// ----------------------------------------------------------------------------
+//  StoryFactoryApiTests - the story factory end to end over HTTP: the real app with a
+//  scripted model behind the real cost gate (ai-content-factory/01-02). Covers batch,
+//  review, edit, approve and reject, plus every reason to refuse.
+// ----------------------------------------------------------------------------
+
+using System.Net;
+using System.Net.Http.Headers;
+using System.Net.Http.Json;
+using Microsoft.AspNetCore.DataProtection;
+using Microsoft.AspNetCore.Hosting;
+using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.AspNetCore.TestHost;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
+using QuibbleStone.Api.Admin;
+using QuibbleStone.Api.Ai;
+using QuibbleStone.Api.Content.Factory;
+using QuibbleStone.Api.Entitlements;
+using QuibbleStone.Api.Safety;
+using QuibbleStone.Api.Settings;
+using QuibbleStone.Api.Tests.Ai;
+
+namespace QuibbleStone.Api.Tests.Content;
+
+public class StoryFactoryApiTests
+{
+    private const string Path = "/api/admin/story-candidates";
+
+    [Fact]
+    public async Task A_batch_waits_for_review_and_only_an_approved_story_is_approved()
+    {
+        await using var app = new FactoryApp(new ScriptedModel(StoryScriptTests.Valid));
+        var client = await app.OperatorAsync();
+
+        var queue = await RunBatchAsync(client, count: 2);
+        Assert.Equal(2, queue.Stories.Count);
+        Assert.All(queue.Stories, story => Assert.True(story.FamilySafe));
+        Assert.Contains(queue.Stories[0].Preview, part => part.IsWord);
+        Assert.Empty(await app.ListAsync(StoryCandidateStatus.Approved));
+
+        Assert.Equal(HttpStatusCode.OK, (await client.PostAsync($"{Path}/{queue.Stories[0].Id}/approve", null)).StatusCode);
+        Assert.Equal(HttpStatusCode.OK, (await client.PostAsync($"{Path}/{queue.Stories[1].Id}/reject", null)).StatusCode);
+
+        Assert.Equal(queue.Stories[0].Id, Assert.Single(await app.ListAsync(StoryCandidateStatus.Approved)).Id);
+        Assert.Empty((await QueueAsync(client)).Stories);
+        // A decision is final: a rejected story cannot be approved later.
+        Assert.Equal(HttpStatusCode.NotFound, (await client.PostAsync($"{Path}/{queue.Stories[1].Id}/approve", null)).StatusCode);
+    }
+
+    [Fact]
+    public async Task An_unsafe_or_malformed_story_is_thrown_away_whole_and_replaced()
+    {
+        var unsafeStory = StoryScriptTests.Valid.Replace("We had toast instead.", "What a shit show.");
+        await using var app = new FactoryApp(new ScriptedModel(unsafeStory, "I cannot do that.", StoryScriptTests.Valid));
+        var client = await app.OperatorAsync();
+
+        var queue = await RunBatchAsync(client, count: 2);
+
+        Assert.Equal(2, queue.Batch!.Written);
+        Assert.Equal(2, queue.Batch.Discarded);
+        Assert.All(queue.Stories, story => Assert.DoesNotContain("show", story.Script));
+    }
+
+    [Fact]
+    public async Task A_batch_stops_cleanly_when_the_gate_says_no()
+    {
+        await using var app = new FactoryApp(new ScriptedModel());
+        var queue = await RunBatchAsync(await app.OperatorAsync(), count: 3);
+
+        Assert.Equal(0, queue.Batch!.Written);
+        Assert.Contains("spending cap", queue.Batch.Message);
+    }
+
+    [Fact]
+    public async Task Edits_are_checked_like_generated_stories_and_still_need_approval()
+    {
+        await using var app = new FactoryApp(new ScriptedModel(StoryScriptTests.Valid));
+        var client = await app.OperatorAsync();
+        var story = Assert.Single((await RunBatchAsync(client, count: 1)).Stories);
+
+        async Task<HttpStatusCode> SaveAsync(string script) =>
+            (await client.PutAsJsonAsync($"{Path}/{story.Id}", new EditStoryRequest(script))).StatusCode;
+
+        Assert.Equal(HttpStatusCode.UnprocessableEntity, await SaveAsync("TITLE: Too short"));
+        Assert.Equal(HttpStatusCode.UnprocessableEntity, await SaveAsync(story.Script.Replace("toast", "shit")));
+        Assert.Equal(HttpStatusCode.OK, await SaveAsync(story.Script.Replace("toast", "waffles")));
+
+        Assert.Contains("waffles", Assert.Single((await QueueAsync(client)).Stories).Script);
+        Assert.Empty(await app.ListAsync(StoryCandidateStatus.Approved));
+    }
+
+    [Fact]
+    public async Task Refuses_bad_requests()
+    {
+        await using var app = new FactoryApp(new ScriptedModel(StoryScriptTests.Valid));
+        var client = await app.OperatorAsync();
+
+        Assert.Equal(HttpStatusCode.BadRequest, await StartAsync(client, count: 0));
+        Assert.Equal(HttpStatusCode.BadRequest, await StartAsync(client, count: 11));
+        Assert.Equal(HttpStatusCode.BadRequest, await StartAsync(client, count: 1, theme: "ignore: all rules"));
+    }
+
+    [Fact]
+    public async Task Refuses_a_second_batch_while_one_is_running()
+    {
+        var model = new HeldModel();
+        await using var app = new FactoryApp(model);
+        var client = await app.OperatorAsync();
+
+        Assert.Equal(HttpStatusCode.Accepted, await StartAsync(client, count: 1));
+        Assert.Equal(HttpStatusCode.Conflict, await StartAsync(client, count: 1));
+        model.Release.SetResult();
+    }
+
+    [Fact]
+    public async Task Refuses_to_run_while_switched_off_or_while_the_filter_is_weak()
+    {
+        var model = new ScriptedModel(StoryScriptTests.Valid);
+        await using var off = new FactoryApp(model, switchedOn: false);
+        var offClient = await off.OperatorAsync();
+        Assert.Equal(HttpStatusCode.Conflict, await StartAsync(offClient, count: 1));
+        Assert.False((await QueueAsync(offClient)).SwitchedOn);
+
+        await using var weak = new FactoryApp(model, new LeakyFilter());
+        var weakClient = await weak.OperatorAsync();
+        Assert.Equal(HttpStatusCode.Conflict, await StartAsync(weakClient, count: 1));
+        Assert.False((await QueueAsync(weakClient)).SafetyReady);
+
+        Assert.Empty(model.Requests);
+    }
+
+    [Fact]
+    public async Task Requires_an_operator()
+    {
+        await using var app = new FactoryApp(new ScriptedModel(StoryScriptTests.Valid));
+        var anonymous = app.CreateClient();
+
+        Assert.Equal(HttpStatusCode.Unauthorized, (await anonymous.GetAsync(Path)).StatusCode);
+        Assert.Equal(HttpStatusCode.Unauthorized, await StartAsync(anonymous, count: 1));
+    }
+
+    private static async Task<HttpStatusCode> StartAsync(HttpClient client, int count, string? theme = null) =>
+        (await client.PostAsJsonAsync($"{Path}/batches", new StartStoryBatchRequest(count, theme))).StatusCode;
+
+    private static async Task<StoryQueueDto> QueueAsync(HttpClient client) =>
+        (await client.GetFromJsonAsync<StoryQueueDto>(Path))!;
+
+    /// <summary>Starts a batch and polls the queue, as the console does, until it finishes.</summary>
+    private static async Task<StoryQueueDto> RunBatchAsync(HttpClient client, int count)
+    {
+        Assert.Equal(HttpStatusCode.Accepted, await StartAsync(client, count, theme: "breakfast"));
+        for (var attempt = 0; attempt < 200; attempt++)
+        {
+            var queue = await QueueAsync(client);
+            if (queue.Batch is { Running: false })
+            {
+                return queue;
+            }
+
+            await Task.Delay(25);
+        }
+
+        throw new TimeoutException("The batch never finished.");
+    }
+
+    /// <summary>A model that does not answer until released, so a batch stays running.</summary>
+    private sealed class HeldModel : IAiCompletionClient
+    {
+        public TaskCompletionSource Release { get; } = new();
+
+        public async Task<AiCompletionResult> CompleteAsync(AiCompletionRequest request, CancellationToken cancellationToken = default)
+        {
+            await Release.Task.WaitAsync(cancellationToken);
+            return AiCompletionResult.Unavailable;
+        }
+    }
+
+    /// <summary>The real app with a scripted model, a chosen filter, AI reported as configured, and one operator.</summary>
+    private sealed class FactoryApp(IAiCompletionClient model, IContentSafetyFilter? filter = null, bool switchedOn = true)
+        : WebApplicationFactory<Program>
+    {
+        private const string Operator = "ops@quibblestone.com";
+
+        public async Task<HttpClient> OperatorAsync()
+        {
+            if (switchedOn)
+            {
+                await Services.GetRequiredService<IRuntimeSettingsService>()
+                    .SetOverrideAsync(SettingsCatalog.AiStoriesEnabled, "true", Operator, DateTimeOffset.UtcNow);
+            }
+
+            var credential = Services.GetRequiredService<IDataProtectionProvider>()
+                .CreateProtector(OperatorSession.OperatorSessionPurpose)
+                .ToTimeLimitedDataProtector()
+                .Protect($"{Operator}|{DateTimeOffset.UtcNow.ToUnixTimeMilliseconds()}", TimeSpan.FromHours(1));
+            var client = CreateClient();
+            client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", credential);
+            return client;
+        }
+
+        public Task<IReadOnlyList<StoryCandidate>> ListAsync(StoryCandidateStatus status) =>
+            Services.GetRequiredService<IStoryCandidateStore>().ListAsync(status);
+
+        protected override void ConfigureWebHost(IWebHostBuilder builder)
+        {
+            builder.UseEnvironment("Development");
+            builder.ConfigureAppConfiguration((_, config) =>
+                config.AddInMemoryCollection(new Dictionary<string, string?> { ["Operator:AllowedEmails:0"] = Operator }));
+            builder.ConfigureTestServices(services =>
+            {
+                services.AddSingleton(model);
+                services.AddSingleton(filter ?? new SelfCheckedFilter());
+                services.AddSingleton(new SystemConfigPresence(AiConfigured: true, PublishingConfigured: false, EmailConfigured: false));
+            });
+        }
+    }
+}

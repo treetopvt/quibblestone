@@ -68,8 +68,8 @@ import { useEffect, useRef, useState } from 'react';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { alpha, keyframes, useTheme } from '@mui/material/styles';
 import { Box, Button, Stack, Typography } from '@mui/material';
-import { AppBar, BottomActionBar, BottomActionBarSpacer, FavoriteStarButton, Guardian, TaleFeedback } from '../components';
-import type { GuardianVariant } from '../components';
+import { AppBar, BottomActionBar, BottomActionBarSpacer, FavoriteStarButton, Guardian, RoundAwards, TaleFeedback } from '../components';
+import type { GuardianVariant, RoundAward } from '../components';
 
 /** One crew member's recap tile data (already safety-filtered at join; no PII). */
 export interface RoundCompleteCrewMember {
@@ -113,6 +113,8 @@ export interface RoundCompleteProps {
    * The matching crew tile's Guardian shows the crown overlay.
    */
   crownedNickname?: string | null;
+  /** reveal-delight/06: this round's playful awards, or an empty list when there are none to show. */
+  awards: readonly RoundAward[];
   /** Whether THIS client is the host - gates the two action buttons (Slice 1 host-driven). */
   isHost: boolean;
   /**
@@ -410,6 +412,7 @@ export function RoundComplete({
   crew,
   totalWords,
   crownedNickname,
+  awards,
   isHost,
   canPlayAgain,
   playAgainError,
@@ -580,6 +583,8 @@ export function RoundComplete({
           )}
         </Box>
 
+        <RoundAwards awards={awards} />
+
         {/* Quiet per-tale curation vote (story-selection/05, AC-01): sits below
             the crew row, visually subordinate to the host's CTAs pinned below -
             group play's ONE feedback surface for this round. */}
@@ -612,7 +617,7 @@ export function RoundComplete({
                 textAlign: 'center',
               }}
             >
-              {playAgainError ?? 'You need at least one more carver - head back to the lobby and wait for them.'}
+              {playAgainError ?? 'You need one more person. Go back to the waiting room and invite them.'}
             </Typography>
           )}
           <Button

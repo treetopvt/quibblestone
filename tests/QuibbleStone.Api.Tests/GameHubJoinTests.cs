@@ -233,6 +233,7 @@ public class GameHubJoinTests
         var result = await hub.JoinRoom(room.Code, "Newcomer", "teal");
 
         Assert.False(result.Ok);
+        Assert.True(result.RoundInProgress); // tells the client to wait and retry
         Assert.Null(result.Room);
         Assert.NotNull(result.Error);
         Assert.Equal(2, room.PlayerCount); // no partial seat
@@ -241,24 +242,32 @@ public class GameHubJoinTests
     }
 
     [Fact]
-    public async Task JoinRoom_rejects_a_join_while_the_round_is_in_reveal()
+    public async Task JoinRoom_during_the_reveal_seats_the_newcomer_for_the_next_round()
     {
-        var (hub, registry, clients, groups) = BuildHub("conn-newcomer");
+        // session-engine/14: "Play another round" goes straight from reveal to the next
+        // round, so turning a latecomer away here would keep them out for good.
+        var (hub, registry, clients, _) = BuildHub("conn-newcomer");
         var room = registry.CreateRoom("conn-host", "Mossy", "teal");
         Assert.True(room.TryAddPlayer("Maple", "gold", "conn-joiner"));
         room.StartRound("wobbly-wizard", "classic-blind", 2);
-        Assert.Equal(Room.SubmitOutcome.Recorded, room.RecordSubmission("conn-host", 0, "banana"));
+        room.RecordSubmission("conn-host", 0, "banana");
         Assert.Equal(Room.SubmitOutcome.RoundComplete, room.RecordSubmission("conn-joiner", 1, "wobbly"));
-        Assert.Equal("reveal", room.CurrentRound!.Phase);
 
         var result = await hub.JoinRoom(room.Code, "Newcomer", "teal");
 
-        Assert.False(result.Ok);
-        Assert.Null(result.Room);
-        Assert.NotNull(result.Error);
-        Assert.Equal(2, room.PlayerCount);
-        Assert.Empty(groups.Added);
-        Assert.Null(clients.LastMethod);
+        Assert.True(result.Ok);
+        Assert.True(result.RoundInProgress);
+        Assert.Equal("RosterChanged", clients.LastMethod);
+
+        // They are not reading this reveal, so the vote neither counts nor waits for them.
+        room.CastGoldenGuardianVote("conn-host", "0");
+        var vote = room.CastGoldenGuardianVote("conn-joiner", "0");
+        Assert.Equal(2, vote.TotalVoters);
+        Assert.True(vote.Resolved);
+
+        // The next round deals them in.
+        var next = room.StartRound("wobbly-wizard", "classic-blind", 3);
+        Assert.Contains(next.Assignments, a => a.Nickname == "Newcomer" && a.BlankIndices.Count == 1);
     }
 
     [Fact]

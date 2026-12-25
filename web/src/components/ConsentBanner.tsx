@@ -13,6 +13,11 @@
 //  It is deliberately light: a slim bottom bar (NOT a modal, no backdrop), so play
 //  is never blocked while it is unanswered.
 //
+//  HOME SCREEN ONLY (session-engine/14): it covers the bottom of the screen, which is
+//  where Join, Create game and Start live. A friend opening an invite would see this
+//  question INSTEAD of the Join button. Asking later costs nothing but data, because
+//  nothing is measured until someone says yes.
+//
 //  Styling is entirely theme-driven (web/src/theme.ts) - no hex/rgb literals or
 //  raw-px colors - with a FontAwesome glyph and tappable targets (README section
 //  10). It respects the iOS safe-area inset (the app uses viewport-fit=cover).
@@ -25,16 +30,18 @@
 
 import { useState } from 'react';
 import { Box, Button, Link, Stack, Typography, useTheme } from '@mui/material';
+import { useLocation } from 'react-router-dom';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { setAnalyticsConsent, shouldPromptConsent } from '../telemetry/analytics';
 
 export function ConsentBanner() {
   const theme = useTheme();
+  const { pathname } = useLocation();
   // Decide ONCE on mount whether to show (pure read of the flag + stored choice).
   // A choice made below re-persists, so this component never needs to re-query.
   const [open, setOpen] = useState<boolean>(() => shouldPromptConsent());
 
-  if (!open) {
+  if (!open || pathname !== '/') {
     return null;
   }
 

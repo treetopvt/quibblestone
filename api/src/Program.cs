@@ -34,10 +34,12 @@ using QuibbleStone.Api.Accounts;
 using Microsoft.AspNetCore.Authorization;
 using QuibbleStone.Api.Admin;
 using QuibbleStone.Api.Ai;
+using QuibbleStone.Api.Ai.Awards;
 using QuibbleStone.Api.Billing;
 using QuibbleStone.Api.Ai.Jumble;
 using QuibbleStone.Api.CloudGallery;
 using QuibbleStone.Api.Content;
+using QuibbleStone.Api.Content.Factory;
 using QuibbleStone.Api.Entitlements;
 using QuibbleStone.Api.Hubs;
 using QuibbleStone.Api.Invite;
@@ -287,6 +289,17 @@ builder.Services.AddSingleton<GatedAiCompletionClient>();
 // degraded gate makes it fall back to game-modes/07's free reshuffle. Stateless
 // (holds only the gate + a logger), so a singleton like its dependencies.
 builder.Services.AddSingleton<JumbleWordGenerator>();
+
+// The opt-in switch every newer AI feature asks before running: the operator turned it on
+// AND the safety filter passes its self-check. Both features ship OFF (code default false),
+// and the self-check cannot be bypassed from the console - see AiSafetySelfCheck.
+builder.Services.AddSingleton<AiSafetySelfCheck>();
+builder.Services.AddSingleton<AiFeatureSwitch>();
+
+// reveal-delight/06: playful end-of-round awards. The judge is one more consumer of the gate
+// and always has a hand-written fallback; the service shares one result with the whole room.
+builder.Services.AddSingleton<AwardJudge>();
+builder.Services.AddSingleton<RoundAwardsService>();
 
 // ai-cost-gate/03 (#122) AC-03: the per-IP abuse guard - a COARSE cap on the
 // aggregate AI call rate from one origin, on top of the per-session quota above, so
@@ -789,6 +802,26 @@ else
             entitlementsConnectionString,
             sp.GetRequiredService<ILogger<TableStorageOperatorActionLog>>()));
 }
+
+// ai-content-factory/01-02 (#78, #79): operator-run AI story batches and their review queue.
+// The writer goes through the AI cost gate like every other consumer; the batch service is an
+// in-app background worker; the store follows the same config-presence idiom, reusing the SAME
+// Entitlements storage account (no new resource). Stories wait as Pending until an operator
+// approves them (StoryCandidatesController).
+if (string.IsNullOrWhiteSpace(entitlementsConnectionString))
+{
+    builder.Services.AddSingleton<IStoryCandidateStore, InMemoryStoryCandidateStore>();
+}
+else
+{
+    builder.Services.AddSingleton<IStoryCandidateStore>(sp =>
+        new TableStorageStoryCandidateStore(
+            entitlementsConnectionString,
+            sp.GetRequiredService<ILogger<TableStorageStoryCandidateStore>>()));
+}
+builder.Services.AddSingleton<StoryWriter>();
+builder.Services.AddSingleton<StoryBatchService>();
+builder.Services.AddHostedService(sp => sp.GetRequiredService<StoryBatchService>());
 
 // billing-entitlements/03 (#72): the Stripe billing seam. StripeOptions binds the
 // "Stripe" config section (SecretKey + WebhookSigningSecret are Key Vault-backed

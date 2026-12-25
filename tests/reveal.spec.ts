@@ -62,14 +62,14 @@ async function startTwoPlayerRound(browser: Browser): Promise<{ host: Page; join
 
   await host.goto('/');
   await host.getByRole('button', { name: 'Create a game' }).click();
-  await host.getByLabel('Display name').fill('Mossy');
+  await host.getByLabel('Your name').fill('Mossy');
   await host.getByRole('button', { name: 'Create game' }).click();
   const code = (await host.getByText(/^[A-HJ-NP-Z2-9]{4}$/).first().innerText()).trim();
 
   await joiner.goto('/');
   await joiner.getByRole('button', { name: 'Join a game' }).click();
   await joiner.getByLabel('Room code').fill(code);
-  await joiner.getByLabel('Display name').fill('Maple');
+  await joiner.getByLabel('Your name').fill('Maple');
   await joiner.getByRole('button', { name: new RegExp(`^Join ${code}$`) }).click();
   await expect(host.getByText('Maple', { exact: true })).toBeVisible();
 
