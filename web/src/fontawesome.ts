@@ -132,6 +132,7 @@ import {
   //     it opens the /support tip jar (billing-entitlements/02).
   //   - faSliders: the Waiting-room (Lobby) collapsed "Game settings" row that
   //     opens the settings bottom sheet.
+  //   - faQrcode: the waiting room's "Show QR code to scan" button (session-engine/15).
   //   - faChevronRight: that same "Game settings" row's right chevron.
   //   - faChevronDown: the "more options below" scroll cue at the foot of the
   //     Game settings sheet's scroll area (so players discover the modes past
@@ -143,6 +144,7 @@ import {
   faGift,
   faMugSaucer,
   faSliders,
+  faQrcode,
   faChevronRight,
   faChevronDown,
   faFaceSurprise,
@@ -228,6 +230,7 @@ library.add(
   faGift,
   faMugSaucer,
   faSliders,
+  faQrcode,
   faChevronRight,
   faChevronDown,
   faFaceSurprise,
