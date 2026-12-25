@@ -1,12 +1,13 @@
 // ----------------------------------------------------------------------------
 //  InvitePanel - how the host gets other people into the room (session-engine/04,
-//  06, 11, 12 and 14).
+//  06, 11, 12, 14 and 15).
 //
 //  Two ways in, matching the two ways families play:
 //    - different houses: one big button sends the /join/:code link. It opens the
 //      phone's share sheet, or copies the link where there is none.
-//    - same room: read the code out. The line under the button says exactly what the
-//      other person does with it, because a bare code means nothing to a newcomer.
+//    - same room: let them scan a QR code (./ScanToJoin.tsx), or read the code out. The
+//      line under the button says where the code goes, because a bare code means nothing to
+//      a newcomer. The full typing steps sit under the QR code, to keep this card short.
 //  The invite button is gold while the host is alone, since inviting is then the only
 //  useful thing to do. Once someone is here it steps back and Start game is the gold one.
 //
@@ -21,6 +22,7 @@ import { alpha, useTheme } from '@mui/material/styles';
 import { Box, Button, Stack, TextField, Typography } from '@mui/material';
 import type { EmailInviteSendResult } from '../emailInvite';
 import { resolveOrigin, useRoomInvite } from '../useRoomInvite';
+import { ScanToJoin } from './ScanToJoin';
 
 /**
  * session-engine/12: the THIRD invite channel - email a friend the room's join link
@@ -124,7 +126,7 @@ export interface InvitePanelProps {
 
 export function InvitePanel({ code, adultsOnly, alone }: InvitePanelProps) {
   const theme = useTheme();
-  const { canShare, copied, copyFailed, copy, share, emailAvailable, sendEmail } = useRoomInvite(code, adultsOnly);
+  const { joinLink, canShare, copied, copyFailed, copy, share, emailAvailable, sendEmail } = useRoomInvite(code, adultsOnly);
   // "quibblestone.com", not "https://quibblestone.com": this is read out loud.
   const site = resolveOrigin().replace(/^https?:\/\//, '');
 
@@ -182,19 +184,12 @@ export function InvitePanel({ code, adultsOnly, alone }: InvitePanelProps) {
 
       {emailAvailable && <EmailInviteField sendEmail={sendEmail} />}
 
-      <Typography
-        sx={{
-          mt: 2.5,
-          pt: 2.5,
-          borderTop: `1.5px dashed ${alpha(theme.palette.stoneEdge.main, 0.4)}`,
-          fontSize: 15,
-          fontWeight: 600,
-          lineHeight: 1.4,
-        }}
-      >
-        Sitting together? On their phone, open <strong>{site}</strong>, tap <strong>Join a game</strong> and type
-        the code.
-      </Typography>
+      <Box sx={{ mt: 2, pt: 3, borderTop: `1.5px dashed ${alpha(theme.palette.stoneEdge.main, 0.4)}` }}>
+        <ScanToJoin code={code} joinLink={joinLink} site={site} adultsOnly={adultsOnly} />
+        <Typography sx={{ mt: 1, fontSize: 15, fontWeight: 600, lineHeight: 1.4 }}>
+          Or type the code at <strong>{site}</strong>
+        </Typography>
+      </Box>
     </Box>
   );
 }

@@ -10,6 +10,7 @@
 // ----------------------------------------------------------------------------
 
 import { test, expect, type Browser, type Page } from '@playwright/test';
+import { readQrCode } from './support/readQrCode';
 
 const API = process.env.PW_API_BASE_URL ?? 'http://localhost:5180';
 const THIS_YEAR = new Date().getFullYear();
@@ -98,6 +99,20 @@ test('someone too young is turned away, and asking again does not help', async (
   await askToJoin(child, code, 'Fern');
   await expect(child.getByRole('dialog', { name: 'This one is for grown-ups' })).toBeVisible();
   await expect(host.getByText('Fern')).toHaveCount(0);
+});
+
+test('scanning the QR code does not skip the age question', async ({ browser }) => {
+  const [host, guest] = [await openPhone(browser), await openPhone(browser)];
+  const code = await createPartyRoom(host);
+  await host.getByRole('button', { name: 'Show QR code' }).click();
+
+  const link = await readQrCode(host.getByRole('img', { name: `QR code to join room ${code}` }));
+  expect(link).toMatch(new RegExp(`/join/${code}$`));
+  await guest.goto(link ?? '');
+  await guest.getByLabel('Your name').fill('Maple');
+  await guest.getByRole('button', { name: `Join ${code}` }).click();
+  await expect(guest.getByRole('dialog', { name: 'When were you born?' })).toBeVisible();
+  await expect(host.getByText('Maple')).toHaveCount(0);
 });
 
 test('someone who is not signed in cannot open a party room', async ({ browser }) => {
