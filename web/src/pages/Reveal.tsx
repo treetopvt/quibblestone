@@ -276,7 +276,7 @@ export interface RevealProps {
    */
   saveImageByline?: string;
   /**
-   * child-safety/05: false in an adults-only party room. "Save as image" then only
+   * child-safety/03: false in an adults-only party room. "Save as image" then only
    * downloads the picture: nothing goes into this device's gallery or the keepsake vault,
    * where a child on the same device would find it.
    */

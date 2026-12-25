@@ -89,7 +89,7 @@ export function HostSetup({
   // too-long name). Cleared whenever a new submit starts.
   const [createError, setCreateError] = useState<string | null>(null);
 
-  // An adults-only party room (child-safety/05). Off every time this screen opens.
+  // An adults-only party room (child-safety/03). Off every time this screen opens.
   const [adultsOnly, setAdultsOnly] = useState(false);
   const partyHosting = usePartyHosting();
 
@@ -158,15 +158,17 @@ export function HostSetup({
           {/* Inline server-side error (a blocked / empty / too-long name). */}
           {createError && <FriendlyNote tone="problem">{createError}</FriendlyNote>}
 
-          {/* Reassurance: shield + "100% anonymous - no email, no account". */}
-          <Stack direction="row" spacing={1.75} alignItems="center" justifyContent="center">
-            <Box sx={{ color: 'teal.main', fontSize: 16, display: 'flex' }}>
-              <FontAwesomeIcon icon="shield" />
-            </Box>
-            <Typography sx={{ fontSize: 15, fontWeight: 700, color: 'text.secondary' }}>
-              No email, no account
-            </Typography>
-          </Stack>
+          {/* Reassurance: shield + "100% anonymous - no email, no account". Not for a party room, whose host signed in. */}
+          {!adultsOnly && (
+            <Stack direction="row" spacing={1.75} alignItems="center" justifyContent="center">
+              <Box sx={{ color: 'teal.main', fontSize: 16, display: 'flex' }}>
+                <FontAwesomeIcon icon="shield" />
+              </Box>
+              <Typography sx={{ fontSize: 15, fontWeight: 700, color: 'text.secondary' }}>
+                No email, no account
+              </Typography>
+            </Stack>
+          )}
 
           {/* Reserve room so the pinned CTA never covers the reassurance line. */}
           <BottomActionBarSpacer />

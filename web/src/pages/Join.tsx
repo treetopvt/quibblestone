@@ -203,7 +203,7 @@ export function Join({
         </Box>
       )}
 
-      {/* An adults-only party room asks before it lets anyone in (child-safety/05). */}
+      {/* An adults-only party room asks before it lets anyone in (child-safety/03). */}
       {needsAgeCheck && (
         <AgeCheckDialog confirmLabel="Join the party" onConfirm={passAgeCheck} onClose={closeAgeCheck} />
       )}

@@ -1,5 +1,5 @@
 // ----------------------------------------------------------------------------
-//  AgeCheckDialog - the barrier in front of an adults-only party room (child-safety/05).
+//  AgeCheckDialog - the barrier in front of an adults-only party room (child-safety/03).
 //  Shown to a guest who joins one and to a host who switches one on.
 //
 //  THREE STEPS:

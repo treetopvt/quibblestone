@@ -73,7 +73,7 @@ public sealed class FamilySafeContentSelector
     }
 
     /// <summary>
-    /// The selection rule for a room (child-safety/05): an adults-only party room draws ONLY
+    /// The selection rule for a room (child-safety/03): an adults-only party room draws ONLY
     /// party stories, and every other room can never draw one. What kind of room it is was
     /// fixed when the room was created, so no round setting can move a story across.
     /// </summary>

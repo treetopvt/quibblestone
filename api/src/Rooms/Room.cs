@@ -551,7 +551,7 @@ public sealed class Room
     public string Code { get; }
 
     /// <summary>
-    /// child-safety/05: true for an adults-only party room. Set when the room is created and
+    /// child-safety/03: true for an adults-only party room. Set when the room is created and
     /// never changed, not even when the host leaves, so a family room can never turn into a
     /// party room (or back) around the people already in it. It decides who may join, which
     /// stories are dealt, and how strict the word filter is.
@@ -705,7 +705,7 @@ public sealed class Room
     /// <param name="hostConnectionId">The host's SignalR connection.</param>
     /// <param name="nickname">The vetted, trimmed host display name.</param>
     /// <param name="variant">The host's already-normalized Guardian variant.</param>
-    /// <param name="adultsOnly">True for an adults-only party room (child-safety/05).</param>
+    /// <param name="adultsOnly">True for an adults-only party room (child-safety/03).</param>
     public static Room CreateHosted(string code, string hostConnectionId, string nickname, string variant, bool adultsOnly = false)
     {
         var room = new Room(code, adultsOnly);

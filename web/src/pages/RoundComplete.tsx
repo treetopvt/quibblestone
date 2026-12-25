@@ -103,7 +103,7 @@ export interface RoundCompleteProps {
    * never asked about twice.
    */
   templateId: string;
-  /** Offer the star that adds this story to the device's favorites. False in a party room (child-safety/05). */
+  /** Offer the star that adds this story to the device's favorites. False in a party room (child-safety/03). */
   canFavorite: boolean;
   /** The crew recap, in reveal order (nickname + variant + per-player word count). */
   crew: RoundCompleteCrewMember[];

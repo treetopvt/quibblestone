@@ -418,7 +418,7 @@ export interface RoomState {
   players: Player[];
   /** How many players this room seats, host included (6, or 10 with the host's family plan). */
   capacity: number;
-  /** child-safety/05: an adults-only party room. Fixed when the room is created. */
+  /** child-safety/03: an adults-only party room. Fixed when the room is created. */
   adultsOnly: boolean;
 }
 
@@ -446,7 +446,7 @@ export interface JoinResult {
    * player is seated for the next round.
    */
   roundInProgress?: boolean;
-  /** child-safety/05: this is an adults-only party room. Ask the age question, then join with `saysAdult`. */
+  /** child-safety/03: this is an adults-only party room. Ask the age question, then join with `saysAdult`. */
   needsAgeCheck?: boolean;
   /** Set on this side only: the server never answered, so trying again may work. */
   offline?: boolean;
@@ -1657,7 +1657,7 @@ export function useGameHub(): UseGameHub {
       // the room. On a rejected create the envelope carries a friendly error the
       // HostSetup screen shows inline; on ok it carries the minted room state.
       try {
-        // child-safety/05: a party room has its own hub call, which also gets the current
+        // child-safety/03: a party room has its own hub call, which also gets the current
         // sign-in, because the connection may be older than it.
         const result = adultsOnly
           ? await connection.invoke<CreateRoomResult>('CreatePartyRoom', displayName, variant, purchaserCredentialRef.current)

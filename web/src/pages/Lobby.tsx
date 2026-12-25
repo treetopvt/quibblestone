@@ -819,7 +819,7 @@ export function Lobby({
         {room.adultsOnly && (
           <Stack direction="row" spacing={2} alignItems="center" justifyContent="center" sx={{ color: 'coral.main' }}>
             <FontAwesomeIcon icon="champagne-glasses" />
-            <Typography sx={{ fontWeight: 800, fontSize: 16 }}>Adults only: cheeky stories, mild swearing</Typography>
+            <Typography sx={{ fontWeight: 800, fontSize: 16 }}>Adults only. Expect mild swearing.</Typography>
           </Stack>
         )}
 
@@ -1097,7 +1097,7 @@ export function Lobby({
           {/* Safe by default (AC-04); its value + the length + mode travel out
               through onStart -> the hub's startRound (server-authoritative). */}
           {/* A party room is adults only for good, and deals only party stories, so neither
-              this switch nor packs and favorites below apply to it (child-safety/05). */}
+              this switch nor packs and favorites below apply to it (child-safety/03). */}
           {!room.adultsOnly && <FamilySafeToggle checked={familySafe} onChange={handleFamilySafeChange} />}
           <StoryLengthChoice value={lengthPref} onChange={setLengthPref} />
           {/* The host chooses the mode for the WHOLE room from the SHARED registry

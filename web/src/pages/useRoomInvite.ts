@@ -112,7 +112,7 @@ export function resolveOrigin(): string {
  * The one shared invite action for a room code: builds the deep link once,
  * feature-detects Web Share once, and exposes `copy`/`share` plus the
  * "Copied!" confirmation timer. See the file header for the full contract.
- * @param adultsOnly child-safety/05: says so in the shared message, so nobody forwards it to a child.
+ * @param adultsOnly child-safety/03: says so in the shared message, so nobody forwards it to a child.
  */
 export function useRoomInvite(code: string, adultsOnly = false): RoomInvite {
   const joinLink = buildJoinLink(code, resolveOrigin());

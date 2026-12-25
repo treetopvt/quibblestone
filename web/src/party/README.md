@@ -2,7 +2,7 @@
 
 The web side of adults-only party rooms: who may open one, the age question, and the look.
 The rules and their reasons are in
-[`docs/features/child-safety/05-adults-only-party-room.md`](../../../docs/features/child-safety/05-adults-only-party-room.md).
+[`docs/features/child-safety/03-adults-only-party-room.md`](../../../docs/features/child-safety/03-adults-only-party-room.md).
 
 | File | What it does |
 |---|---|

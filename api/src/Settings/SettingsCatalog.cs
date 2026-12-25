@@ -111,7 +111,7 @@ public static class SettingsCatalog
     /// <summary>Operator-login per-IP rate-limit permits per minute (control-plane/03): read + CLAMPED [1, 10000] inside the Program.cs OperatorLogin partition factory (AC-08). Code default 5.</summary>
     public const string AdminOperatorLoginRateLimitPermitPerMinute = "admin.operatorLogin.rateLimitPermitPerMinute";
 
-    // ---- Adults-only party rooms (child-safety/05) ------------------------------
+    // ---- Adults-only party rooms (child-safety/03) ------------------------------
 
     /// <summary>Whether grown-ups can open adults-only party rooms at all. Off hides the option and refuses new ones; rooms already open finish. Code default true.</summary>
     public const string PartyEnabled = "party.enabled";
@@ -267,7 +267,7 @@ public static class SettingsCatalog
             Description: "Operator-login-link request permits per minute per IP (control-plane/03). A NEW partition picks up an override; an in-flight partition finishes under the old value (documented lag). Clamped [1, 10000] at the read site.",
             Bounds: new SettingBounds(RateLimitPermitClampMin, RateLimitPermitClampMax)),
 
-        // Party rooms (child-safety/05). Both confirmation-gated: one opens or closes an
+        // Party rooms (child-safety/03). Both confirmation-gated: one opens or closes an
         // adults-only feature, the other changes what people pay for.
         new SettingDefinition(
             PartyEnabled,

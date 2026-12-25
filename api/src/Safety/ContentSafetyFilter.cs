@@ -15,7 +15,7 @@
 //       blocked anywhere in a word, phrases, and innocent exceptions.
 //    3. PersonalInfoDetector looks for phone numbers, addresses, emails, and links.
 //
-//  ADULTS-ONLY PARTY ROOMS (child-safety/05) ask for SafetyAudience.AdultParty: the same
+//  ADULTS-ONLY PARTY ROOMS (child-safety/03) ask for SafetyAudience.AdultParty: the same
 //  steps, minus the list's mild entries, plus MinorReferenceDetector. Every other caller
 //  gets the full list.
 //

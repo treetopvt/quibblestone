@@ -1,6 +1,6 @@
 // ----------------------------------------------------------------------------
 //  ageCheck.ts - the rules behind the age question for adults-only party rooms
-//  (child-safety/05). The screen is ./AgeCheckDialog.tsx.
+//  (child-safety/03). The screen is ./AgeCheckDialog.tsx.
 //
 //  WHY A BIRTH DATE AND NOT "ARE YOU 18?": a yes/no question tells a child which button to
 //  press. Asking when someone was born does not give the answer away. For the same reason,

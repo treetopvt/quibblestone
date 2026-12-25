@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-// A party-room code asks the age question before it seats anyone (child-safety/05).
+// A party-room code asks the age question before it seats anyone (child-safety/03).
 import { act, renderHook } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import type { JoinResult } from '../../signalr/useGameHub';

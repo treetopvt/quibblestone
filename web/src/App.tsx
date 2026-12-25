@@ -255,7 +255,7 @@ function GroupReveal({
   onPlayAgain,
   onHome,
 }: {
-  /** child-safety/05: a party tale gets no public link and is not kept on the device. */
+  /** child-safety/03: a party tale gets no public link and is not kept on the device. */
   adultsOnly: boolean;
   reveal: RevealInfo;
   mode: string;
@@ -1061,7 +1061,7 @@ export default function App() {
       <Navigate to="/" replace />
     );
 
-  // child-safety/05: every screen of an adults-only party room wears the after-dark theme.
+  // child-safety/03: every screen of an adults-only party room wears the after-dark theme.
   // The provider is always here, so entering a party room never remounts the screens.
   const adultsOnly = room?.adultsOnly ?? false;
 

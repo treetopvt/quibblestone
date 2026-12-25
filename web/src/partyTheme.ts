@@ -1,5 +1,5 @@
 // ----------------------------------------------------------------------------
-//  partyTheme.ts - the after-dark look of an adults-only party room (child-safety/05).
+//  partyTheme.ts - the after-dark look of an adults-only party room (child-safety/03).
 //
 //  WHY A SECOND LOOK: anyone glancing at the phone, a child or a parent, should see at once
 //  that this is not the family game. App.tsx wraps every screen of a party room in it.

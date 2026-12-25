@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-// The age rule and the one-day lock behind the party-room age question (child-safety/05).
+// The age rule and the one-day lock behind the party-room age question (child-safety/03).
 import { beforeEach, describe, expect, it } from 'vitest';
 import { birthYears, isAdult, isAgeCheckLocked, lockAgeCheck } from './ageCheck';
 

@@ -1,6 +1,6 @@
 // ----------------------------------------------------------------------------
 //  PartyRoomPolicy - the ONE rule for who may open an adults-only party room
-//  (child-safety/05, game-modes/09).
+//  (child-safety/03, game-modes/09).
 //
 //  THREE QUESTIONS, IN ORDER:
 //    1. Is the mode switched on? (setting "party.enabled")

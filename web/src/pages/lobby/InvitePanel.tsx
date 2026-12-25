@@ -116,7 +116,7 @@ function EmailInviteField({
 
 export interface InvitePanelProps {
   code: string;
-  /** child-safety/05: an adults-only party room. */
+  /** child-safety/03: an adults-only party room. */
   adultsOnly: boolean;
   /** True until someone else joins: inviting is then the host's one next step. */
   alone: boolean;

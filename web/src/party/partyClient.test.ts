@@ -1,4 +1,4 @@
-// The party-room offer fails toward showing nothing (child-safety/05).
+// The party-room offer fails toward showing nothing (child-safety/03).
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { asPartyHosting, fetchPartyHosting } from './partyClient';
 

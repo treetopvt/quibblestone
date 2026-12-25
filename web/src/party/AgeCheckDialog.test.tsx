@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-// The three steps of the party-room age question (child-safety/05).
+// The three steps of the party-room age question (child-safety/03).
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { AgeCheckDialog } from './AgeCheckDialog';

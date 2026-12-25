@@ -1,6 +1,6 @@
 // ----------------------------------------------------------------------------
 //  partyClient.ts - asks the server whether this device may open an adults-only party room
-//  (GET /api/party, child-safety/05).
+//  (GET /api/party, child-safety/03).
 //
 //  Only decides what the host screen shows. The hub applies the same rule again when the
 //  room is created. Any failure reads as "unavailable", which shows nothing.

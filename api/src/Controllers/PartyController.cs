@@ -1,6 +1,6 @@
 // ----------------------------------------------------------------------------
 //  PartyController - GET /api/party: should this device be offered an adults-only party
-//  room? (child-safety/05)
+//  room? (child-safety/03)
 //
 //  A display hint for the host screen only. The hub asks PartyRoomPolicy again when a room
 //  is created, so a tampered answer opens nothing. A bad or missing credential reads as

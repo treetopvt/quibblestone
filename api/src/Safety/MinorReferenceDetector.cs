@@ -1,6 +1,6 @@
 // ----------------------------------------------------------------------------
 //  MinorReferenceDetector - keeps children out of adults-only party stories
-//  (child-safety/05).
+//  (child-safety/03).
 //
 //  WHY IT EXISTS: a party room allows innuendo, and its stories are flirty by design. A
 //  harmless word such as "teenager" could then land next to a suggestive one that another

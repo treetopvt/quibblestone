@@ -16,6 +16,7 @@ minors / COPPA / GDPR-K).
 |---|---|---|---|
 | 01 | #35 | Profanity / safety filter on free text | Complete |
 | 02 | #36 | Family-safe toggle | Complete |
+| 03 | - | Adults-only party room | In Progress |
 
 ## Dependencies
 None for 01 (it is foundational and other features call it). 02 uses

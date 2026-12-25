@@ -20,7 +20,7 @@ export interface JoinRequest {
   code: string;
   displayName: string;
   variant: string;
-  /** child-safety/05: the person passed the age question an adults-only party room asks. */
+  /** child-safety/03: the person passed the age question an adults-only party room asks. */
   saysAdult?: boolean;
 }
 

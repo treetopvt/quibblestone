@@ -1,6 +1,6 @@
 // ----------------------------------------------------------------------------
 //  PartyRoomOption - the host's switch for an adults-only party room, on "Create a game"
-//  (child-safety/05).
+//  (child-safety/03).
 //
 //  Off every time the screen opens, and switching it on asks the age question first. What
 //  it shows follows the server's answer (./usePartyHosting.ts):
@@ -58,7 +58,6 @@ export function PartyRoomOption({ hosting, checked, onChange }: PartyRoomOptionP
         <Switch
           checked={checked}
           onChange={(event) => (event.target.checked ? setAsking(true) : onChange(false))}
-          inputProps={{ 'aria-label': 'Party room, adults only' }}
         />
       </Stack>
       {asking && (

@@ -1,6 +1,6 @@
 // ----------------------------------------------------------------------------
 //  PartySafetyFilterTests - what an adults-only party room lets through and what it never
-//  does (child-safety/05). ContentSafetyFilterTests covers every other surface.
+//  does (child-safety/03). ContentSafetyFilterTests covers every other surface.
 //
 //  Each party-only word is also checked against the everyone filter, so loosening the
 //  party list can never loosen a family room unnoticed.

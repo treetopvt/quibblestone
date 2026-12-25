@@ -94,7 +94,7 @@ public sealed record PlayerDto(string Nickname, string Variant, bool IsHost, boo
 /// <param name="Code">The short, human-friendly join code (4 chars, unambiguous alphabet).</param>
 /// <param name="Players">The current roster, host first.</param>
 /// <param name="Capacity">How many players this room seats, host included: 6, or 10 when the host's family plan opened a bigger room.</param>
-/// <param name="AdultsOnly">child-safety/05: true for an adults-only party room. Fixed when the room is created.</param>
+/// <param name="AdultsOnly">child-safety/03: true for an adults-only party room. Fixed when the room is created.</param>
 public sealed record RoomStateDto(string Code, IReadOnlyList<PlayerDto> Players, int Capacity, bool AdultsOnly = false);
 
 /// <summary>
@@ -110,7 +110,7 @@ public sealed record RoomStateDto(string Code, IReadOnlyList<PlayerDto> Players,
 /// <param name="Room">The room's state (code + roster) on success; null on failure.</param>
 /// <param name="Error">A friendly, kid-readable message on failure; null on success.</param>
 /// <param name="ReconnectToken">session-engine/07 (AC-06): the caller's own opaque, server-minted reconnect handle on success (null on failure). Returned ONLY here, in the joiner's own envelope - NEVER on <see cref="RoomStateDto"/>/<see cref="PlayerDto"/> (the whole-room roster), so no other player can see or spend it. Story 08's Rejoin is the only consumer.</param>
-/// <param name="NeedsAgeCheck">child-safety/05: true when the room is an adults-only party room and the caller has not passed the age question yet. The client asks it, then calls <see cref="GameHub.JoinPartyRoom"/>.</param>
+/// <param name="NeedsAgeCheck">child-safety/03: true when the room is an adults-only party room and the caller has not passed the age question yet. The client asks it, then calls <see cref="GameHub.JoinPartyRoom"/>.</param>
 /// <param name="RoundInProgress">session-engine/14: true when a round was already running. With Ok=false the crew is still writing, so the client waits and retries by itself; with Ok=true the crew is reading the reveal and this player is seated for the next round.</param>
 public sealed record JoinResultDto(bool Ok, RoomStateDto? Room, string? Error, string? ReconnectToken = null, bool RoundInProgress = false, bool NeedsAgeCheck = false);
 
@@ -580,7 +580,7 @@ public sealed class GameHub : Hub
         CreateRoomCore(displayName, variant, adultsOnly: false);
 
     /// <summary>
-    /// child-safety/05: open an ADULTS-ONLY party room. Same steps as <see cref="CreateRoom"/>,
+    /// child-safety/03: open an ADULTS-ONLY party room. Same steps as <see cref="CreateRoom"/>,
     /// after <see cref="PartyRoomPolicy"/> confirms the caller is a grown-up (and holds a plan,
     /// when one is required). A separate method rather than a flag on CreateRoom, so an older
     /// client keeps working and an ordinary create can never open a party room by accident.
@@ -723,7 +723,7 @@ public sealed class GameHub : Hub
         JoinRoomCore(code, displayName, variant, saysAdult: false);
 
     /// <summary>
-    /// child-safety/05: join after the person passed the age question. For an adults-only
+    /// child-safety/03: join after the person passed the age question. For an adults-only
     /// party room this is the only way in; for any other room it behaves like
     /// <see cref="JoinRoom"/>. The client asks for a birth month and year, works out the
     /// answer itself and sends none of it, so no age data ever reaches the server.
@@ -754,7 +754,7 @@ public sealed class GameHub : Hub
                 RoomNotFoundMessage);
         }
 
-        // 1a. child-safety/05: an adults-only party room lets nobody past this point without
+        // 1a. child-safety/03: an adults-only party room lets nobody past this point without
         //     the age question. It comes before the mid-round check below, so a child waiting
         //     for "the next round" is turned away now rather than seated later. The refusal
         //     says nothing about who is inside.
@@ -1226,7 +1226,7 @@ public sealed class GameHub : Hub
         //    has already unlocked the room. This one-line call-site change is the entire
         //    child-safety touch; FamilySafeContentSelector's own filtering logic is untouched.
         //
-        //    child-safety/05: a party room is never family-safe, whatever the client sends. It
+        //    child-safety/03: a party room is never family-safe, whatever the client sends. It
         //    draws only party stories, and no other room can draw one.
         var effectiveFamilySafe = !room.AdultsOnly && (!room.AdultUnlocked || familySafe);
 
@@ -2245,7 +2245,7 @@ public sealed class GameHub : Hub
     private RoundStartedDto ToRoundStarted(RoundState round) => new(
         round.TemplateId, round.Mode, round.RoundNumber, round.CrownedNickname, _catalog.FindServerStory(round.TemplateId));
 
-    // How strict the word filter is for words typed into this room (child-safety/05). Names
+    // How strict the word filter is for words typed into this room (child-safety/03). Names
     // always take the everyone check, because a device keeps a name for its next game.
     private static SafetyAudience AudienceOf(Room room) =>
         room.AdultsOnly ? SafetyAudience.AdultParty : SafetyAudience.Everyone;

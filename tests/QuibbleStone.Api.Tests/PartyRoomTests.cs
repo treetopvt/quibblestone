@@ -1,6 +1,6 @@
 // ----------------------------------------------------------------------------
 //  PartyRoomTests - the adults-only party room, driven through the REAL hub, filter and
-//  story catalog (child-safety/05, game-modes/09).
+//  story catalog (child-safety/03, game-modes/09).
 //
 //  What must hold:
 //    1. Only a grown-up can open one (and only with a plan, when the setting asks for it).
