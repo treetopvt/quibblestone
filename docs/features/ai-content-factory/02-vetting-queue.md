@@ -1,6 +1,6 @@
 # Story: Vetting / moderation queue
 
-**Feature:** AI Content Factory (back office)  ·  **Status:** Not Started  ·  **Issue:** #79
+**Feature:** AI Content Factory (back office)  ·  **Status:** Complete (off by default)  ·  **Issue:** #79
 
 ## Context
 This is the non-negotiable gate (README section 6: "a strong moderation
@@ -12,25 +12,25 @@ they can ever be published. See [feature.md](./feature.md) and README
 section 6.
 
 ## Acceptance Criteria
-- [ ] AC-01: Given a candidate template from story 01, when it enters the
+- [x] AC-01: Given a candidate template from story 01, when it enters the
       queue, then it is automatically checked against the same authoritative
       safety filter (`IContentSafetyFilter`, child-safety/01) every
       free-text player surface uses - not a second, reimplemented filter.
-- [ ] AC-02: Given a candidate, then it is tagged with an age/theme
+- [x] AC-02: Given a candidate, then it is tagged with an age/theme
       classification and a family-safe flag before a reviewer sees it, so the
       reviewer has context, and so an approved candidate is immediately
       usable by the family-safe toggle and content-tag consumers.
-- [ ] AC-03: Given a reviewer looking at a candidate, then they can reject,
+- [x] AC-03: Given a reviewer looking at a candidate, then they can reject,
       edit, or approve it; a rejected candidate is never published and is not
       re-shown to a reviewer without being re-generated.
-- [ ] AC-04: Given a candidate has NOT been explicitly approved by a reviewer,
+- [x] AC-04: Given a candidate has NOT been explicitly approved by a reviewer,
       then it cannot reach the published library (story 03) or any
       player-facing route - passing the automated filter (AC-01) alone is
       necessary but not sufficient for publish.
-- [ ] AC-05: Given the review surface, then it is admin-only / internal (not
+- [x] AC-05: Given the review surface, then it is admin-only / internal (not
       a themed player screen) - no player-facing route exposes unreviewed
       candidates.
-- [ ] AC-06: Given no PII is collected anywhere in this pipeline, then a
+- [x] AC-06: Given no PII is collected anywhere in this pipeline, then a
       candidate or its review record never includes player data - review
       metadata is limited to the candidate content, its provenance, and the
       reviewer's decision.

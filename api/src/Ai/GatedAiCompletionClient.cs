@@ -169,6 +169,7 @@ public sealed class GatedAiCompletionClient
                 InputTokens = completion.InputTokens,
                 OutputTokens = completion.OutputTokens,
                 ModelId = completion.ModelId,
+                DroppedItems = items.Count - moderation.Safe.Count,
             };
         }
         catch (OperationCanceledException)
@@ -233,6 +234,14 @@ public sealed record AiGateResult(
 
     /// <summary>DIAGNOSTIC only: the output token count of the underlying call. 0 on fall-back.</summary>
     public int OutputTokens { get; init; }
+
+    /// <summary>
+    /// How many output items moderation dropped (a COUNT only - never which or why).
+    /// List-shaped consumers (the jumble) can ignore it; a consumer whose lines only
+    /// make sense together (a whole story) uses it to discard the result outright.
+    /// 0 on any fall-back.
+    /// </summary>
+    public int DroppedItems { get; init; }
 
     /// <summary>DIAGNOSTIC only: the model id the underlying call used. Empty on fall-back.</summary>
     public string ModelId { get; init; } = string.Empty;

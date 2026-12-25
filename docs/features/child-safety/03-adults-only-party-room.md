@@ -38,9 +38,11 @@ Playing
 - [x] AC-11: Nicknames use the everyone filter, because they can be seen outside the room.
 - [x] AC-12: Every screen wears the after-dark theme, so nobody mistakes it for a family game.
 - [x] AC-13: Party tales are not kept in the gallery or favorites and get no public link.
+- [x] AC-14: Words typed in a party room are never sent to an AI model. Awards still appear,
+      judged by the built-in rules.
 
 Free or paid
-- [x] AC-14: One setting decides whether hosting needs a plan. Guests never pay.
+- [x] AC-15: One setting decides whether hosting needs a plan. Guests never pay.
 
 ## Out of Scope
 - Verifying anyone's age with documents or a payment card.

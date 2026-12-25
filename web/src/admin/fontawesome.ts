@@ -57,6 +57,9 @@ import {
   faClock,
   faTrashArrowUp,
   faArrowsRotate,
+  // ai-content-factory/02 - the AI story queue: the sparkle wand starts a batch, the pen edits.
+  faWandMagicSparkles,
+  faPen,
 } from '@fortawesome/free-solid-svg-icons';
 
 library.add(
@@ -81,4 +84,6 @@ library.add(
   faClock,
   faTrashArrowUp,
   faArrowsRotate,
+  faWandMagicSparkles,
+  faPen,
 );

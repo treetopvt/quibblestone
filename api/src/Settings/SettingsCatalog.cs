@@ -119,6 +119,20 @@ public static class SettingsCatalog
     /// <summary>Whether opening a party room needs a plan. Guests never need one. Code default false (free).</summary>
     public const string PartyRequiresPlan = "party.requiresPlan";
 
+    // ---- AI feature switches (ai-content-factory, reveal-delight/06) ----------
+    //
+    //  Opt-IN switches for the two newest AI features. Unlike the kill switches above,
+    //  both default to FALSE: shipping them changes nothing until an operator decides.
+    //  The stored value alone is not enough either - AiFeatureSwitch also requires the
+    //  child-safety filter to pass its self-check (AiSafetySelfCheck), so neither
+    //  feature can run on top of a filter that is known to be too weak.
+
+    /// <summary>Opt-in switch for operator-run AI story batches (ai-content-factory/01). Code default false. Read through AiFeatureSwitch, never directly.</summary>
+    public const string AiStoriesEnabled = "ai.stories.enabled";
+
+    /// <summary>Opt-in switch for the playful end-of-round awards (reveal-delight/06). Code default false. Read through AiFeatureSwitch, never directly.</summary>
+    public const string AiAwardsEnabled = "ai.awards.enabled";
+
     /// <summary>The sane floor/ceiling every rate-limit-permit knob is clamped into at its read site (control-plane/03, AC-08), independent of the catalog Bounds above.</summary>
     public const int RateLimitPermitClampMin = 1;
 
@@ -281,6 +295,21 @@ public static class SettingsCatalog
             SettingType.Bool,
             CodeDefault: false,
             Description: "True means opening a party room needs the Family Plan or the play.party key. Guests always join free.",
+            RequiresConfirmation: true),
+
+        // ---- AI feature switches: opt-in, so the code default is false. ------
+        new SettingDefinition(
+            AiStoriesEnabled,
+            SettingType.Bool,
+            CodeDefault: false,
+            Description: "Turns on AI story batches in the Content tab (ai-content-factory). Stays effectively off until the safety filter passes its self-check. Generated stories always wait for approval.",
+            RequiresConfirmation: true),
+
+        new SettingDefinition(
+            AiAwardsEnabled,
+            SettingType.Bool,
+            CodeDefault: false,
+            Description: "Turns on playful end-of-round awards in group play (reveal-delight/06). Stays effectively off until the safety filter passes its self-check.",
             RequiresConfirmation: true),
     ];
 
