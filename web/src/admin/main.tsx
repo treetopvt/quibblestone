@@ -37,6 +37,7 @@ import { Box, CircularProgress, CssBaseline, Stack, Tab, Tabs, ThemeProvider } f
 import { AdminLogin } from './AdminLogin';
 import { ReviewQueue } from './ReviewQueue';
 import { StoryFactory } from './StoryFactory';
+import { StoryTrial } from './StoryTrial';
 import { SupportLookup } from './SupportLookup';
 import { OperationsPanel } from './OperationsPanel';
 import { ADMIN_TABS, type AdminTab } from './adminTabs';
@@ -137,6 +138,7 @@ function AdminShell() {
         {tab === 'content' && (
           <>
             <StoryFactory credential={credential} />
+            <StoryTrial credential={credential} />
             <ReviewQueue operatorEmail={operatorEmail} credential={credential} />
           </>
         )}

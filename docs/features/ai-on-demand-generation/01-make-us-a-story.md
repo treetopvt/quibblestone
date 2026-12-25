@@ -38,12 +38,16 @@ See [feature.md](./feature.md) and README section 6.
 ## Before it goes live
 The switch is `ai.stories.requests.enabled`, default false. Before turning it on:
 
-1. Connect Content Safety: set the environment variable `AI_CONTENT_SAFETY_SKU` to `F0` and
-   deploy (see the [deploy runbook](../../runbooks/deploy-qa-and-promote-beta.md)).
-2. Read 100 real stories on qa, including ones asked for with deliberately bad ideas. None may be
+1. Connect Content Safety. qa has the free tier through `deploy-qa.yml`. For beta, set the environment
+   variable `AI_CONTENT_SAFETY_SKU` (see the [deploy runbook](../../runbooks/deploy-qa-and-promote-beta.md)).
+2. Read 100 real stories on qa with **Try story ideas** (operator console, Content tab), including ones asked for with deliberately bad ideas. None may be
    unsafe. Nothing here has been run against a real model yet.
 3. The privacy policy must say that typed ideas go to an AI service, and that reported stories are
    kept until an operator deletes them.
+
+**Try story ideas** runs up to ten ideas through exactly the same checks while the feature is off. It
+shows each story or the check that stopped it, how long it took, and the estimated AI cost. Results
+stay in the server's memory until the next trial or a restart, so copy them out. Players never see them.
 
 ## Out of Scope
 - Solo play, teen-plus stories, and saving a requested story to play again another day.
@@ -74,6 +78,7 @@ The switch is `ai.stories.requests.enabled`, default false. Before turning it on
 | AC-03, AC-04, AC-05 | `Ai/OnDemand/StoryMakerServiceTests.cs`, `Ai/OnDemand/AzureTextSafetyTests.cs` |
 | AC-06, AC-07 | `GameHubStoryMakerTests.cs`, `Content/StoryFactoryApiTests.cs` |
 | AC-08, AC-09, AC-10 | `Ai/OnDemand/StoryMakerServiceTests.cs`, `GameHubStoryMakerTests.cs` (party room) |
+| Trying ideas | `Content/StoryFactoryApiTests.cs`, `web/src/admin/StoryTrial.test.tsx` |
 | Message order, offline | `web/src/signalr/useStoryMaker.test.tsx` |
 
 ## Dependencies

@@ -42,15 +42,16 @@ public enum StoryRequestOutcome
 }
 
 /// <summary>The result of <see cref="CheckedStoryWriter.WriteAsync"/>. Draft is set only when Made.</summary>
-public sealed record StoryRequestResult(StoryRequestOutcome Outcome, StoryDraft? Draft = null, string ModelId = "");
+/// <param name="Outcome">How the request ended.</param>
+/// <param name="Draft">The story, when one was made.</param>
+/// <param name="ModelId">The model that wrote it.</param>
+/// <param name="StoppedBy">What ended a request with no story. For operators only: a family is never told which check said no.</param>
+public sealed record StoryRequestResult(StoryRequestOutcome Outcome, StoryDraft? Draft = null, string ModelId = "", string? StoppedBy = null);
 
 /// <summary>Runs the whole chain for one idea. Stateless singleton.</summary>
 public sealed class CheckedStoryWriter
 {
     private const int MaxAttempts = 2;
-
-    private static readonly StoryRequestResult Refused = new(StoryRequestOutcome.Refused);
-    private static readonly StoryRequestResult Unavailable = new(StoryRequestOutcome.Unavailable);
 
     private readonly ITextSafety _textSafety;
     private readonly StoryWriter _writer;
@@ -72,8 +73,8 @@ public sealed class CheckedStoryWriter
     public async Task<StoryRequestResult> WriteAsync(string idea, string meterKey, CancellationToken cancellationToken = default)
     {
         if (await FirstObjectionAsync(
-                () => _textSafety.CheckForTakeoverAsync(idea, cancellationToken),
-                () => _textSafety.CheckContentAsync(idea, cancellationToken)) is { } objection)
+                ("Content Safety, looking for a takeover attempt in the idea", () => _textSafety.CheckForTakeoverAsync(idea, cancellationToken)),
+                ("Content Safety, reading the idea", () => _textSafety.CheckContentAsync(idea, cancellationToken))) is { } objection)
         {
             return objection;
         }
@@ -84,9 +85,9 @@ public sealed class CheckedStoryWriter
             switch (written.Outcome)
             {
                 case StoryWriteOutcome.Unavailable:
-                    return Unavailable;
+                    return Unavailable("the AI, or its spending or usage limit");
                 case StoryWriteOutcome.Unsafe:
-                    return Refused;
+                    return Refused("the AI refusing the idea, or the word filter on its reply");
                 // Without its word bank the story could not be played in every mode.
                 case StoryWriteOutcome.Written when written.Draft is { WordBank.Count: > 0 } draft:
                     return await CheckStoryAsync(draft, meterKey, cancellationToken)
@@ -94,7 +95,7 @@ public sealed class CheckedStoryWriter
             }
         }
 
-        return Unavailable;
+        return Unavailable("a story in the wrong format, twice");
     }
 
     /// <summary>Checks a finished story. Null means nothing objected.</summary>
@@ -102,29 +103,35 @@ public sealed class CheckedStoryWriter
     {
         var everyWord = StoryPreview.EveryWord(draft);
         return FirstObjectionAsync(
-            async () => (await _wordFilter.CheckAsync(StoryPreview.Prose(draft), cancellationToken)).IsAllowed
-                ? TextSafetyVerdict.Safe
-                : TextSafetyVerdict.Unsafe,
-            () => _textSafety.CheckContentAsync(everyWord, cancellationToken),
-            () => _judge.JudgeAsync(everyWord, meterKey, cancellationToken));
+            ("the word filter on the finished story", async () =>
+                (await _wordFilter.CheckAsync(StoryPreview.Prose(draft), cancellationToken)).IsAllowed
+                    ? TextSafetyVerdict.Safe
+                    : TextSafetyVerdict.Unsafe),
+            ("Content Safety, reading the finished story", () => _textSafety.CheckContentAsync(everyWord, cancellationToken)),
+            ("the second AI's opinion on whether it suits young children", () => _judge.JudgeAsync(everyWord, meterKey, cancellationToken)));
     }
 
     /// <summary>Runs checks one at a time and stops at the first that does not say Safe.</summary>
-    private static async Task<StoryRequestResult?> FirstObjectionAsync(params Func<Task<TextSafetyVerdict>>[] checks)
+    private static async Task<StoryRequestResult?> FirstObjectionAsync(
+        params (string Name, Func<Task<TextSafetyVerdict>> Run)[] checks)
     {
         foreach (var check in checks)
         {
-            switch (await check())
+            switch (await check.Run())
             {
                 case TextSafetyVerdict.Safe:
                     continue;
                 case TextSafetyVerdict.Unsafe:
-                    return Refused;
+                    return Refused(check.Name);
                 default:
-                    return Unavailable;
+                    return Unavailable(check.Name);
             }
         }
 
         return null;
     }
+
+    private static StoryRequestResult Refused(string by) => new(StoryRequestOutcome.Refused, StoppedBy: by);
+
+    private static StoryRequestResult Unavailable(string by) => new(StoryRequestOutcome.Unavailable, StoppedBy: by);
 }

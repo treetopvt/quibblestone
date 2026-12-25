@@ -849,6 +849,7 @@ builder.Services.AddSingleton<ChildFitJudge>();
 builder.Services.AddSingleton<CheckedStoryWriter>();
 builder.Services.AddSingleton(_ => new StoryAllowance());
 builder.Services.AddSingleton<StoryMakerService>();
+builder.Services.AddSingleton<StoryTrialService>();
 builder.Services.AddSingleton<StoryBatchService>();
 builder.Services.AddHostedService(sp => sp.GetRequiredService<StoryBatchService>());
 

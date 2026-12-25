@@ -31,6 +31,7 @@ import {
   TextField,
   Typography,
 } from '@mui/material';
+import { StoryText } from './StoryText';
 import {
   decideStory,
   deleteReportedStory,
@@ -121,19 +122,6 @@ function BatchStatus({ batch }: { batch: StoryBatch }) {
   );
 }
 
-/** A story filled in with its example words, which stand out. */
-function StoryText({ story }: { story: StoryCandidate }) {
-  return (
-    <Typography sx={{ fontWeight: 600, fontSize: 15.5, lineHeight: 1.7, color: 'text.primary' }}>
-      {story.preview.map((part, index) => (
-        <Box key={index} component="span" sx={part.isWord ? { color: 'coral.main', fontWeight: 800 } : undefined}>
-          {part.text}
-        </Box>
-      ))}
-    </Typography>
-  );
-}
-
 /** Stories players reported, to read and then delete. */
 function ReportedStories({
   stories,
@@ -160,7 +148,7 @@ function ReportedStories({
           <Typography component="h4" sx={{ fontWeight: 800, color: 'text.primary' }}>
             {story.title}
           </Typography>
-          <StoryText story={story} />
+          <StoryText preview={story.preview} />
           <Button
             variant="outlined"
             disabled={busy}
@@ -220,7 +208,7 @@ function StoryCard({
       </Stack>
 
       {draft === null ? (
-        <StoryText story={story} />
+        <StoryText preview={story.preview} />
       ) : (
         <TextField
           multiline

@@ -65,6 +65,11 @@ on:
         required: false
         type: string
         default: ''
+      aiContentSafetySku:
+        description: 'Content Safety tier for this lane when vars.AI_CONTENT_SAFETY_SKU is not set. F0 is free. Empty = not deployed.'
+        required: false
+        type: string
+        default: ''
       ref:
         description: 'Optional git ref to check out. Empty = the ref that triggered the caller (main for qa, the tag for a promotion). Set to roll beta back to an earlier tag/SHA.'
         required: false
@@ -249,7 +254,7 @@ jobs:
           AI_ALERT_EMAIL: ${{ secrets.AI_ALERT_EMAIL }}
           AI_MONTHLY_BUDGET_USD: ${{ vars.AI_MONTHLY_BUDGET_USD }}
           # Optional: F0 (free, one per subscription) or S0. Unset = no Content Safety.
-          AI_CONTENT_SAFETY_SKU: ${{ vars.AI_CONTENT_SAFETY_SKU }}
+          AI_CONTENT_SAFETY_SKU: ${{ vars.AI_CONTENT_SAFETY_SKU || inputs.aiContentSafetySku }}
         run: |
           set -euo pipefail
           app_sub="$APP_SUBSCRIPTION_ID"
