@@ -422,6 +422,8 @@ export interface RoomState {
   players: Player[];
   /** How many players this room seats, host included (6, or 10 with the host's family plan). */
   capacity: number;
+  /** child-safety/03: an adults-only party room. Fixed when the room is created. */
+  adultsOnly: boolean;
 }
 
 /**
@@ -448,6 +450,8 @@ export interface JoinResult {
    * player is seated for the next round.
    */
   roundInProgress?: boolean;
+  /** child-safety/03: this is an adults-only party room. Ask the age question, then join with `saysAdult`. */
+  needsAgeCheck?: boolean;
   /** Set on this side only: the server never answered, so trying again may work. */
   offline?: boolean;
 }
@@ -871,14 +875,14 @@ export interface UseGameHub {
    * not ready. The display name is safety-checked server-side (same gate as
    * joiners). Uses the ONE shared connection - never a second.
    */
-  createRoom: (displayName: string, variant: string) => Promise<CreateRoomResult>;
+  createRoom: (displayName: string, variant: string, adultsOnly?: boolean) => Promise<CreateRoomResult>;
   /**
    * Join an existing room by code with a display name and Guardian variant
    * (session-engine/02). Resolves with the JoinResult envelope; on ok it also
    * updates `room`. Returns a not-connected error envelope if the hub is not
    * ready. The display name is safety-checked server-side.
    */
-  joinRoom: (code: string, displayName: string, variant: string) => Promise<JoinResult>;
+  joinRoom: (code: string, displayName: string, variant: string, saysAdult?: boolean) => Promise<JoinResult>;
   /**
    * Leave the current room and return Home. Tells the server (LeaveRoom) so this
    * connection is removed from the room group and its player leaves the roster
@@ -1659,7 +1663,7 @@ export function useGameHub(): UseGameHub {
   }, []);
 
   const createRoom = useCallback(
-    async (displayName: string, variant: string): Promise<CreateRoomResult> => {
+    async (displayName: string, variant: string, adultsOnly = false): Promise<CreateRoomResult> => {
       const connection = connectionRef.current;
       if (!connection || connection.state !== HubConnectionState.Connected) {
         return {
@@ -1674,7 +1678,11 @@ export function useGameHub(): UseGameHub {
       // the room. On a rejected create the envelope carries a friendly error the
       // HostSetup screen shows inline; on ok it carries the minted room state.
       try {
-        const result = await connection.invoke<CreateRoomResult>('CreateRoom', displayName, variant);
+        // child-safety/03: a party room has its own hub call, which also gets the current
+        // sign-in, because the connection may be older than it.
+        const result = adultsOnly
+          ? await connection.invoke<CreateRoomResult>('CreatePartyRoom', displayName, variant, purchaserCredentialRef.current)
+          : await connection.invoke<CreateRoomResult>('CreateRoom', displayName, variant);
         if (result.ok && result.room) {
           inRoomRef.current = true;
           roomCodeRef.current = result.room.code;
@@ -1710,7 +1718,7 @@ export function useGameHub(): UseGameHub {
   );
 
   const joinRoom = useCallback(
-    async (code: string, displayName: string, variant: string): Promise<JoinResult> => {
+    async (code: string, displayName: string, variant: string, saysAdult = false): Promise<JoinResult> => {
       const connection = connectionRef.current;
       if (!connection || connection.state !== HubConnectionState.Connected) {
         return {
@@ -1722,7 +1730,9 @@ export function useGameHub(): UseGameHub {
         };
       }
       try {
-        const result = await connection.invoke<JoinResult>('JoinRoom', code, displayName, variant);
+        const result = saysAdult
+          ? await connection.invoke<JoinResult>('JoinPartyRoom', code, displayName, variant, purchaserCredentialRef.current)
+          : await connection.invoke<JoinResult>('JoinRoom', code, displayName, variant);
         if (result.ok && result.room) {
           inRoomRef.current = true;
           roomCodeRef.current = result.room.code;

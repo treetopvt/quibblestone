@@ -276,6 +276,12 @@ export interface RevealProps {
    */
   saveImageByline?: string;
   /**
+   * child-safety/03: false in an adults-only party room. "Save as image" then only
+   * downloads the picture: nothing goes into this device's gallery or the keepsake vault,
+   * where a child on the same device would find it.
+   */
+  keepsakes?: boolean;
+  /**
    * Optional HOST-ONLY public-link share (keepsake-gallery/04, AC-01/AC-03/AC-07):
    * when supplied, renders a low-key, OPT-IN "Share a public link" affordance below
    * the "Save as image" link. Reveal stays ROOM-AGNOSTIC - it knows nothing about
@@ -511,6 +517,7 @@ export function Reveal({
   wordAttribution,
   favorite,
   saveImageByline,
+  keepsakes = true,
   publicShare,
   remix,
 }: RevealProps) {
@@ -729,6 +736,7 @@ export function Reveal({
       // same turn as the click. The delay still frees the URL, just after the
       // download has latched onto it (Copilot review, PR #130).
       setTimeout(() => URL.revokeObjectURL(url), 0);
+      if (!keepsakes) return;
       // keepsake-gallery/03 (AC-01): persist the SAME rendered blob to the
       // local gallery so it shows up in "Tales we've carved" - fire-and-forget
       // (saveTale swallows its own storage failures), so a gallery-write

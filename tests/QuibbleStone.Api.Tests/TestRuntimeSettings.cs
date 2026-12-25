@@ -43,6 +43,9 @@ internal static class TestRuntimeSettings
     public static RuntimeSettingsService WithDecimal(string key, decimal value) =>
         Seed(key, value.ToString(System.Globalization.CultureInfo.InvariantCulture));
 
+    /// <summary>A settings service with a single on/off override already stored.</summary>
+    public static RuntimeSettingsService WithBool(string key, bool value) => Seed(key, value ? "true" : "false");
+
     // Seeds one override row (wire-string form) directly on the store, stamped by a test
     // operator, then hands back the service composed over it.
     private static RuntimeSettingsService Seed(string key, string wireValue)

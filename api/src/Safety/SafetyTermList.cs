@@ -8,6 +8,8 @@
 //                roots that no innocent word contains
 //    two words   blocked as a PHRASE of neighboring words ("kill yourself")
 //    +term       INNOCENT: a word or phrase removed before matching ("scunthorpe")
+//    ~term       MILD: any of the first three, blocked unless the caller parses the
+//                list for an adults-only party room
 //
 //  Terms are written in plain letters. Immutable after parsing, so one instance is
 //  safely shared by every request.
@@ -33,15 +35,19 @@ public sealed class SafetyTermList
     }
 
     /// <summary>Parses the list format described in the file header.</summary>
-    public static SafetyTermList Parse(IEnumerable<string> lines)
+    /// <param name="lines">The raw list, one entry per line.</param>
+    /// <param name="allowMild">True leaves the entries marked "~" out, for an adults-only party room.</param>
+    public static SafetyTermList Parse(IEnumerable<string> lines, bool allowMild = false)
     {
         List<string> words = [], roots = [], phrases = [], innocent = [];
-        foreach (var line in lines.Select(line => line.Trim().ToLowerInvariant()))
+        foreach (var raw in lines.Select(line => line.Trim().ToLowerInvariant()))
         {
-            if (line.Length == 0 || line[0] == '#')
+            var isMild = raw.StartsWith('~');
+            if (raw.Length == 0 || raw[0] == '#' || (isMild && allowMild))
             {
                 continue;
             }
+            var line = isMild ? raw[1..] : raw;
             if (line[0] == '+')
             {
                 innocent.Add(line[1..].Trim());

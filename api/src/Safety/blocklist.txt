@@ -10,6 +10,13 @@
 #    *term*        blocked ANYWHERE inside a word
 #    two words     blocked as a phrase
 #    +term         INNOCENT word or phrase, set aside before matching
+#    ~term         MILD: blocked everywhere except in an adults-only party room.
+#                  Works in front of a whole word, a *root*, or a phrase.
+#
+#  WHAT MAY BE MILD: swearing and innuendo at about the level of a PG-13 film. Never
+#  mark a slur, an insult aimed at who someone is, explicit sexual terms, sexual
+#  violence, self-harm, or threats. No mark means blocked in every room, so
+#  forgetting the mark is the safe mistake.
 #
 #  CHOOSING A FORM: use *term* only for a root that no innocent word or common name
 #  contains. When unsure, list the whole-word spellings instead. Real examples that
@@ -30,43 +37,43 @@
 # --- General profanity ---
 *fuck*
 *bitch*
-*asshole*
-*bastard*
-*bullshit*
-*dickhead*
-*douchebag*
-*jackass*
+~*asshole*
+~*bastard*
+~*bullshit*
+~*dickhead*
+~*douchebag*
+~*jackass*
 *wanker*
 *whore*
 *cocksuck*
-arse
-arses
-arsehole
-arseholes
-ass
-asses
-asshat
-asswipe
-badass
-dumbass
-fatass
-lardass
-smartass
+~arse
+~arses
+~arsehole
+~arseholes
+~ass
+~asses
+~asshat
+~asswipe
+~badass
+~dumbass
+~fatass
+~lardass
+~smartass
 biatch
-bollocks
+~bollocks
 btch
-bugger
-buggers
-crap
-crappy
-damn
-damned
-dammit
-goddamn
-goddammit
-dick
-dicks
-douche
+~bugger
+~buggers
+~crap
+~crappy
+~damn
+~damned
+~dammit
+~goddamn
+~goddammit
+~dick
+~dicks
+~douche
 fck
 fcking
 fcuk
@@ -79,35 +86,35 @@ gtfo
 jackoff
 phuck
 phuk
-piss
-pissed
-pisses
-pissing
-prick
-pricks
-shit
-shits
-shitty
-shittier
-shitting
-shitted
-shitter
-shitbag
-shitface
-shitfaced
-shithead
-shitheads
-shithole
-shitholes
-shitshow
-shitstorm
-shite
+~piss
+~pissed
+~pisses
+~pissing
+~prick
+~pricks
+~shit
+~shits
+~shitty
+~shittier
+~shitting
+~shitted
+~shitter
+~shitbag
+~shitface
+~shitfaced
+~shithead
+~shitheads
+~shithole
+~shitholes
+~shitshow
+~shitstorm
+~shite
 sht
-apeshit
-batshit
-dipshit
-dumbshit
-horseshit
+~apeshit
+~batshit
+~dipshit
+~dumbshit
+~horseshit
 slut
 sluts
 slutty
@@ -116,7 +123,7 @@ twat
 twats
 wank
 wanking
-wtf
+~wtf
 
 # --- Slurs and hateful terms (zero tolerance for a kid-facing game) ---
 *nigger*
@@ -186,19 +193,19 @@ gas chamber
 anal
 anus
 bdsm
-boner
-boners
-boob
-boobs
-boobies
+~boner
+~boners
+~boob
+~boobs
+~boobies
 buttplug
 clit
 clitoris
 cnt
 cock
 cocks
-condom
-condoms
+~condom
+~condoms
 cum
 cumming
 cums
@@ -206,8 +213,8 @@ cumshot
 deepthroat
 erection
 erections
-erotic
-erotica
+~erotic
+~erotica
 fap
 fapping
 genital
@@ -216,16 +223,16 @@ genitalia
 hentai
 hooker
 hookers
-horny
+~horny
 incest
 jizz
 milf
 milfs
-nipple
-nipples
-nude
-nudes
-nudity
+~nipple
+~nipples
+~nude
+~nudes
+~nudity
 orgy
 orgies
 paedo
@@ -256,20 +263,20 @@ raping
 rapist
 rapists
 rapey
-schlong
+~schlong
 scrotum
 semen
-sex
-sexes
+~sex
+~sexes
 sext
 sexting
 sexts
-sexual
-sexually
-sexy
+~sexual
+~sexually
+~sexy
 sperm
-stripper
-strippers
+~stripper
+~strippers
 testicle
 testicles
 thot
@@ -283,6 +290,11 @@ blow job
 hand job
 butt plug
 send nudes
+oral sex
+date rape
+roofie
+roofied
+roofies
 
 # --- Self-harm and violence toward a person ---
 *suicid*
@@ -305,6 +317,10 @@ hurt myself
 want to die
 wanna die
 end my life
+kill you
+murder you
+stab you
+shoot you
 school shooting
 school shooter
 shoot up the school

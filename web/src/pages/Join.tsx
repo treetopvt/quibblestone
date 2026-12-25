@@ -31,6 +31,7 @@ import {
 } from '../components';
 import type { GuardianVariant } from '../components';
 import type { JoinResult } from '../signalr/useGameHub';
+import { AgeCheckDialog } from '../party/AgeCheckDialog';
 import { RoomCodeField } from './join/RoomCodeField';
 import { CODE_LENGTH, parseRoomCode } from './join/roomCode';
 import { useJoinWhenReady } from './join/useJoinWhenReady';
@@ -42,7 +43,7 @@ export interface JoinProps {
    * app flips to the lobby (the hook's room is set); on failure the returned
    * error is shown inline and the player stays here (AC-03, AC-04, AC-06).
    */
-  onJoin: (code: string, displayName: string, variant: string) => Promise<JoinResult>;
+  onJoin: (code: string, displayName: string, variant: string, saysAdult?: boolean) => Promise<JoinResult>;
   /** Return to Home (the app-bar back action). */
   onBack: () => void;
   /** True until the real-time connection is ready - the CTA needs the hub to act. */
@@ -85,7 +86,7 @@ export function Join({
     defaultValues: { code: invitedCode, displayName: initialNickname, selectedVariant: initialVariant },
     mode: 'onChange',
   });
-  const { waiting, error, join, stopWaiting } = useJoinWhenReady(onJoin);
+  const { waiting, error, join, stopWaiting, needsAgeCheck, passAgeCheck, closeAgeCheck } = useJoinWhenReady(onJoin);
 
   // An invite link already carries the code, so the slots stay out of the way.
   const [showInvite, setShowInvite] = useState(invitedCode.length === CODE_LENGTH);
@@ -200,6 +201,11 @@ export function Join({
             </Button>
           </BottomActionBar>
         </Box>
+      )}
+
+      {/* An adults-only party room asks before it lets anyone in (child-safety/03). */}
+      {needsAgeCheck && (
+        <AgeCheckDialog confirmLabel="Join the party" onConfirm={passAgeCheck} onClose={closeAgeCheck} />
       )}
     </Box>
   );

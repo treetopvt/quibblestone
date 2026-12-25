@@ -18,6 +18,7 @@ import { library } from '@fortawesome/fontawesome-svg-core';
 import {
   faBolt,
   faPlug,
+  faChampagneGlasses,
   faCircleCheck,
   faCircleXmark,
   // App-bar icons (design-system/01, AC-03): the shared <AppBar> renders
@@ -184,6 +185,7 @@ library.add(
   faForward,
   faBolt,
   faPlug,
+  faChampagneGlasses,
   faCircleCheck,
   faCircleXmark,
   faArrowLeft,

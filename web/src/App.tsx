@@ -111,8 +111,8 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Navigate, Route, Routes, useLocation, useNavigate, useParams } from 'react-router-dom';
-import { Box, Button, Stack, Typography } from '@mui/material';
-import { keyframes } from '@mui/material/styles';
+import { Box, Button, CssBaseline, Stack, Typography } from '@mui/material';
+import { keyframes, ThemeProvider } from '@mui/material/styles';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import {
   useGameHub,
@@ -154,6 +154,8 @@ import { countReaders } from './pages/reveal/countReaders';
 import { toGuardianVariant, type GuardianVariant } from './components';
 import type { ReactionCounts, ReactionType } from './components';
 import { AnalyticsChoice } from './components';
+import { partyTheme } from './partyTheme';
+import { theme } from './theme';
 import { loadIdentity, saveIdentity } from './identity';
 import { LegalPage } from './legal/LegalPage';
 import { PRIVACY_POLICY, TERMS_OF_USE } from './legal/legalContent';
@@ -238,6 +240,7 @@ export function buildContributorLookup(words: RevealInfo['words']): WordAttribut
  * with no local match (a catalog / library drift) sends the player home calmly.
  */
 function GroupReveal({
+  adultsOnly,
   reveal,
   mode,
   reactionCounts,
@@ -253,6 +256,8 @@ function GroupReveal({
   onPlayAgain,
   onHome,
 }: {
+  /** child-safety/03: a party tale gets no public link and is not kept on the device. */
+  adultsOnly: boolean;
   reveal: RevealInfo;
   mode: string;
   reactionCounts: ReactionCounts;
@@ -342,7 +347,7 @@ function GroupReveal({
   // server (which re-vets the coral words + byline and mints the unguessable slug);
   // `revoke` deletes the tale so its link stops resolving (AC-07). Passed to Reveal
   // ONLY for the host (opt-in, never automatic, AC-03); non-hosts and solo omit it.
-  const publicShare = isHost
+  const publicShare = isHost && !adultsOnly
     ? {
         publish: async (): Promise<string | null> => {
           const parts: PublishTalePart[] = buildRevealParts(template, assembled)
@@ -409,6 +414,7 @@ function GroupReveal({
       wordAttribution={wordAttribution}
       saveImageByline={saveImageByline}
       publicShare={publicShare}
+      keepsakes={!adultsOnly}
       remix={remix}
       // reveal-delight/01 (AC-04) + reactions v2: counts are server-authoritative
       // (from the hub's ReactionCountsChanged broadcast, where the server de-dupes
@@ -872,8 +878,8 @@ export default function App() {
   // room-effect lands the host in the lobby, on !ok the friendly error is returned to
   // HostSetup to show inline.
   const handleCreateRoom = useCallback(
-    async (displayName: string, variant: string) => {
-      const result = await createRoom(displayName, variant);
+    async (displayName: string, variant: string, adultsOnly: boolean) => {
+      const result = await createRoom(displayName, variant, adultsOnly);
       if (result.ok) {
         saveIdentity(displayName.trim(), toGuardianVariant(variant));
         // analytics/01 (AC-07): the group-play funnel entry (anonymous - no name).
@@ -892,8 +898,8 @@ export default function App() {
   // Join's onJoin (wraps session-engine/02's joinRoom): on a successful join, remember
   // the identity device-local so a returning joiner is pre-filled next time.
   const handleJoinRoom = useCallback(
-    async (code: string, displayName: string, variant: string) => {
-      const result = await joinRoom(code, displayName, variant);
+    async (code: string, displayName: string, variant: string, saysAdult?: boolean) => {
+      const result = await joinRoom(code, displayName, variant, saysAdult);
       if (result.ok) {
         saveIdentity(displayName.trim(), toGuardianVariant(variant));
         // analytics/01 (AC-07): a joiner entering the funnel (anonymous - never
@@ -1043,6 +1049,7 @@ export default function App() {
         }
         return (
           <RoundComplete
+            canFavorite={!room.adultsOnly}
             roundNumber={round.roundNumber}
             title={template ? template.title : 'Your tale'}
             crew={crewWithHost}
@@ -1065,8 +1072,13 @@ export default function App() {
       <Navigate to="/" replace />
     );
 
+  // child-safety/03: every screen of an adults-only party room wears the after-dark theme.
+  // The provider is always here, so entering a party room never remounts the screens.
+  const adultsOnly = room?.adultsOnly ?? false;
+
   return (
-    <>
+    <ThemeProvider theme={adultsOnly ? partyTheme : theme}>
+    {adultsOnly && <CssBaseline />}
     <Routes>
       <Route
         path="/"
@@ -1203,6 +1215,7 @@ export default function App() {
         element={
           reveal && room ? (
             <GroupReveal
+              adultsOnly={room.adultsOnly}
               reveal={reveal}
               // group-play/05: the mode is carried on `round`, which the hook keeps
               // set THROUGH the reveal (RevealReady does not clear it), so Progressive
@@ -1241,6 +1254,6 @@ export default function App() {
         handleGoHome();
       }}
     />
-    </>
+    </ThemeProvider>
   );
 }

@@ -116,13 +116,15 @@ function EmailInviteField({
 
 export interface InvitePanelProps {
   code: string;
+  /** child-safety/03: an adults-only party room. */
+  adultsOnly: boolean;
   /** True until someone else joins: inviting is then the host's one next step. */
   alone: boolean;
 }
 
-export function InvitePanel({ code, alone }: InvitePanelProps) {
+export function InvitePanel({ code, adultsOnly, alone }: InvitePanelProps) {
   const theme = useTheme();
-  const { canShare, copied, copyFailed, copy, share, emailAvailable, sendEmail } = useRoomInvite(code);
+  const { canShare, copied, copyFailed, copy, share, emailAvailable, sendEmail } = useRoomInvite(code, adultsOnly);
   // "quibblestone.com", not "https://quibblestone.com": this is read out loud.
   const site = resolveOrigin().replace(/^https?:\/\//, '');
 

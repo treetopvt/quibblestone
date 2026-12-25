@@ -112,8 +112,9 @@ export function resolveOrigin(): string {
  * The one shared invite action for a room code: builds the deep link once,
  * feature-detects Web Share once, and exposes `copy`/`share` plus the
  * "Copied!" confirmation timer. See the file header for the full contract.
+ * @param adultsOnly child-safety/03: says so in the shared message, so nobody forwards it to a child.
  */
-export function useRoomInvite(code: string): RoomInvite {
+export function useRoomInvite(code: string, adultsOnly = false): RoomInvite {
   const joinLink = buildJoinLink(code, resolveOrigin());
 
   // "Copied!" confirmation (AC-02): local state only, reverts after
@@ -183,7 +184,7 @@ export function useRoomInvite(code: string): RoomInvite {
       // readable message), so the recipient can just tap through.
       await navigator.share({
         title: 'QuibbleStone',
-        text: `Join my QuibbleStone game! Room code: ${code}`,
+        text: `Join my ${adultsOnly ? 'adults-only QuibbleStone party' : 'QuibbleStone game'}! Room code: ${code}`,
         url: joinLink,
       });
       // analytics/01 (AC-07): the share loop's OS/browser share-sheet path -

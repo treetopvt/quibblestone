@@ -19,9 +19,9 @@ public class RoundAwardsServiceTests
         new AwardJudge(AiFeatureTestKit.Gate(model)),
         AiFeatureTestKit.Switch(filter ?? new SelfCheckedFilter(), switchedOn ? [SettingsCatalog.AiAwardsEnabled] : []));
 
-    private static Room FinishedRoom()
+    private static Room FinishedRoom(bool adultsOnly = false)
     {
-        var room = new RoomRegistry().CreateRoom("conn-1", "Mossy", "teal");
+        var room = new RoomRegistry().CreateRoom("conn-1", "Mossy", "teal", adultsOnly);
         room.CaptureEntitlements(new SessionEntitlements([EntitlementCatalog.AiOnDemand]));
         Assert.True(room.TryAddPlayer("Maple", "gold", "conn-2"));
         PlayRound(room);
@@ -47,6 +47,17 @@ public class RoundAwardsServiceTests
         Assert.All(results, result => Assert.Same(results[0], result));
         Assert.Equal(2, results[0]!.Count);
         Assert.Single(model.Requests);
+    }
+
+    [Fact]
+    public async Task A_party_room_gets_awards_but_its_words_never_reach_the_model()
+    {
+        var model = new ScriptedModel("1 :: wild-card\n2 :: golden-giggle");
+
+        var awards = await Service(model).GetAsync(FinishedRoom(adultsOnly: true));
+
+        Assert.Equal(2, awards!.Count);
+        Assert.Empty(model.Requests);
     }
 
     [Fact]

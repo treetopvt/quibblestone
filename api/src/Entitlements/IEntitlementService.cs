@@ -122,6 +122,12 @@ public static class EntitlementCatalog
     public const string PlayLargeGroup = "play.largeGroup";
 
     /// <summary>
+    /// Opening an adults-only party room. Read only when the "party.requiresPlan" setting is
+    /// on (<see cref="QuibbleStone.Api.Party.PartyRoomPolicy"/>); <see cref="LibraryFull"/> covers it too.
+    /// </summary>
+    public const string PlayParty = "play.party";
+
+    /// <summary>
     /// The prefix for the open-ended add-on pack family. A specific pack's capability
     /// key is <see cref="Pack"/>(id), e.g. <c>pack.spooky</c>. New packs are new keys
     /// under this prefix - never a new gate or a schema change (AC-07).
