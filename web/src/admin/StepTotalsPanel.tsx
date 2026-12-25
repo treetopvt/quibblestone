@@ -107,8 +107,8 @@ function Results({ result }: { result: StepTotals }) {
   const { from, to, totals } = result;
   return (
     <Stack spacing={3}>
-      <Funnel title="Games" unit="games" steps={GAME_STEPS} totals={totals} />
-      <Funnel title="Invite links" unit="people" steps={INVITE_STEPS} totals={totals} />
+      <Funnel title="Games" steps={GAME_STEPS} totals={totals} />
+      <Funnel title="Invite links" steps={INVITE_STEPS} totals={totals} />
       <Refusals totals={totals} />
       <Typography sx={{ fontSize: 14, color: 'text.secondary' }}>
         {from === to ? from : `${from} to ${to}`}, US Eastern time. Every group game counts, including your own tests and
@@ -121,13 +121,11 @@ function Results({ result }: { result: StepTotals }) {
 
 interface FunnelProps {
   title: string;
-  /** What is being counted, for the summary sentence. */
-  unit: string;
   steps: readonly Step[];
   totals: StepTotals['totals'];
 }
 
-function Funnel({ title, unit, steps, totals }: FunnelProps) {
+function Funnel({ title, steps, totals }: FunnelProps) {
   const rows = buildFunnel(steps, totals);
   const worst = biggestDrop(rows);
   const isEmpty = rows.every((row) => row.count === 0);
@@ -142,7 +140,7 @@ function Funnel({ title, unit, steps, totals }: FunnelProps) {
       ) : (
         <>
           <Typography sx={{ color: 'text.secondary', mt: 0.5, mb: 2 }}>
-            {worst ? `Most stop before "${worst.label}": ${worst.stopped} ${unit}.` : 'Nobody has stopped along the way.'}
+            {worst ? `Biggest drop: ${worst.stopped} stopped before "${worst.label}".` : 'Nobody has stopped along the way.'}
           </Typography>
           <Stack component="ol" spacing={2} sx={{ listStyle: 'none', m: 0, p: 0 }}>
             {rows.map((row) => (
@@ -187,7 +185,7 @@ function Refusals({ totals }: { totals: StepTotals['totals'] }) {
       </Typography>
       <Typography sx={{ color: 'text.secondary', mt: 0.5 }}>
         Joined: {totals['player-joined'] ?? 0}, by link or by code.{' '}
-        {reasons.length === 0 ? 'Nobody was turned away.' : 'Times someone was turned away:'}
+        {reasons.length === 0 ? 'Everyone got straight in.' : 'Times someone did not get straight in:'}
       </Typography>
       {reasons.length > 0 && (
         <Stack component="ul" spacing={1} sx={{ listStyle: 'none', m: 0, mt: 2, p: 0 }}>

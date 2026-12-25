@@ -18,7 +18,7 @@ public sealed class TableStorageStepTotalsStore : IStepTotalsStore
 {
     public const string TableName = "StepTotals";
     private const string TotalColumn = "Total";
-    private const int MaxAttempts = 8;
+    private const int MaxAttempts = 10;
 
     private readonly TableClient _table;
     private volatile bool _tableEnsured;
@@ -40,6 +40,8 @@ public sealed class TableStorageStepTotalsStore : IStepTotalsStore
             // 409: another server created the row first. 412: it changed since we read it.
             catch (RequestFailedException ex) when (ex.Status is 409 or 412 && attempt < MaxAttempts)
             {
+                // A short random pause, so servers that collided once do not keep colliding.
+                await Task.Delay(Random.Shared.Next(5, 30 * attempt), cancellationToken);
             }
         }
     }

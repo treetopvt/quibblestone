@@ -23,6 +23,8 @@ function recordSteps(page: Page): { body: string | null; url: string; status: Pr
 test('an invited person is counted without sending anything about them', async ({ browser }) => {
   const host = await (await browser.newContext()).newPage();
   const guest = await (await browser.newContext()).newPage();
+  // Playwright cannot read the body of a sendBeacon, so make the page use its fetch fallback.
+  await guest.addInitScript(() => Object.defineProperty(navigator, 'sendBeacon', { value: undefined }));
   const [hostSteps, guestSteps] = [recordSteps(host), recordSteps(guest)];
 
   await host.goto('/');

@@ -63,7 +63,7 @@ describe('StepTotalsPanel', () => {
     stubTotals(() => ({ from: '2026-12-19', to: '2026-12-25', totals }));
     renderPanel();
 
-    expect(await screen.findByText('Most stop before "First round started": 5 games.')).toBeTruthy();
+    expect(await screen.findByText('Biggest drop: 5 stopped before "First round started".')).toBeTruthy();
     expect(screen.getByText('Room was full')).toBeTruthy();
     expect(screen.queryByText('Name already taken')).toBeNull();
     expect(screen.getByText('None in this period.')).toBeTruthy(); // no invites opened
