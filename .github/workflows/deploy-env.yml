@@ -306,6 +306,18 @@ jobs:
             --output none
           echo "AI gate provisioned: ${ai_deployment} @ ${ai_endpoint}"
 
+      # --- Sign in again before the remaining steps ---------------------------
+      # GitHub's sign-in proof lasts five minutes. A later step that needs a new kind of
+      # Azure token (the email step does) fails with AADSTS700024 once it has expired,
+      # leaving the lane half configured. Provisioning above usually takes a minute or so,
+      # but Azure sometimes takes over ten.
+      - name: Azure login (refresh)
+        uses: azure/login@v3
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ env.APP_SUBSCRIPTION_ID }}
+
       # --- Let the API accept every web origin for REST + the SignalR hub -----
       # AllowCredentials is on for the hub transport, so CORS cannot use a
       # wildcard - it must list each exact origin (see api/src/Program.cs). We
