@@ -2,14 +2,14 @@
 //  useRoomInvite.ts - the ONE shared invite action (session-engine/11, see
 //  docs/features/session-engine/11-invite-slot-action.md).
 //
-//  Before this story, the Lobby's `ShareWidget` (session-engine/04, upgraded by
+//  Before this story, the Lobby's `ShareWidget` (now `./lobby/InvitePanel.tsx`) (session-engine/04, upgraded by
 //  session-engine/06) had two PRIVATE closures - `handleCopy` and `handleShare`
 //  - plus the `canShare` feature-detect and the `copied` confirmation timer, all
 //  scoped to that one component. The "+ invite" roster slot wanted to trigger
 //  the exact same action, which would have meant a second, drifting copy of
 //  `navigator.clipboard.writeText` / `navigator.share` call sites (AC-03 is
 //  explicit: exactly ONE invite code path). This hook is that lift: both
-//  `ShareWidget` and `InviteSlot` in `./Lobby.tsx` call `useRoomInvite(code)`
+//  `InvitePanel` and `InviteSlot` in `./Lobby.tsx` call `useRoomInvite(code)`
 //  and share one implementation.
 //
 //  What it returns:
@@ -24,11 +24,11 @@
 //                     for a plain text/URL payload and unsupported on some
 //                     browsers that otherwise have `share()`).
 //    - `copy()`     - copies the deep link to the clipboard and flips `copied`
-//                     true for COPIED_CONFIRMATION_MS (~1.8s) before reverting -
-//                     byte-for-byte the timing `ShareWidget`'s Copy button
+//                     true for COPIED_CONFIRMATION_MS (~4s) before reverting -
+//                     byte-for-byte the timing `InvitePanel`'s Copy button
 //                     already had.
 //    - `share()`    - invokes `navigator.share` with the SAME title/text/url
-//                     payload `ShareWidget`'s Share button already sent; a
+//                     payload `InvitePanel`'s Share button already sent; a
 //                     user cancel (AbortError) or any other rejection is
 //                     swallowed, never surfaced as an error.
 //    - `copied`     - true while the post-copy confirmation should show.
@@ -56,11 +56,11 @@ import { fetchEmailInviteAvailable, sendEmailInvite, type EmailInviteSendResult 
 
 /**
  * How long the post-copy confirmation (e.g. a "Copied!" label) stays up before
- * reverting (session-engine/04 AC-02) - matches the design spec's ~1.8s. Both
- * `ShareWidget` and `InviteSlot` read this SAME constant so their confirmation
+ * reverting (session-engine/04 AC-02) - matches the design spec's ~4s. Both
+ * `InvitePanel` and `InviteSlot` read this SAME constant so their confirmation
  * timing never drifts apart.
  */
-export const COPIED_CONFIRMATION_MS = 1800;
+export const COPIED_CONFIRMATION_MS = 4000;
 
 export interface RoomInvite {
   /** The tappable `/join/:code` deep link both Copy and Share hand out. */
@@ -69,6 +69,8 @@ export interface RoomInvite {
   canShare: boolean;
   /** True for COPIED_CONFIRMATION_MS immediately after a successful copy. */
   copied: boolean;
+  /** session-engine/14: true after a copy the browser refused, so the screen can offer the code instead. */
+  copyFailed: boolean;
   /** Copy the deep link to the clipboard; sets `copied` briefly on success, fails silently otherwise. */
   copy: () => Promise<void>;
   /** Invoke the Web Share API with the deep link; a cancel/rejection is swallowed, never thrown. */
@@ -110,14 +112,16 @@ export function resolveOrigin(): string {
  * The one shared invite action for a room code: builds the deep link once,
  * feature-detects Web Share once, and exposes `copy`/`share` plus the
  * "Copied!" confirmation timer. See the file header for the full contract.
+ * @param adultsOnly child-safety/05: says so in the shared message, so nobody forwards it to a child.
  */
-export function useRoomInvite(code: string): RoomInvite {
+export function useRoomInvite(code: string, adultsOnly = false): RoomInvite {
   const joinLink = buildJoinLink(code, resolveOrigin());
 
   // "Copied!" confirmation (AC-02): local state only, reverts after
   // COPIED_CONFIRMATION_MS. The timer is cleared on unmount so we never call
   // setState after the owning component is gone.
   const [copied, setCopied] = useState(false);
+  const [copyFailed, setCopyFailed] = useState(false);
   const copiedTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
@@ -144,7 +148,10 @@ export function useRoomInvite(code: string): RoomInvite {
   const copy = async () => {
     // Guard clipboard availability gracefully (e.g. insecure context / an
     // older browser) - never throw, just skip the confirmation.
-    if (typeof navigator === 'undefined' || !navigator.clipboard) return;
+    if (typeof navigator === 'undefined' || !navigator.clipboard) {
+      setCopyFailed(true);
+      return;
+    }
     try {
       // session-engine/06 AC-04/AC-05: copy the tappable deep link, not the
       // bare code - this path is independent of Web Share availability, so it
@@ -153,11 +160,13 @@ export function useRoomInvite(code: string): RoomInvite {
       // analytics/01 (AC-07): the share loop's copy-link path (anonymous - the
       // method label only, never the code). No-op unless configured + consented.
       trackEvent(ANALYTICS_EVENTS.InviteShared, { method: 'copy-link' });
+      setCopyFailed(false);
       setCopied(true);
       if (copiedTimer.current) clearTimeout(copiedTimer.current);
       copiedTimer.current = setTimeout(() => setCopied(false), COPIED_CONFIRMATION_MS);
     } catch {
-      // Clipboard permission denied or unavailable - fail silently, no error surfaced.
+      // Clipboard permission denied or unavailable: the panel points at the code instead.
+      setCopyFailed(true);
     }
   };
 
@@ -175,7 +184,7 @@ export function useRoomInvite(code: string): RoomInvite {
       // readable message), so the recipient can just tap through.
       await navigator.share({
         title: 'QuibbleStone',
-        text: `Join my QuibbleStone game! Room code: ${code}`,
+        text: `Join my ${adultsOnly ? 'adults-only QuibbleStone party' : 'QuibbleStone game'}! Room code: ${code}`,
         url: joinLink,
       });
       // analytics/01 (AC-07): the share loop's OS/browser share-sheet path -
@@ -192,5 +201,5 @@ export function useRoomInvite(code: string): RoomInvite {
   // shared REST client with THIS room's code; any player may call it (no host gate).
   const sendEmail = (toEmail: string) => sendEmailInvite(code, toEmail);
 
-  return { joinLink, canShare, copied, copy, share, emailAvailable, sendEmail };
+  return { joinLink, canShare, copied, copyFailed, copy, share, emailAvailable, sendEmail };
 }

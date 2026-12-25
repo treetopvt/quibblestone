@@ -10,7 +10,7 @@
 //
 //  session-engine/11: the trailing "+ invite" roster slot (`InviteSlot`, below)
 //  is no longer decorative - tapping it triggers the SAME invite action as the
-//  stone-tablet `ShareWidget`'s own Copy/Share buttons, via the shared
+//  host's <InvitePanel> button (./lobby/InvitePanel.tsx), via the shared
 //  `useRoomInvite` hook (./useRoomInvite.ts). Any player may tap it (not
 //  host-gated - the room code is already visible to everyone here).
 //
@@ -43,17 +43,11 @@
 //
 //  What it shows (design: docs/design/Lobby.dc.html, docs/design/README.md
 //  "Screens" screen 3, as adapted by the fit-to-viewport redesign above):
-//    - The stone-tablet share widget (session-engine/04): a centered ROOM CODE
-//      label, the room code as the hero in big purple Fredoka type, then an
-//      outlined-purple "Copy" button (flips to a teal-check "Copied!" for ~1.8s
-//      on tap, no server round-trip - the code is already local client state)
-//      and a filled-purple "Share" button side by side (Web Share, hidden when
-//      unavailable - AC-04), with the "share this code so friends can gather
-//      round the stone" helper line at the foot. This is the original centered
-//      card layout, kept per product-owner preference (an earlier pass tried a
-//      compact left/right row without the helper; the centered look was
-//      preferred and still fits now that round setup lives in the sheet).
-//    - "Carvers gathered" with a live teal count chip "{n} of {room.capacity}" (AC-01).
+//    - The top card answers "what do I do now?" (session-engine/14). The HOST gets
+//      <InvitePanel>: the code, one big invite button and how to join by hand. A
+//      GUEST gets <WaitingForHost>: you are in, who we are waiting for, and how the
+//      game works, with the code in small type underneath.
+//    - "Who's here" with a live teal count chip "{n} of {room.capacity}" (AC-01).
 //    - A single horizontal row of compact (~60px) avatar circles for players
 //      PRESENT ONLY - the empty-seat grid from the original design is gone (it
 //      previously drew one placeholder per free seat whether or not anyone
@@ -132,12 +126,13 @@
 import { useEffect, useRef, useState } from 'react';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { alpha, keyframes, useTheme } from '@mui/material/styles';
-import { Box, Button, Stack, TextField, Typography } from '@mui/material';
+import { Box, Button, Stack, Typography } from '@mui/material';
 import {
   AppBar,
   BottomActionBar,
   BottomActionBarSpacer,
   FamilySafeToggle,
+  FriendlyNote,
   GameSettingsSheet,
   PackShelfNote,
   Guardian,
@@ -154,7 +149,8 @@ import { ModePicker } from './ModePicker';
 import { DEFAULT_GROUP_MODE, GROUP_MODES, type GameMode } from './modeRegistry';
 import { useRoomInvite } from './useRoomInvite';
 import type { StoryPack } from '../content/packsClient';
-import type { EmailInviteSendResult } from './emailInvite';
+import { InvitePanel } from './lobby/InvitePanel';
+import { WaitingForHost } from './lobby/WaitingForHost';
 
 // The free room size. The room's real size comes from the server (room.capacity); this is
 // only how a host learns that a bigger room exists.
@@ -219,6 +215,13 @@ export interface LobbyProps {
    * recovery). Omitted/null renders nothing.
    */
   notice?: string | null;
+  /** session-engine/14: this player was seated while the others were reading a finished story. */
+  joinedMidRound?: boolean;
+  /**
+   * session-engine/14: why the last Start tap did not start a game, or null. Shown right
+   * above the button, because a tap with no visible result reads as a broken button.
+   */
+  startError?: string | null;
   /** Dismiss the notice banner (optional; only wired when a notice can appear). */
   onDismissNotice?: () => void;
 }
@@ -384,10 +387,10 @@ function PlayerTile({
         sx={{
           fontFamily: '"Fredoka", sans-serif',
           fontWeight: 500,
-          fontSize: 12.5,
-          lineHeight: 1.1,
+          fontSize: 15,
+          lineHeight: 1.2,
           color: 'text.primary',
-          maxWidth: 68,
+          maxWidth: 92,
           textAlign: 'center',
         }}
       >
@@ -424,27 +427,26 @@ function PassHostPill({ onPassHost, nickname }: { onPassHost: () => void; nickna
       component="button"
       type="button"
       onClick={onPassHost}
-      aria-label={`Pass the chisel to ${nickname}`}
+      aria-label={`Make ${nickname} the host`}
       sx={{
         display: 'inline-flex',
         alignItems: 'center',
         gap: 0.5,
         mt: 0.75,
-        px: 1.25,
-        py: 0.5,
+        px: 2.5,
+        minHeight: 44,
         border: 'none',
         borderRadius: 999,
         bgcolor: alpha(theme.palette.primary.main, 0.14),
         color: theme.palette.primary.main,
         fontFamily: '"Nunito", sans-serif',
         fontWeight: 800,
-        fontSize: 10.5,
+        fontSize: 14,
         cursor: 'pointer',
         '&:focus-visible': { outline: `2px solid ${theme.palette.primary.main}`, outlineOffset: 2 },
       }}
     >
-      <FontAwesomeIcon icon="hammer" style={{ width: 10, height: 10 }} />
-      Pass
+      Make host
     </Box>
   );
 }
@@ -473,9 +475,8 @@ function ReconnectingChip() {
         bgcolor: alpha(theme.palette.stoneEdge.main, 0.22),
         borderRadius: 999,
         fontFamily: '"Nunito", sans-serif',
-        fontSize: 10.5,
+        fontSize: 13,
         fontWeight: 800,
-        letterSpacing: 0.3,
         color: 'text.secondary',
       }}
     >
@@ -496,7 +497,7 @@ function ReconnectingChip() {
 
 /**
  * The trailing "+ invite" slot (session-engine/11: wired to the SAME invite
- * action `ShareWidget`'s Copy/Share buttons trigger, via the shared
+ * action the host's `InvitePanel` triggers, via the shared
  * `useRoomInvite` hook - see ./useRoomInvite.ts). Previously (design-system/05)
  * this was a purely decorative dashed circle with no `onClick`: the roster grid
  * used to pre-draw one dashed "waiting..." placeholder PER remaining seat (up
@@ -521,13 +522,13 @@ function ReconnectingChip() {
  * dashed-circle + "+" glyph + "invite" caption visual (design-system/05) is
  * unchanged; only behavior was added.
  */
-function InviteSlot({ code }: { code: string }) {
+function InviteSlot({ code, adultsOnly }: { code: string; adultsOnly: boolean }) {
   const theme = useTheme();
-  const { canShare, copied, copy, share } = useRoomInvite(code);
+  const { canShare, copied, copy, share } = useRoomInvite(code, adultsOnly);
 
   const handleTap = () => {
     // Share-first when available (AC-01), Copy-fallback otherwise (AC-02) -
-    // the SAME behavior split as ShareWidget's two buttons, just collapsed
+    // the SAME behavior split as InvitePanel's button, just collapsed
     // onto this slot's single tap target.
     if (canShare) {
       void share();
@@ -565,7 +566,7 @@ function InviteSlot({ code }: { code: string }) {
         {/* A light local confirmation (a brief check-glyph swap) when Share is
             unavailable and the fallback Copy just ran - this slot is a small
             circle, so a check icon reads better here than swapping the caption
-            text, but it mirrors the SAME `copied` timer ShareWidget's own
+            text, but it mirrors the SAME `copied` timer InvitePanel's own
             "Copied!" confirmation uses (AC-02). */}
         {copied ? (
           <FontAwesomeIcon icon="check" style={{ width: 18, height: 18, color: theme.palette.teal.main }} />
@@ -577,250 +578,13 @@ function InviteSlot({ code }: { code: string }) {
         sx={{
           fontFamily: '"Nunito", sans-serif',
           fontWeight: 700,
-          fontSize: 11.5,
+          fontSize: 14,
           color: 'text.secondary',
         }}
       >
-        {copied ? 'copied!' : 'invite'}
+        {copied ? 'link copied' : 'invite'}
       </Typography>
     </Stack>
-  );
-}
-
-/**
- * session-engine/12: the THIRD invite channel - email a friend the room's join link
- * directly. Rendered by ShareWidget ONLY when `emailAvailable` (the availability probe
- * in useRoomInvite) is true, so it never appears when no email provider is configured
- * (AC-06). One address at a time, a fixed templated email built server-side (AC-04: no
- * free-text note here), open to any player (AC-07). The send resolves a typed result and
- * never throws, so a failure shows a friendly line rather than breaking the widget -
- * mirroring Copy/Share's swallow-and-continue.
- */
-function EmailInviteField({
-  sendEmail,
-}: {
-  sendEmail: (toEmail: string) => Promise<EmailInviteSendResult>;
-}) {
-  const [email, setEmail] = useState('');
-  const [status, setStatus] = useState<'idle' | 'sending' | 'sent' | 'error'>('idle');
-  const [errorMessage, setErrorMessage] = useState<string | null>(null);
-
-  // Guard against a state update after unmount: this field can unmount mid-send (the
-  // round starts, the player leaves the Lobby, or emailAvailable flips), and handleSend
-  // sets state after an await. Mirrors useRoomInvite's `active` flag. (React 19 no longer
-  // warns on a post-unmount setState, but this keeps the async tail a clean no-op.)
-  const mounted = useRef(true);
-  useEffect(() => {
-    return () => {
-      mounted.current = false;
-    };
-  }, []);
-
-  const trimmed = email.trim();
-  const canSend = trimmed.length > 0 && status !== 'sending';
-
-  const handleSend = async () => {
-    if (!canSend) return;
-    setStatus('sending');
-    setErrorMessage(null);
-    const result = await sendEmail(trimmed);
-    if (!mounted.current) return;
-    if (result.ok) {
-      setStatus('sent');
-      setEmail('');
-    } else {
-      setStatus('error');
-      setErrorMessage(result.message ?? 'We could not send that invite just now.');
-    }
-  };
-
-  return (
-    <Stack spacing={1} sx={{ mt: 2.5 }}>
-      <Stack direction="row" spacing={1} alignItems="center">
-        <TextField
-          type="email"
-          value={email}
-          onChange={(event) => {
-            setEmail(event.target.value);
-            if (status !== 'idle') setStatus('idle');
-          }}
-          placeholder="friend@email.com"
-          size="small"
-          fullWidth
-          inputProps={{ 'aria-label': "A friend's email address", inputMode: 'email' }}
-          sx={{ flex: 1 }}
-        />
-        <Button
-          variant="outlined"
-          onClick={() => void handleSend()}
-          disabled={!canSend}
-          sx={{ height: 40, minWidth: 96, gap: 1, flexShrink: 0 }}
-        >
-          <FontAwesomeIcon icon="envelope" style={{ width: 15, height: 15 }} />
-          {status === 'sending' ? 'Sending' : 'Email'}
-        </Button>
-      </Stack>
-      {status === 'sent' && (
-        <Typography
-          sx={{ fontFamily: '"Nunito", sans-serif', fontWeight: 700, fontSize: 12, color: 'teal.main' }}
-        >
-          Invite on its way! They'll get a link to join.
-        </Typography>
-      )}
-      {status === 'error' && errorMessage && (
-        <Typography
-          sx={{ fontFamily: '"Nunito", sans-serif', fontWeight: 700, fontSize: 12, color: 'coral.main' }}
-        >
-          {errorMessage}
-        </Typography>
-      )}
-    </Stack>
-  );
-}
-
-/**
- * The stone-tablet share widget (session-engine/04, docs/design/Lobby.dc.html):
- * the room code in big purple type plus Copy + Share actions. The code is
- * already local client state (useGameHub's `room.code`) so both actions are
- * pure client-side - no server round-trip.
- *
- * session-engine/06: both actions now carry a tappable `/join/:code` deep
- * link (built by ./joinLink.ts) instead of the bare code, so a recipient on
- * another device lands straight on the Join screen with the code pre-filled
- * (AC-01, AC-04). The on-screen carved-stone code display below is unchanged -
- * only the Copy/Share payloads change.
- *
- * Layout (product-owner preference, 2026-07): the original stacked-and-centered
- * card - a centered ROOM CODE label, the big code as the hero on its own line,
- * Copy + Share side by side below, and the "share this code so friends can
- * gather round the stone" helper line at the foot. (An earlier fit-to-viewport
- * pass tried a compact left/right row without the helper line; the product owner
- * preferred this original look, and it still fits the one-viewport budget now
- * that the round-setup controls live in the settings sheet.) All Copy/Share
- * behavior (the deep-link payload, the "Copied!" confirmation timer, the Web
- * Share feature-detect) is unchanged.
- *
- * session-engine/11: the Copy/Share closures, the `joinLink` build, the
- * `canShare` feature-detect, and the `copied` confirmation timer all now live
- * in the shared `useRoomInvite` hook (./useRoomInvite.ts) - this widget and the
- * roster's "+ invite" slot (`InviteSlot`, above) both call it, so there is
- * exactly one invite code path (AC-03). Nothing about the widget's OWN
- * behavior changed: same payload, same ~1.8s confirmation, same hidden-when-
- * unavailable Share button.
- */
-function ShareWidget({ code }: { code: string }) {
-  const theme = useTheme();
-  const { canShare, copied, copy, share, emailAvailable, sendEmail } = useRoomInvite(code);
-
-  return (
-    <Box
-      sx={{
-        position: 'relative',
-        px: 6,
-        py: 4.5,
-        // Fixed px radius, NOT a bare number: MUI's sx `borderRadius` multiplies
-        // by theme.shape.borderRadius (20), which would corrupt the carved-tablet
-        // shape. A literal keeps proper corners.
-        borderRadius: '26px',
-        textAlign: 'center',
-        // Resolve the theme gradient explicitly: MUI's sx only maps dotted theme
-        // paths for color-family props (color/bgcolor/borderColor), NOT the
-        // `background` shorthand, so a string 'tablet.gradient' would ship as
-        // invalid CSS. Home.tsx uses the same theme.palette.tablet.gradient.
-        background: theme.palette.tablet.gradient,
-        boxShadow: `0 18px 36px -22px ${alpha(theme.palette.primary.main, 0.5)}, inset 0 2px 0 ${alpha(theme.palette.common.white, 0.5)}, inset 0 -4px 12px ${alpha(theme.palette.stoneEdge.main, 0.35)}`,
-      }}
-    >
-      {/* Centered ROOM CODE label + big code (the product-owner-preferred original
-          layout): the code reads as the hero, centered on its own line, with the
-          actions below and the "share this code" helper line at the foot. */}
-      <Typography
-        variant="overline"
-        sx={{ display: 'block', fontSize: 11, fontWeight: 800, color: 'text.secondary' }}
-      >
-        Room code
-      </Typography>
-      <Typography
-        sx={{
-          fontFamily: '"Fredoka", sans-serif',
-          fontWeight: 700,
-          fontSize: 40,
-          lineHeight: 1,
-          // Spaced out + centered. letter-spacing adds a trailing gap after the
-          // last glyph that nudges centered text left; textIndent adds the same
-          // gap on the leading side to keep the code optically centered.
-          letterSpacing: '12px',
-          textIndent: '12px',
-          color: 'primary.main',
-          mt: 0.5,
-        }}
-      >
-        {code}
-      </Typography>
-
-      {/* Copy + Share side by side (chunky, equal-width). Share is feature-
-          detected and hidden entirely when unavailable, so Copy spans the full
-          width then (AC-04). */}
-      <Stack direction="row" spacing={1.25} sx={{ mt: 3 }}>
-        <Button
-          variant="outlined"
-          onClick={() => void copy()}
-          sx={{ flex: 1, height: 48, fontSize: 15, gap: 1 }}
-        >
-          {copied ? (
-            <Box sx={{ color: 'teal.main', display: 'flex' }}>
-              <FontAwesomeIcon icon="check" style={{ width: 16, height: 16 }} />
-            </Box>
-          ) : (
-            <FontAwesomeIcon icon="copy" style={{ width: 16, height: 16 }} />
-          )}
-          {copied ? 'Copied!' : 'Copy'}
-        </Button>
-        {canShare && (
-          <Button
-            variant="sharePurple"
-            onClick={() => void share()}
-            sx={{ flex: 1, height: 48, fontSize: 15, gap: 1 }}
-          >
-            <FontAwesomeIcon icon="share-nodes" style={{ width: 16, height: 16 }} />
-            Share
-          </Button>
-        )}
-      </Stack>
-
-      {/* session-engine/12: the third invite channel - email a friend directly.
-          Rendered only when an email provider is configured (AC-06); otherwise the
-          widget is exactly as before (Copy/Share only). */}
-      {emailAvailable && <EmailInviteField sendEmail={sendEmail} />}
-
-      {/* Helper line (product-owner-preferred): a coral people glyph + the
-          "gather round the stone" invitation, set off by a dashed rule. */}
-      <Stack
-        direction="row"
-        alignItems="center"
-        justifyContent="center"
-        spacing={1}
-        sx={{
-          mt: 3,
-          pt: 2,
-          borderTop: `1.5px dashed ${alpha(theme.palette.stoneEdge.main, 0.3)}`,
-        }}
-      >
-        <Box sx={{ color: 'coral.main', display: 'flex' }}>
-          <FontAwesomeIcon icon="users" style={{ width: 15, height: 15 }} />
-        </Box>
-        <Typography
-          sx={{
-            fontFamily: '"Nunito", sans-serif',
-            fontWeight: 700,
-            fontSize: 12.5,
-            color: 'text.secondary',
-          }}
-        >
-          Share this code so friends can gather round the stone
-        </Typography>
-      </Stack>
-    </Box>
   );
 }
 
@@ -835,9 +599,12 @@ export function Lobby({
   onPassHost,
   notice,
   onDismissNotice,
+  joinedMidRound = false,
+  startError = null,
 }: LobbyProps) {
   const theme = useTheme();
   const players = room.players;
+  const alone = players.length < 2;
 
   // replay-remix/03: a friendly, transient message when a "Pass the chisel"
   // attempt is rejected server-side (a race with the room dropping out of
@@ -950,7 +717,7 @@ export function Lobby({
     const arrivals = players.filter((p) => !previous.has(p.nickname));
     if (arrivals.length > 0) {
       const newest = arrivals[arrivals.length - 1];
-      setToast(`${newest.nickname} pulled up a stone`);
+      setToast(`${newest.nickname} is here!`);
       if (toastTimer.current) clearTimeout(toastTimer.current);
       toastTimer.current = setTimeout(() => setToast(null), TOAST_DURATION_MS);
     }
@@ -974,7 +741,8 @@ export function Lobby({
   // rarely and only via direct user taps.
   const roomIsFull = players.length >= room.capacity;
   const lengthLabel = lengthPref === 'quick' ? 'Quick tale' : 'Full tale';
-  const settingsSummary = `${lengthLabel} - ${mode.config.label} - Family-safe ${familySafe ? 'on' : 'off'}`;
+  const audienceLabel = room.adultsOnly ? 'Adults only' : `Family-safe ${familySafe ? 'on' : 'off'}`;
+  const settingsSummary = `${lengthLabel} - ${mode.config.label} - ${audienceLabel}`;
 
   return (
     <Box
@@ -990,7 +758,7 @@ export function Lobby({
       }}
     >
       <AppBar
-        title="Waiting room"
+        title={room.adultsOnly ? 'Party room' : 'Waiting room'}
         leftAction={{ icon: 'xmark', label: 'Leave room', onClick: onLeave }}
       />
 
@@ -1019,7 +787,7 @@ export function Lobby({
                 flex: 1,
                 fontFamily: '"Nunito", sans-serif',
                 fontWeight: 700,
-                fontSize: 13,
+                fontSize: 16,
                 color: 'text.primary',
               }}
             >
@@ -1036,8 +804,10 @@ export function Lobby({
                   bgcolor: 'transparent',
                   cursor: 'pointer',
                   color: 'text.secondary',
-                  display: 'flex',
-                  p: 0.5,
+                  display: 'grid',
+                  placeItems: 'center',
+                  width: 44,
+                  height: 44,
                 }}
               >
                 <FontAwesomeIcon icon="xmark" style={{ width: 16, height: 16 }} />
@@ -1046,10 +816,21 @@ export function Lobby({
           </Box>
         )}
 
-        {/* Stone-tablet share widget (session-engine/04): room code + Copy/Share. */}
-        <ShareWidget code={room.code} />
+        {room.adultsOnly && (
+          <Stack direction="row" spacing={2} alignItems="center" justifyContent="center" sx={{ color: 'coral.main' }}>
+            <FontAwesomeIcon icon="champagne-glasses" />
+            <Typography sx={{ fontWeight: 800, fontSize: 16 }}>Adults only: cheeky stories, mild swearing</Typography>
+          </Stack>
+        )}
 
-        {/* "Carvers gathered" header with the live teal count chip (AC-01). */}
+        {/* What to do now: the host invites, a guest waits (session-engine/14). */}
+        {isHost ? (
+          <InvitePanel code={room.code} adultsOnly={room.adultsOnly} alone={alone} />
+        ) : (
+          <WaitingForHost host={players.find((p) => p.isHost)} joinedMidRound={joinedMidRound} />
+        )}
+
+        {/* "Who's here" header with the live teal count chip (AC-01). */}
         <Box>
           <Stack
             direction="row"
@@ -1062,7 +843,7 @@ export function Lobby({
               component="h2"
               sx={{ fontFamily: '"Fredoka", sans-serif', fontWeight: 600, fontSize: 18 }}
             >
-              Carvers gathered
+              Who's here
             </Typography>
             <Box
               component="span"
@@ -1075,9 +856,9 @@ export function Lobby({
                 bgcolor: alpha(theme.palette.teal.main, 0.16),
                 borderRadius: 999,
                 fontFamily: '"Nunito", sans-serif',
-                fontSize: 13,
+                fontSize: 15,
                 fontWeight: 800,
-                color: theme.palette.teal.dark,
+                color: 'text.primary',
               }}
             >
               <FontAwesomeIcon icon="users" style={{ width: 14, height: 14 }} />
@@ -1120,7 +901,7 @@ export function Lobby({
                 }
               />
             ))}
-            {!roomIsFull && <InviteSlot code={room.code} />}
+            {!roomIsFull && <InviteSlot code={room.code} adultsOnly={room.adultsOnly} />}
           </Stack>
           {/* The one upgrade moment in a live room: only the host sees it, only once a free
               room is full, and it asks for nothing now. The plan applies to the next room. */}
@@ -1151,6 +932,16 @@ export function Lobby({
             </Typography>
           )}
         </Box>
+
+        {/* A guest can still help someone else in, without the code competing with "You're in!". */}
+        {!isHost && (
+          <Typography sx={{ textAlign: 'center', fontSize: 16, fontWeight: 600, color: 'text.secondary' }}>
+            Room code{' '}
+            <Box component="strong" sx={{ color: 'primary.main', fontSize: 18, letterSpacing: '2px' }}>
+              {room.code}
+            </Box>
+          </Typography>
+        )}
 
         {/* Host-only collapsed "Game settings" row (fit-to-viewport redesign):
             the key fix that keeps the round-setup controls (family-safe,
@@ -1203,7 +994,7 @@ export function Lobby({
               </Typography>
               <Typography
                 noWrap
-                sx={{ fontFamily: '"Nunito", sans-serif', fontWeight: 700, fontSize: 13, color: 'text.secondary' }}
+                sx={{ fontFamily: '"Nunito", sans-serif', fontWeight: 700, fontSize: 14.5, color: 'text.secondary' }}
               >
                 {settingsSummary}
               </Typography>
@@ -1212,25 +1003,6 @@ export function Lobby({
               <FontAwesomeIcon icon="chevron-right" style={{ width: 16, height: 16 }} />
             </Box>
           </Box>
-        )}
-
-        {/* Host reassurance, right above the pinned Start CTA. */}
-        {isHost && (
-          <Stack direction="row" alignItems="center" justifyContent="center" spacing={0.75}>
-            <Box sx={{ color: 'gold.main', fontSize: 14, display: 'flex' }}>
-              <FontAwesomeIcon icon="crown" />
-            </Box>
-            <Typography
-              sx={{
-                fontFamily: '"Nunito", sans-serif',
-                fontWeight: 700,
-                fontSize: 12.5,
-                color: 'text.secondary',
-              }}
-            >
-              You're the host - start whenever your crew's ready
-            </Typography>
-          </Stack>
         )}
 
         {isHost && <BottomActionBarSpacer />}
@@ -1301,9 +1073,17 @@ export function Lobby({
           mode to the hub's startRound (server-authoritative). */}
       {(isHost || noHostPresent) && (
         <BottomActionBar>
-          <Button variant="contained" fullWidth onClick={() => onStart(familySafe, lengthPref, mode.config.id)}>
-            <FontAwesomeIcon icon="play" style={{ width: 22, height: 22 }} />
-            Start game
+          {startError && !alone && <FriendlyNote tone="problem">{startError}</FriendlyNote>}
+          {/* A round needs two people, so while the host is alone the button says what it is
+              waiting for instead of offering a tap that cannot work (session-engine/14). */}
+          <Button
+            variant="contained"
+            fullWidth
+            disabled={alone}
+            onClick={() => onStart(familySafe, lengthPref, mode.config.id)}
+          >
+            {!alone && <FontAwesomeIcon icon="play" style={{ width: 22, height: 22 }} />}
+            {alone ? 'Waiting for players' : 'Start game'}
           </Button>
         </BottomActionBar>
       )}
@@ -1316,7 +1096,9 @@ export function Lobby({
         <GameSettingsSheet open={settingsSheetOpen} onClose={() => setSettingsSheetOpen(false)}>
           {/* Safe by default (AC-04); its value + the length + mode travel out
               through onStart -> the hub's startRound (server-authoritative). */}
-          <FamilySafeToggle checked={familySafe} onChange={handleFamilySafeChange} />
+          {/* A party room is adults only for good, and deals only party stories, so neither
+              this switch nor packs and favorites below apply to it (child-safety/05). */}
+          {!room.adultsOnly && <FamilySafeToggle checked={familySafe} onChange={handleFamilySafeChange} />}
           <StoryLengthChoice value={lengthPref} onChange={setLengthPref} />
           {/* The host chooses the mode for the WHOLE room from the SHARED registry
               (the same cards Solo uses). Disabled cards + the family-safe fallback
@@ -1328,7 +1110,7 @@ export function Lobby({
             familySafe={familySafe}
             label="Choose a mode"
           />
-          <PackShelfNote packs={packs} />
+          {!room.adultsOnly && <PackShelfNote packs={packs} />}
 
           {/* Host-only "Play a favorite" inline picker (story-selection/06,
               AC-03), moved into the sheet from its old inline spot on the main
@@ -1336,7 +1118,7 @@ export function Lobby({
               screen uses (no second list implementation), so the host can
               start a round on one of their own favorited templates without
               leaving the lobby. */}
-          <Box>
+          {!room.adultsOnly && <Box>
             <Button
               variant="outlined"
               fullWidth
@@ -1368,7 +1150,7 @@ export function Lobby({
                 <FavoritesList onPick={(entry) => void handlePickFavoriteForRound(entry)} />
               </Box>
             )}
-          </Box>
+          </Box>}
         </GameSettingsSheet>
       )}
     </Box>

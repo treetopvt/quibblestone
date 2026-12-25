@@ -111,8 +111,8 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Navigate, Route, Routes, useLocation, useNavigate, useParams } from 'react-router-dom';
-import { Box, Button, Stack, Typography } from '@mui/material';
-import { keyframes } from '@mui/material/styles';
+import { Box, Button, CssBaseline, Stack, Typography } from '@mui/material';
+import { keyframes, ThemeProvider } from '@mui/material/styles';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import {
   useGameHub,
@@ -148,10 +148,13 @@ import { publishTale, revokeTale, slugFromTaleUrl, type PublishTalePart } from '
 import { RoundComplete, type RoundCompleteCrewMember } from './pages/RoundComplete';
 import { FAMILY_SAFE_DEFAULT } from './content/familySafe';
 import type { LengthPreference } from './content/length';
-import { DEFAULT_VARIANT, ReactionRow } from './components';
+import { DEFAULT_VARIANT, LeaveGameDialog, ReactionRow } from './components';
+import { countReaders } from './pages/reveal/countReaders';
 import { toGuardianVariant, type GuardianVariant } from './components';
 import type { ReactionCounts, ReactionType } from './components';
 import { AnalyticsChoice } from './components';
+import { partyTheme } from './partyTheme';
+import { theme } from './theme';
 import { loadIdentity, saveIdentity } from './identity';
 import { LegalPage } from './legal/LegalPage';
 import { PRIVACY_POLICY, TERMS_OF_USE } from './legal/legalContent';
@@ -236,6 +239,7 @@ export function buildContributorLookup(words: RevealInfo['words']): WordAttribut
  * with no local match (a catalog / library drift) sends the player home calmly.
  */
 function GroupReveal({
+  adultsOnly,
   reveal,
   mode,
   reactionCounts,
@@ -251,13 +255,15 @@ function GroupReveal({
   onPlayAgain,
   onHome,
 }: {
+  /** child-safety/05: a party tale gets no public link and is not kept on the device. */
+  adultsOnly: boolean;
   reveal: RevealInfo;
   mode: string;
   reactionCounts: ReactionCounts;
   onReact: (type: ReactionType) => void;
   isHost: boolean;
   goldenGuardianVotedCount: number;
-  /** Everyone in the room: the "M" in "N of M voted", correct before the first vote. */
+  /** Everyone reading this reveal: the "M" in "N of M voted", correct before the first vote. */
   presentPlayerCount: number;
   goldenGuardianResolved: boolean;
   goldenGuardianWinningBlankId: string | null;
@@ -340,7 +346,7 @@ function GroupReveal({
   // server (which re-vets the coral words + byline and mints the unguessable slug);
   // `revoke` deletes the tale so its link stops resolving (AC-07). Passed to Reveal
   // ONLY for the host (opt-in, never automatic, AC-03); non-hosts and solo omit it.
-  const publicShare = isHost
+  const publicShare = isHost && !adultsOnly
     ? {
         publish: async (): Promise<string | null> => {
           const parts: PublishTalePart[] = buildRevealParts(template, assembled)
@@ -407,6 +413,7 @@ function GroupReveal({
       wordAttribution={wordAttribution}
       saveImageByline={saveImageByline}
       publicShare={publicShare}
+      keepsakes={!adultsOnly}
       remix={remix}
       // reveal-delight/01 (AC-04) + reactions v2: counts are server-authoritative
       // (from the hub's ReactionCountsChanged broadcast, where the server de-dupes
@@ -607,6 +614,7 @@ export default function App() {
     backToLobby,
     passHost,
     roundNotice,
+    joinedMidRound,
     dismissRoundNotice,
     clearRoom,
     isRejoining,
@@ -642,6 +650,12 @@ export default function App() {
   // server-side (e.g. the other carver left so the room is back to one player - the
   // hub needs at least two). Surfaced on the Round Complete recap so the gold CTA is
   // never a live-but-silent no-op; cleared whenever the recap is left (reveal clears).
+  // session-engine/14: why the last Start tap in the lobby did nothing, if it did.
+  const [startError, setStartError] = useState<string | null>(null);
+
+  // session-engine/14 (AC-05): the X on a live game screen asks before leaving.
+  const [confirmingLeave, setConfirmingLeave] = useState(false);
+
   const [playAgainError, setPlayAgainError] = useState<string | null>(null);
 
   // group-play/04: the host's last family-safe choice, kept sticky so a replay in
@@ -783,7 +797,10 @@ export default function App() {
       setLastFamilySafe(familySafe);
       setLastLengthPref(lengthPref);
       setLastModeId(modeId); // group-play/05 (AC-07): remember the mode for the replay loop.
-      void startRound(familySafe, lengthPref, modeId);
+      setStartError(null);
+      void startRound(familySafe, lengthPref, modeId).then((result) => {
+        if (!result.ok) setStartError(result.error ?? 'That did not start. Please try again.');
+      });
     },
     [startRound],
   );
@@ -857,8 +874,8 @@ export default function App() {
   // room-effect lands the host in the lobby, on !ok the friendly error is returned to
   // HostSetup to show inline.
   const handleCreateRoom = useCallback(
-    async (displayName: string, variant: string) => {
-      const result = await createRoom(displayName, variant);
+    async (displayName: string, variant: string, adultsOnly: boolean) => {
+      const result = await createRoom(displayName, variant, adultsOnly);
       if (result.ok) {
         saveIdentity(displayName.trim(), toGuardianVariant(variant));
         // analytics/01 (AC-07): the group-play funnel entry (anonymous - no name).
@@ -877,8 +894,8 @@ export default function App() {
   // Join's onJoin (wraps session-engine/02's joinRoom): on a successful join, remember
   // the identity device-local so a returning joiner is pre-filled next time.
   const handleJoinRoom = useCallback(
-    async (code: string, displayName: string, variant: string) => {
-      const result = await joinRoom(code, displayName, variant);
+    async (code: string, displayName: string, variant: string, saysAdult?: boolean) => {
+      const result = await joinRoom(code, displayName, variant, saysAdult);
       if (result.ok) {
         saveIdentity(displayName.trim(), toGuardianVariant(variant));
         // analytics/01 (AC-07): a joiner entering the funnel (anonymous - never
@@ -980,6 +997,14 @@ export default function App() {
   // on `showRoundComplete` too so a manual hit on /recap during a reveal renders
   // nothing (the state-authoritative effect then routes correctly), avoiding a
   // recap flash before the redirect (Copilot review).
+  const askToLeave = useCallback(() => setConfirmingLeave(true), []);
+
+  // A round that ends, or a room that closes, while the question is open answers it.
+  const canConfirmLeave = room !== null && !reveal;
+  useEffect(() => {
+    if (!canConfirmLeave) setConfirmingLeave(false);
+  }, [canConfirmLeave]);
+
   const recapElement =
     showRoundComplete && reveal && round && room ? (
       (() => {
@@ -1014,6 +1039,7 @@ export default function App() {
         }
         return (
           <RoundComplete
+            canFavorite={!room.adultsOnly}
             roundNumber={round.roundNumber}
             title={template ? template.title : 'Your tale'}
             crew={crewWithHost}
@@ -1035,7 +1061,13 @@ export default function App() {
       <Navigate to="/" replace />
     );
 
+  // child-safety/05: every screen of an adults-only party room wears the after-dark theme.
+  // The provider is always here, so entering a party room never remounts the screens.
+  const adultsOnly = room?.adultsOnly ?? false;
+
   return (
+    <ThemeProvider theme={adultsOnly ? partyTheme : theme}>
+    {adultsOnly && <CssBaseline />}
     <Routes>
       <Route
         path="/"
@@ -1120,7 +1152,9 @@ export default function App() {
               room={room}
               isHost={isHost}
               crownedNickname={crownedNickname}
-              onLeave={handleGoHome}
+              onLeave={askToLeave}
+              joinedMidRound={joinedMidRound}
+              startError={startError}
               onStart={handleStartRound}
               onPlayFavorite={handlePlayFavorite}
               onPassHost={passHost}
@@ -1147,14 +1181,16 @@ export default function App() {
               assignedBlankIndices={assignedBlankIndices}
               collectProgress={collectProgress}
               submitWord={submitWord}
-              onSkipPlayer={isHost ? skipPlayer : undefined}
+              onSkipPlayer={skipPlayer}
+              isHost={isHost}
+              hostNickname={room.players.find((p) => p.isHost)?.nickname}
               crownedNickname={crownedNickname}
               // game-modes/07 AC-03: the AI "Fresh runes" jumble needs the join
               // code (the server resolves it to the room's anonymous InstanceId)
               // and the round's family-safe toggle (sticky in App).
               roomCode={room.code}
               familySafe={lastFamilySafe}
-              onLeave={handleGoHome}
+              onLeave={askToLeave}
             />
           ) : resumePending ? (
             <ResumingLiveScreen onGoHome={handleGoHome} />
@@ -1168,6 +1204,7 @@ export default function App() {
         element={
           reveal && room ? (
             <GroupReveal
+              adultsOnly={room.adultsOnly}
               reveal={reveal}
               // group-play/05: the mode is carried on `round`, which the hook keeps
               // set THROUGH the reveal (RevealReady does not clear it), so Progressive
@@ -1178,7 +1215,7 @@ export default function App() {
               onReact={handleReact}
               isHost={isHost}
               goldenGuardianVotedCount={goldenGuardianVotedCount}
-              presentPlayerCount={room.players.length}
+              presentPlayerCount={countReaders(room.players, collectProgress)}
               goldenGuardianResolved={goldenGuardianResolved}
               goldenGuardianWinningBlankId={goldenGuardianWinningBlankId}
               onCastGoldenGuardianVote={castGoldenGuardianVote}
@@ -1197,5 +1234,15 @@ export default function App() {
       <Route path="/recap" element={recapElement} />
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
+    <LeaveGameDialog
+      open={confirmingLeave}
+      midRound={round !== null}
+      onStay={() => setConfirmingLeave(false)}
+      onLeave={() => {
+        setConfirmingLeave(false);
+        handleGoHome();
+      }}
+    />
+    </ThemeProvider>
   );
 }

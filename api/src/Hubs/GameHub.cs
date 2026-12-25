@@ -111,7 +111,8 @@ public sealed record RoomStateDto(string Code, IReadOnlyList<PlayerDto> Players,
 /// <param name="Error">A friendly, kid-readable message on failure; null on success.</param>
 /// <param name="ReconnectToken">session-engine/07 (AC-06): the caller's own opaque, server-minted reconnect handle on success (null on failure). Returned ONLY here, in the joiner's own envelope - NEVER on <see cref="RoomStateDto"/>/<see cref="PlayerDto"/> (the whole-room roster), so no other player can see or spend it. Story 08's Rejoin is the only consumer.</param>
 /// <param name="NeedsAgeCheck">child-safety/05: true when the room is an adults-only party room and the caller has not passed the age question yet. The client asks it, then calls <see cref="GameHub.JoinPartyRoom"/>.</param>
-public sealed record JoinResultDto(bool Ok, RoomStateDto? Room, string? Error, string? ReconnectToken = null, bool NeedsAgeCheck = false);
+/// <param name="RoundInProgress">session-engine/14: true when a round was already running. With Ok=false the crew is still writing, so the client waits and retries by itself; with Ok=true the crew is reading the reveal and this player is seated for the next round.</param>
+public sealed record JoinResultDto(bool Ok, RoomStateDto? Room, string? Error, string? ReconnectToken = null, bool RoundInProgress = false, bool NeedsAgeCheck = false);
 
 /// <summary>
 /// The outcome of <see cref="GameHub.CreateRoom"/> (build/host-identity). Same
@@ -586,10 +587,12 @@ public sealed class GameHub : Hub
     /// </summary>
     /// <param name="displayName">The host's in-session name, vetted by the everyone filter as always.</param>
     /// <param name="variant">The chosen Guardian variant.</param>
+    /// <param name="credential">The signed-in adult's credential, or null. See <see cref="RefreshStandingAsync"/>.</param>
     /// <param name="policy">The party rule, supplied by the server's container (never by the client).</param>
     public async Task<CreateRoomResultDto> CreatePartyRoom(
-        string displayName, string variant, [FromServices] PartyRoomPolicy policy)
+        string displayName, string variant, string? credential, [FromServices] PartyRoomPolicy policy)
     {
+        await RefreshStandingAsync(credential);
         var hosting = await policy.EvaluateAsync(
             _connectionEntitlements.TryGet(Context.ConnectionId), Context.ConnectionAborted);
         return hosting switch
@@ -599,6 +602,18 @@ public sealed class GameHub : Hub
             PartyHosting.NeedsPlan => new CreateRoomResultDto(false, null, "Party rooms come with the Family Plan."),
             _ => new CreateRoomResultDto(false, null, "Party rooms are not available on this device."),
         };
+    }
+
+    // A connection's standing is resolved when it connects, but an adult often signs in after
+    // that, and sign-in does not reconnect. Resolving the credential again here means signing
+    // in takes effect at once. A credential that resolves to nothing changes nothing, so it
+    // can never clear the standing of a child's linked device.
+    private async Task RefreshStandingAsync(string? credential)
+    {
+        if (await _familyCapabilities.ResolveAsync(credential, Context.ConnectionAborted) is { } standing)
+        {
+            _connectionEntitlements.Set(Context.ConnectionId, standing);
+        }
     }
 
     private async Task<CreateRoomResultDto> CreateRoomCore(string displayName, string variant, bool adultsOnly)
@@ -719,8 +734,12 @@ public sealed class GameHub : Hub
     /// <param name="code">The room's join code.</param>
     /// <param name="displayName">The player's in-session name.</param>
     /// <param name="variant">The chosen Guardian variant.</param>
-    public Task<JoinResultDto> JoinPartyRoom(string code, string displayName, string variant) =>
-        JoinRoomCore(code, displayName, variant, saysAdult: true);
+    /// <param name="credential">The signed-in adult's credential, or null. Lets someone on a family device prove it is theirs.</param>
+    public async Task<JoinResultDto> JoinPartyRoom(string code, string displayName, string variant, string? credential)
+    {
+        await RefreshStandingAsync(credential);
+        return await JoinRoomCore(code, displayName, variant, saysAdult: true);
+    }
 
     private async Task<JoinResultDto> JoinRoomCore(string code, string displayName, string variant, bool saysAdult)
     {
@@ -743,7 +762,7 @@ public sealed class GameHub : Hub
         {
             if (PartyRoomPolicy.IsChildDevice(_connectionEntitlements.TryGet(Context.ConnectionId)))
             {
-                return new JoinResultDto(false, null, "That room is for grown-ups only. Ask for a family game instead!");
+                return new JoinResultDto(false, null, "That room is for grown-ups, and this is a family device. If it is yours, sign in under Account first.");
             }
             if (!saysAdult)
             {
@@ -751,20 +770,24 @@ public sealed class GameHub : Hub
             }
         }
 
-        // 1b. session-engine/13 (AC-02/W4): a round already live (either
-        //     "prompting" or "reveal" - RoomStateDto carries no phase field, so a
-        //     joining client cannot detect a live round on its own) blocks a
-        //     BRAND-NEW seat. Checked here, before the name-length check and the
+        // 1b. session-engine/13 (AC-02/W4), narrowed by session-engine/14: a round
+        //     still being WRITTEN ("prompting") blocks a brand-new seat, because its
+        //     blanks are already dealt. RoundInProgress tells the client to wait and
+        //     retry on its own. A round in "reveal" does NOT block: the usual replay
+        //     goes straight from reveal to the next round without ever passing through
+        //     the lobby, so a latecomer turned away here would never get in. Checked here, before the name-length check and the
         //     async safety filter, so a blocked joiner never pays for that
         //     round-trip on a join that was always going to fail, and is never
         //     partially seated. Does NOT affect Rejoin (a resume of an ALREADY-held
         //     seat, session-engine/08) - that stays working mid-round by design.
-        if (room.CurrentRound is not null)
+        var roundPhase = room.CurrentRound?.Phase;
+        if (string.Equals(roundPhase, "prompting", StringComparison.Ordinal))
         {
             return new JoinResultDto(
                 false,
                 null,
-                "This crew's mid-tale right now - hang tight and you'll be seated for the next round.");
+                "They're in the middle of a story right now. You'll join the next one.",
+                RoundInProgress: true);
         }
 
         // 2. Basic shape of the display name (AC-03). Trim first so " " is empty
@@ -822,7 +845,7 @@ public sealed class GameHub : Hub
         // this envelope only - never broadcast on the roster (that would let another
         // player hijack the seat). Story 08's Rejoin spends it to reclaim this seat.
         var reconnectToken = room.GetReconnectToken(Context.ConnectionId);
-        return new JoinResultDto(true, ToRoomState(room), null, reconnectToken);
+        return new JoinResultDto(true, ToRoomState(room), null, reconnectToken, RoundInProgress: roundPhase is not null);
     }
 
     /// <summary>
@@ -1169,7 +1192,7 @@ public sealed class GameHub : Hub
         {
             return new StartRoundResultDto(
                 false,
-                "You need at least one more carver before you can start.");
+                "You need one more person before you can start.");
         }
 
         // 3b. group-play/05 (AC-02): resolve the host's chosen mode against the
@@ -1921,14 +1944,21 @@ public sealed class GameHub : Hub
     }
 
     /// <summary>
+    /// group-play/07: how long a round must go without a new word before a player who has
+    /// finished may skip an idle HOST. Mirrored by HOST_IDLE_MS in web/src/pages/Waiting.tsx.
+    /// </summary>
+    public static readonly TimeSpan HostIdleBeforeSkip = TimeSpan.FromSeconds(60);
+
+    /// <summary>
     /// group-play/06: the HOST moves the round on without an idle player by filling
     /// the blanks that player still owes with the template's own spark words.
     ///
     /// Expected failures return a friendly <see cref="SubmitWordResultDto"/>, like
     /// <see cref="SubmitWord"/>:
     ///   1. Unknown / expired code -> friendly fail.
-    ///   2. HOST-ONLY, server-enforced: the UI hides the control from everyone else,
-    ///      but this check is the authority.
+    ///   2. SERVER-ENFORCED permission (<see cref="Room.CanSkip"/>): the host may skip
+    ///      anyone; a player who has finished may skip only an idle HOST, and only after
+    ///      <see cref="HostIdleBeforeSkip"/> without a new word from anyone.
     ///   3. SAFETY FILTER FIRST: template prose lives client-side (see TemplateCatalog),
     ///      so the host's client supplies the spark words. They are therefore treated
     ///      like any other submitted text and vetted here. A word that fails becomes an
@@ -1947,9 +1977,9 @@ public sealed class GameHub : Hub
             return new SubmitWordResultDto(false, RoomNotFoundMessage);
         }
 
-        if (!room.IsHost(Context.ConnectionId))
+        if (!room.CanSkip(Context.ConnectionId, targetNickname ?? string.Empty, HostIdleBeforeSkip))
         {
-            return new SubmitWordResultDto(false, "Only the host can skip a carver.");
+            return new SubmitWordResultDto(false, "Give them a little longer - they may still be thinking.");
         }
 
         var round = room.CurrentRound;
@@ -2129,7 +2159,7 @@ public sealed class GameHub : Hub
             room.BackToLobby();
             await clients.Group(room.Code).SendAsync(
                 "RoundAborted",
-                new RoundAbortedDto("A carver left, so we headed back to the lobby. Start a fresh round when your crew's ready."));
+                new RoundAbortedDto("Someone left, so we're back in the waiting room. Start a new round when everyone is ready."));
         }
 
         await clients.Group(room.Code).SendAsync("RosterChanged", ToRoomState(room));

@@ -35,6 +35,7 @@ public class PartyRoomTests
 {
     private readonly RoomRegistry _rooms = new();
     private readonly ConnectionEntitlementStore _connections = new();
+    private readonly PurchaserCredentialService _purchasers = new(new EphemeralDataProtectionProvider());
     private readonly List<(string Method, object? Payload)> _sent = [];
 
     // ---- opening a party room ---------------------------------------------------
@@ -44,7 +45,7 @@ public class PartyRoomTests
     {
         SeatStanding("host", adult: true);
 
-        var created = await HubFor("host").CreatePartyRoom("Mossy", "teal", Policy());
+        var created = await HubFor("host").CreatePartyRoom("Mossy", "teal", null, Policy());
 
         Assert.True(created.Ok, created.Error);
         Assert.True(created.Room!.AdultsOnly);
@@ -62,8 +63,8 @@ public class PartyRoomTests
     {
         SeatStanding("kid-tablet", adult: false);
 
-        var anonymous = await HubFor("stranger").CreatePartyRoom("Mossy", "teal", Policy());
-        var childDevice = await HubFor("kid-tablet").CreatePartyRoom("Mossy", "teal", Policy());
+        var anonymous = await HubFor("stranger").CreatePartyRoom("Mossy", "teal", null, Policy());
+        var childDevice = await HubFor("kid-tablet").CreatePartyRoom("Mossy", "teal", null, Policy());
 
         Assert.False(anonymous.Ok);
         Assert.False(childDevice.Ok);
@@ -109,7 +110,7 @@ public class PartyRoomTests
     public async Task The_age_question_comes_before_the_wait_for_the_next_round()
     {
         var code = await OpenPartyRoom();
-        await HubFor("guest").JoinPartyRoom(code, "Maple", "gold");
+        await HubFor("guest").JoinPartyRoom(code, "Maple", "gold", null);
         await HubFor("host").StartRound(code, familySafe: false, "any", "classic-blind");
 
         Assert.True((await HubFor("late").JoinRoom(code, "Fern", "teal")).NeedsAgeCheck);
@@ -119,7 +120,7 @@ public class PartyRoomTests
     public async Task A_guest_who_passes_the_age_question_joins_without_an_account()
     {
         var code = await OpenPartyRoom();
-        var joined = await HubFor("guest").JoinPartyRoom(code, "Maple", "gold");
+        var joined = await HubFor("guest").JoinPartyRoom(code, "Maple", "gold", null);
         Assert.True(joined.Ok, joined.Error);
     }
 
@@ -129,11 +130,23 @@ public class PartyRoomTests
         var code = await OpenPartyRoom();
         SeatStanding("kid-tablet", adult: false);
 
-        var joined = await HubFor("kid-tablet").JoinPartyRoom(code, "Maple", "gold");
+        var joined = await HubFor("kid-tablet").JoinPartyRoom(code, "Maple", "gold", null);
 
         Assert.False(joined.Ok);
         Assert.False(joined.NeedsAgeCheck); // no question to retry with a different answer
         Assert.Equal(1, _rooms.TryGet(code)!.PlayerCount);
+    }
+
+    [Fact]
+    public async Task Signing_in_after_the_page_connected_counts_at_once()
+    {
+        var code = await OpenPartyRoom();
+        SeatStanding("family-phone", adult: false); // linked at checkout, never marked as an adult's
+        var signedIn = _purchasers.Protect("grown-up@example.com");
+
+        Assert.True((await HubFor("family-phone").JoinPartyRoom(code, "Maple", "gold", signedIn)).Ok);
+        Assert.True((await HubFor("stranger").CreatePartyRoom("Fern", "teal", signedIn, Policy())).Ok);
+        Assert.False((await HubFor("someone").CreatePartyRoom("Fern", "teal", "not-a-credential", Policy())).Ok);
     }
 
     [Fact]
@@ -211,7 +224,7 @@ public class PartyRoomTests
     public async Task Names_keep_the_everyone_filter_because_a_device_reuses_them()
     {
         var code = await OpenPartyRoom();
-        Assert.False((await HubFor("guest").JoinPartyRoom(code, "Smartass", "gold")).Ok);
+        Assert.False((await HubFor("guest").JoinPartyRoom(code, "Smartass", "gold", null)).Ok);
     }
 
     // ---- harness ----------------------------------------------------------------
@@ -228,13 +241,13 @@ public class PartyRoomTests
     private async Task<string> OpenPartyRoom()
     {
         SeatStanding("host", adult: true);
-        return (await HubFor("host").CreatePartyRoom("Mossy", "teal", Policy())).Room!.Code;
+        return (await HubFor("host").CreatePartyRoom("Mossy", "teal", null, Policy())).Room!.Code;
     }
 
     private async Task<string> StartedPartyRoom(bool familySafe = false)
     {
         var code = await OpenPartyRoom();
-        await HubFor("guest").JoinPartyRoom(code, "Maple", "gold");
+        await HubFor("guest").JoinPartyRoom(code, "Maple", "gold", null);
         var started = await HubFor("host").StartRound(code, familySafe, "any", "classic-blind");
         Assert.True(started.Ok, started.Error);
         return code;
@@ -248,13 +261,12 @@ public class PartyRoomTests
 
     private GameHub HubFor(string connectionId)
     {
-        var purchasers = new PurchaserCredentialService(new EphemeralDataProtectionProvider());
         var devices = new FamilyDeviceLinkService(new InMemoryFamilyLinkCodeStore(), new InMemoryFamilyDeviceTokenStore());
         return new GameHub(
             _rooms, new ContentSafetyFilter(), new TemplateCatalog(), new FamilySafeContentSelector(),
             new LengthContentSelector(), new FreshnessContentSelector(), new FakeTelemetrySink(), TestTelemetry.NoOp,
-            new DefaultUnlockedEntitlementService(), TestSeatGrace.NoOp(_rooms), purchasers, _connections, devices,
-            new InMemoryAccountStore(), new AdultSignalResolutionService(purchasers, devices), NullLogger<GameHub>.Instance)
+            new DefaultUnlockedEntitlementService(), TestSeatGrace.NoOp(_rooms), _purchasers, _connections, devices,
+            new InMemoryAccountStore(), new AdultSignalResolutionService(_purchasers, devices), NullLogger<GameHub>.Instance)
         {
             Clients = new RecordingClients(_sent),
             Groups = new NoOpGroups(),

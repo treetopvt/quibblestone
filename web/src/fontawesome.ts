@@ -18,6 +18,7 @@ import { library } from '@fortawesome/fontawesome-svg-core';
 import {
   faBolt,
   faPlug,
+  faChampagneGlasses,
   faCircleCheck,
   faCircleXmark,
   // App-bar icons (design-system/01, AC-03): the shared <AppBar> renders
@@ -42,7 +43,7 @@ import {
   faShield,
   faUser,
   faArrowRight,
-  // Lobby roster icons (session-engine/03): the "Carvers gathered" count chip
+  // Lobby roster icons (session-engine/03): the "Who's here" count chip
   // (users) and the host-only "Start game" CTA glyph (play).
   faUsers,
   faPlay,
@@ -184,6 +185,7 @@ library.add(
   faForward,
   faBolt,
   faPlug,
+  faChampagneGlasses,
   faCircleCheck,
   faCircleXmark,
   faArrowLeft,
