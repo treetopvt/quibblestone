@@ -29,6 +29,18 @@ export interface BillingProduct {
   mode: string;
   /** False when no price is configured yet - shown but not buyable. */
   purchasable: boolean;
+  /** The price Stripe reports, or null when it is not known (then no amount is shown). */
+  price: ProductPrice | null;
+}
+
+/** What a product costs, as Stripe defines it. */
+export interface ProductPrice {
+  /** In the currency's smallest unit (499 = $4.99). */
+  amountMinor: number;
+  /** Lowercase ISO code, e.g. "usd". */
+  currency: string;
+  /** "month" | "year" for a subscription, null for a one-time price. */
+  interval: string | null;
 }
 
 /** Result of fetching the paywall products. */
@@ -55,6 +67,14 @@ const UNAVAILABLE: CheckoutStartResult = {
 
 const base = () => import.meta.env.VITE_API_BASE_URL;
 
+/** Narrows a price, or null when there is none. */
+function asPrice(value: unknown): ProductPrice | null {
+  if (typeof value !== 'object' || value === null) return null;
+  const p = value as Record<string, unknown>;
+  if (typeof p.amountMinor !== 'number' || typeof p.currency !== 'string') return null;
+  return { amountMinor: p.amountMinor, currency: p.currency, interval: typeof p.interval === 'string' ? p.interval : null };
+}
+
 /** Narrows an unknown products body. */
 function asProductsResult(value: unknown): ProductsResult | null {
   if (typeof value !== 'object' || value === null) return null;
@@ -77,6 +97,7 @@ function asProductsResult(value: unknown): ProductsResult | null {
         description: p.description,
         mode: p.mode,
         purchasable: p.purchasable,
+        price: asPrice(p.price),
       });
     }
   }
@@ -108,24 +129,34 @@ export async function fetchProducts(): Promise<ProductsResult> {
 }
 
 /**
- * Starts a gated-purchase checkout for a product id (POST /api/billing/checkout).
- * Resolves the redirect URL on success, or a friendly not-enabled result otherwise.
- * Never throws.
+ * POSTs to a signed-in billing endpoint and narrows the answer. The body is read even on a
+ * non-OK status (401 signed out, 409 already owned, 404 unknown) so the server's friendly
+ * message reaches the screen. Never throws.
  */
-export async function startCheckout(productId: string, purchaserEmail?: string): Promise<CheckoutStartResult> {
+async function postSignedIn(path: string, credential: string, body?: object): Promise<CheckoutStartResult> {
   try {
-    const response = await fetch(`${base()}/api/billing/checkout`, {
+    const response = await fetch(`${base()}/api/billing/${path}`, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ productId, purchaserEmail: purchaserEmail ?? null }),
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${credential}` },
+      body: JSON.stringify(body ?? {}),
     });
-    // Parse the body even on a non-OK status (e.g. a 404 for an unknown product) so
-    // the server's friendly message is surfaced rather than swallowed (review WARN-001);
-    // fall back to the generic not-enabled result if the body is missing/unparseable.
     return asCheckoutStartResult(await response.json().catch(() => null)) ?? UNAVAILABLE;
   } catch {
     return UNAVAILABLE;
   }
+}
+
+/**
+ * Starts checkout for a product. The purchase is attached to the signed-in account, so a
+ * credential is required. Resolves the URL to redirect to, or a friendly message.
+ */
+export function startCheckout(productId: string, credential: string): Promise<CheckoutStartResult> {
+  return postSignedIn('checkout', credential, { productId });
+}
+
+/** Opens Stripe's own page for canceling, changing the card and reading invoices. */
+export function openBillingPortal(credential: string): Promise<CheckoutStartResult> {
+  return postSignedIn('portal', credential);
 }
 
 /**

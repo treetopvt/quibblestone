@@ -251,3 +251,16 @@ even if the UI is minimal").
   is, never a re-entered shared secret. This feature's stories 01-08 are otherwise
   untouched (only the authorization mechanism guarding the existing
   `StripeModeController` endpoints changed).
+- 2026-12-24: The paid plan now sells only what the server enforces: `library.full` (every
+  story pack) and `play.largeGroup` (10-player rooms instead of 6). `play.remote` is no
+  longer sold: the server cannot tell two houses from one car on two phone networks, so
+  remote play stays free. Free keeps the whole bundled library.
+- 2026-12-24: Supersedes story 04 AC-06 (account-free start). Buying now needs a sign-in
+  first. Without it a purchase was attached to whatever was typed at Stripe, or to nobody.
+  The tip jar still needs no account. The buyer's device is linked before the trip to
+  Stripe, because the sign-in is memory-only and does not survive it.
+- 2026-12-24: A full refund ends a pack. A refunded plan ends when its subscription is
+  canceled, so refund AND cancel. Test-mode grants stop counting while Live is active. Only
+  a completed checkout may create an account: later events for a missing account are ignored.
+- 2026-12-24: Self-serve cancellation uses Stripe's Customer Portal (Account page).
+  Go-live steps: [`paid-plan-go-live.md`](../../runbooks/paid-plan-go-live.md).

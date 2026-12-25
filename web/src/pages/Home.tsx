@@ -86,6 +86,7 @@ import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { alpha, useTheme } from '@mui/material/styles';
 import { Box, Button, Stack, Typography, useMediaQuery } from '@mui/material';
 import { HeroGuardian } from '../components';
+import { LegalLinks } from '../legal/LegalLinks';
 import type { ConnectionStatus } from '../signalr/useGameHub';
 
 export interface HomeProps {
@@ -617,6 +618,8 @@ export function Home({
           onClick={onSupport}
         />
       </Stack>
+
+      <LegalLinks />
     </Stack>
   );
 }

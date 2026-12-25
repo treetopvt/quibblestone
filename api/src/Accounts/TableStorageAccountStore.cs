@@ -184,6 +184,28 @@ public sealed class TableStorageAccountStore : IAccountStore
         return await ReadPrimaryAsync(accountId, ct);
     }
 
+    /// <inheritdoc />
+    public async Task DeleteAsync(Account account, CancellationToken ct = default)
+    {
+        // Two partitions, so no transaction. The INDEX goes first: a crash in between
+        // leaves an unreferenced primary row, which a new sign-up is not blocked by. (The
+        // other order leaves an index pointing at nothing, and CreateOrGetAsync could then
+        // never succeed for that email again.) That orphan would still hold the email, so
+        // it is blanked up front.
+        var scrub = new TableEntity(PrimaryPartition, account.Id.ToString()) { [EmailColumn] = string.Empty };
+        try
+        {
+            await _table.UpdateEntityAsync(scrub, ETag.All, TableUpdateMode.Merge, ct);
+        }
+        catch (RequestFailedException ex) when (ex.Status == 404)
+        {
+            // Already gone: carry on, the index row may still need removing.
+        }
+
+        await TablePartitionEraser.EraseRowAsync(_table, IndexPartition, AccountIdentity.KeyFor(account.Email), ct);
+        await TablePartitionEraser.EraseRowAsync(_table, PrimaryPartition, account.Id.ToString(), ct);
+    }
+
     // Resolve an email hash to its account: read the INDEX row for the id, then the
     // PRIMARY row for the account. A missing index row - or a dangling index whose
     // primary is gone - reads as a clean null.

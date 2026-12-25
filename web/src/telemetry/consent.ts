@@ -10,11 +10,10 @@
 //
 //  THREE STATES: 'granted', 'denied', or 'unset' (no choice made yet). 'unset' is
 //  what drives the consent banner to appear; a made choice hides it and persists.
-//  An 'unset' player's EFFECTIVE consent is ANALYTICS_DEFAULT_CONSENT below - the
-//  one knob an operator flips to run a closed friends-and-family test as opt-OUT
-//  ('granted' by default, banner still shown so a tester can decline) versus a
-//  public opt-IN ('denied' until Accept). Mirrors content/familySafe.ts's
-//  FAMILY_SAFE_DEFAULT: one documented token, not a convention repeated per site.
+//  An 'unset' player's EFFECTIVE consent is ANALYTICS_DEFAULT_CONSENT below, which
+//  is 'denied': true opt-IN, so silence is never treated as a yes. Mirrors
+//  content/familySafe.ts's FAMILY_SAFE_DEFAULT: one documented token, not a
+//  convention repeated per site.
 //
 //  POSTURE (mirrors identity.ts / deviceId.ts): device-local, anonymous, account-
 //  free, versioned key, and EVERY storage access wrapped in try/catch because
@@ -33,32 +32,11 @@ export type ConsentChoice = 'granted' | 'denied';
 export type StoredConsent = ConsentChoice | 'unset';
 
 /**
- * The effective consent for a player who has NOT chosen yet (AC-05). Mirrors
- * content/familySafe.ts's FAMILY_SAFE_DEFAULT - flip this ONE token to change the
- * default posture:
- *   - 'granted' (current, for initial rollout): opt-OUT. An unset player is
- *     measured from load (Consent Mode starts granted) so monitoring is LIVE the
- *     moment the operator sets the measurement ids - the deliberate choice for the
- *     friends-and-family rollout (the banner is deferred, see below).
- *   - 'denied': true opt-IN. Nothing is measured until a player accepts. The
- *     privacy-forward posture to switch to for PUBLIC launch (pair it with
- *     ANALYTICS_SHOW_CONSENT_BANNER = true).
- * This only changes what happens BEFORE a player makes a choice; a made choice
- * (via the banner, once enabled) always wins and persists.
+ * The effective consent for a player who has NOT chosen yet (AC-05): opt-IN.
+ * Nothing loads and nothing is measured until someone taps Allow. This is a game
+ * children play, so do NOT flip this back to 'granted' without legal advice.
  */
-export const ANALYTICS_DEFAULT_CONSENT: ConsentChoice = 'granted';
-
-/**
- * Whether to show the lightweight one-time consent banner (analytics/01, AC-05).
- * Deferred for the initial rollout per product direction: monitoring is live
- * (ANALYTICS_DEFAULT_CONSENT = 'granted') and the banner is OFF, so nothing is
- * shown to a player yet. Flip to `true` to turn the banner on later - it then
- * appears ONCE for a player who has not chosen (loadConsent() === 'unset'), is
- * light and unobtrusive (see ConsentBanner.tsx), and never shows again after they
- * acknowledge or opt out. For a public opt-IN launch, set this `true` AND set
- * ANALYTICS_DEFAULT_CONSENT = 'denied'.
- */
-export const ANALYTICS_SHOW_CONSENT_BANNER = false;
+export const ANALYTICS_DEFAULT_CONSENT: ConsentChoice = 'denied';
 
 // Versioned key: bump the suffix if the stored shape ever changes so an old entry
 // is simply replaced rather than mis-read (mirrors identity.ts's STORAGE_KEY).

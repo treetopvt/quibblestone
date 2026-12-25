@@ -98,11 +98,13 @@ export type { TaleFeedbackProps } from './TaleFeedback';
 export { ReactionRow } from './ReactionRow';
 export type { ReactionRowProps, ReactionType, ReactionCounts } from './ReactionRow';
 
-// The lightweight, one-time analytics-consent banner (analytics/01, AC-05).
-// DEFERRED for the initial rollout (monitoring ships live, banner off via
-// ANALYTICS_SHOW_CONSENT_BANNER in web/src/telemetry/consent.ts); self-gates to
-// render nothing until enabled, so App can mount it unconditionally.
+// The one-time, opt-in analytics-consent banner (analytics/01, AC-05). Renders
+// nothing unless analytics is configured and nobody has chosen on this device yet,
+// so main.tsx can mount it unconditionally.
 export { ConsentBanner } from './ConsentBanner';
+
+// The analytics on/off switch shown on /privacy, for changing that choice later.
+export { AnalyticsChoice } from './AnalyticsChoice';
 
 // The app's last-resort render-error safety net (B5, alpha-gate hardening):
 // a class component (required - React error boundaries have no Hook
@@ -126,3 +128,8 @@ export type { FavoriteStarButtonProps } from './FavoriteStarButton';
 // room's main screen stays a fixed, non-scrolling layout.
 export { GameSettingsSheet } from './GameSettingsSheet';
 export type { GameSettingsSheetProps } from './GameSettingsSheet';
+
+// The quiet "story packs" lines inside the settings sheet: what is in the mix, and what a
+// grown-up could add. No prices or buttons, because children see that sheet.
+export { PackShelfNote } from './PackShelfNote';
+export type { PackShelfNoteProps } from './PackShelfNote';

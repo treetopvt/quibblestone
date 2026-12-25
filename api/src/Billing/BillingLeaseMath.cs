@@ -34,8 +34,17 @@ namespace QuibbleStone.Api.Billing;
 public static class BillingLeaseMath
 {
     /// <summary>
+    /// Extra days a paid lease runs past the Stripe period end. Stripe holds a renewal
+    /// invoice as a draft for about an hour before charging it, so a lease that ended
+    /// exactly on the period end would lock a paying family out on every renewal day.
+    /// Cancellation is unaffected: customer.subscription.deleted ends the lease directly.
+    /// </summary>
+    public const int RenewalSlackDays = 2;
+
+    /// <summary>
     /// The lease end for a fresh grant / renewal (the webhook path): a one-time purchase
-    /// is PERMANENT (null); a subscription lasts until <paramref name="periodEnd"/>, and a
+    /// is PERMANENT (null); a subscription lasts until <paramref name="periodEnd"/> plus
+    /// <see cref="RenewalSlackDays"/>, and a
     /// subscription with a missing period end falls back to a grace-window lease, so a
     /// subscription is NEVER accidentally written as permanent.
     /// </summary>
@@ -49,7 +58,7 @@ public static class BillingLeaseMath
         {
             return null; // one-time pack: permanent
         }
-        return periodEnd ?? now.AddDays(graceDays);
+        return periodEnd?.AddDays(RenewalSlackDays) ?? now.AddDays(graceDays);
     }
 
     /// <summary>
@@ -57,7 +66,7 @@ public static class BillingLeaseMath
     /// with <paramref name="currentPeriodEnd"/> (billing-entitlements/08 AC-04). Anchored to
     /// the period end (stable) rather than <paramref name="now"/> wherever possible, so a
     /// re-run against unchanged Stripe state produces the SAME lease (idempotent, AC-06):
-    ///  - active / trialing: paid through the current period.
+    ///  - active / trialing: paid through the current period, plus the renewal slack.
     ///  - past_due / unpaid: still in dunning - keep it unlocked through a grace window,
     ///    anchored to the period end (never expire the family mid-ride, ADR 0002 Decision D).
     ///  - anything else (canceled / incomplete / incomplete_expired / paused / unknown): let
@@ -75,7 +84,7 @@ public static class BillingLeaseMath
         {
             case "active":
             case "trialing":
-                return currentPeriodEnd ?? now.AddDays(graceDays);
+                return currentPeriodEnd?.AddDays(RenewalSlackDays) ?? now.AddDays(graceDays);
             case "past_due":
             case "unpaid":
                 // Grace anchored to the period end (stable) so resync stays idempotent.

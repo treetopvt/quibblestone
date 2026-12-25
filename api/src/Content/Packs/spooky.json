@@ -1,0 +1,1788 @@
+{
+  "packId": "spooky",
+  "title": "Spooky Pack",
+  "description": "Twelve silly-spooky tales: nervous ghosts, picky vampires and one very lost mummy.",
+  "stories": [
+    {
+      "id": "spooky-nervous-ghost",
+      "title": "The Ghost Who Was Afraid of Everything",
+      "body": [
+        { "type": "text", "text": "Deep inside " },
+        {
+          "type": "blank",
+          "blank": {
+            "id": "b1",
+            "category": "place",
+            "categoryLabel": "PLACE",
+            "prompt": "Name a place where a ghost might live",
+            "subHint": "Real or made up, creepy or cozy",
+            "sparkWords": ["the old library", "a haunted bakery", "Aunt Mabel's attic"]
+          }
+        },
+        { "type": "text", "text": " lived a " },
+        {
+          "type": "blank",
+          "blank": {
+            "id": "b2",
+            "category": "adjective",
+            "categoryLabel": "ADJECTIVE",
+            "prompt": "Give me a describing word for a ghost",
+            "subHint": "How does this ghost look or feel?",
+            "sparkWords": ["see-through", "jittery", "fluffy"]
+          }
+        },
+        { "type": "text", "text": " ghost named " },
+        {
+          "type": "blank",
+          "blank": {
+            "id": "b3",
+            "category": "name",
+            "categoryLabel": "NAME",
+            "prompt": "What is the ghost's name?",
+            "subHint": "Any name, as silly as you like",
+            "sparkWords": ["Boo-regard", "Sheila", "Mister Floaty"]
+          }
+        },
+        { "type": "text", "text": ". There was just one problem: this ghost was terrified of " },
+        {
+          "type": "blank",
+          "blank": {
+            "id": "b4",
+            "category": "plural-noun",
+            "categoryLabel": "PLURAL NOUN",
+            "prompt": "Name some harmless things",
+            "subHint": "More than one of something nobody should fear",
+            "sparkWords": ["teaspoons", "ducklings", "rubber boots"]
+          }
+        },
+        { "type": "text", "text": ". Every midnight, when it was time to haunt, the poor thing would hide under a " },
+        {
+          "type": "blank",
+          "blank": {
+            "id": "b5",
+            "category": "noun",
+            "categoryLabel": "NOUN",
+            "prompt": "Name something big enough to hide under",
+            "subHint": "One thing, any size, the odder the better",
+            "sparkWords": ["trampoline", "soup pot", "sleeping cow"]
+          }
+        },
+        { "type": "text", "text": " and " },
+        {
+          "type": "blank",
+          "blank": {
+            "id": "b6",
+            "category": "verb",
+            "categoryLabel": "VERB",
+            "prompt": "Give me something you do when you are scared",
+            "subHint": "An action word, like \"shiver\"",
+            "sparkWords": ["tremble", "hiccup", "hum loudly"]
+          }
+        },
+        { "type": "text", "text": ". Then a small girl walked in, looked the ghost up and down, and shouted, \"" },
+        {
+          "type": "blank",
+          "blank": {
+            "id": "b7",
+            "category": "exclamation",
+            "categoryLabel": "EXCLAMATION",
+            "prompt": "What do you yell when you are surprised?",
+            "subHint": "A word or two, nice and loud",
+            "sparkWords": ["Yoo-hoo!", "Holy moly!", "Gotcha!"]
+          }
+        },
+        { "type": "text", "text": "\" The ghost screamed. The girl screamed. A " },
+        {
+          "type": "blank",
+          "blank": {
+            "id": "b8",
+            "category": "adjective",
+            "categoryLabel": "ADJECTIVE",
+            "prompt": "Give me ANOTHER describing word",
+            "subHint": "This one describes a bat",
+            "sparkWords": ["sleepy", "purple", "dramatic"]
+          }
+        },
+        { "type": "text", "text": " bat fainted straight into the " },
+        {
+          "type": "blank",
+          "blank": {
+            "id": "b9",
+            "category": "noun",
+            "categoryLabel": "NOUN",
+            "prompt": "Name something you find in a kitchen",
+            "subHint": "One thing, please",
+            "sparkWords": ["butter dish", "toaster", "gravy"]
+          }
+        },
+        { "type": "text", "text": ". When everyone calmed down, they shared " },
+        {
+          "type": "blank",
+          "blank": {
+            "id": "b10",
+            "category": "number",
+            "categoryLabel": "NUMBER",
+            "prompt": "Give me a number",
+            "subHint": "Big, small or ridiculous",
+            "sparkWords": ["eleven", "six thousand", "two and a half"]
+          }
+        },
+        { "type": "text", "text": " cookies and agreed to be best friends until " },
+        {
+          "type": "blank",
+          "blank": {
+            "id": "b11",
+            "category": "noun",
+            "categoryLabel": "NOUN",
+            "prompt": "Name something you wait for",
+            "subHint": "A day, an event, anything at all",
+            "sparkWords": ["Tuesday", "bath time", "the next eclipse"]
+          }
+        },
+        { "type": "text", "text": "." }
+      ],
+      "tags": {
+        "familySafe": true,
+        "ageRating": "all-ages",
+        "themes": [
+          "spooky",
+          "ghosts"
+        ]
+      }
+    },
+    {
+      "id": "spooky-vampire-menu",
+      "title": "The Vampire Who Hated Red",
+      "body": [
+        { "type": "text", "text": "Count " },
+        {
+          "type": "blank",
+          "blank": {
+            "id": "b1",
+            "category": "name",
+            "categoryLabel": "NAME",
+            "prompt": "Name a very fussy vampire",
+            "subHint": "A grand name or a goofy one",
+            "sparkWords": ["Snackula", "Vladimort", "Gary"]
+          }
+        },
+        { "type": "text", "text": " pushed his plate away. \"Tomato soup? Again? I am sick of red things! Bring me something " },
+        {
+          "type": "blank",
+          "blank": {
+            "id": "b2",
+            "category": "adjective",
+            "categoryLabel": "ADJECTIVE",
+            "prompt": "Give me a describing word for food",
+            "subHint": "Tasty, terrible or just strange",
+            "sparkWords": ["crunchy", "lukewarm", "sparkly"]
+          }
+        },
+        { "type": "text", "text": "!\" The cook hurried back with a bowl of steaming " },
+        {
+          "type": "blank",
+          "blank": {
+            "id": "b3",
+            "category": "plural-noun",
+            "categoryLabel": "PLURAL NOUN",
+            "prompt": "Name some things you would never eat",
+            "subHint": "More than one, please",
+            "sparkWords": ["shoelaces", "doorknobs", "crayons"]
+          }
+        },
+        { "type": "text", "text": ", topped with a single " },
+        {
+          "type": "blank",
+          "blank": {
+            "id": "b4",
+            "category": "noun",
+            "categoryLabel": "NOUN",
+            "prompt": "Name a small object",
+            "subHint": "Something that fits in your hand",
+            "sparkWords": ["marble", "button", "plastic dinosaur"]
+          }
+        },
+        { "type": "text", "text": ". The vampire took one bite, then began to " },
+        {
+          "type": "blank",
+          "blank": {
+            "id": "b5",
+            "category": "verb",
+            "categoryLabel": "VERB",
+            "prompt": "Give me a funny thing to do at a dinner table",
+            "subHint": "An action word",
+            "sparkWords": ["yodel", "wiggle", "juggle"]
+          }
+        },
+        { "type": "text", "text": " on top of the table. \"" },
+        {
+          "type": "blank",
+          "blank": {
+            "id": "b6",
+            "category": "exclamation",
+            "categoryLabel": "EXCLAMATION",
+            "prompt": "What would you shout if you loved your dinner?",
+            "subHint": "A happy yell",
+            "sparkWords": ["Yummo!", "Hot diggity!", "Wowza!"]
+          }
+        },
+        { "type": "text", "text": "\" he cried. \"I must have " },
+        {
+          "type": "blank",
+          "blank": {
+            "id": "b7",
+            "category": "number",
+            "categoryLabel": "NUMBER",
+            "prompt": "Give me a number that is far too big",
+            "subHint": "How many helpings is too many?",
+            "sparkWords": ["forty", "nine hundred", "a zillion"]
+          }
+        },
+        { "type": "text", "text": " more!\" Now he runs a " },
+        {
+          "type": "blank",
+          "blank": {
+            "id": "b8",
+            "category": "adjective",
+            "categoryLabel": "ADJECTIVE",
+            "prompt": "Give me ANOTHER describing word",
+            "subHint": "This one describes a restaurant",
+            "sparkWords": ["squeaky", "fancy", "upside-down"]
+          }
+        },
+        { "type": "text", "text": " little cafe in " },
+        {
+          "type": "blank",
+          "blank": {
+            "id": "b9",
+            "category": "place",
+            "categoryLabel": "PLACE",
+            "prompt": "Name somewhere to open a cafe",
+            "subHint": "A town, a planet, a cupboard",
+            "sparkWords": ["Paris", "the moon", "Grandpa's garage"]
+          }
+        },
+        { "type": "text", "text": ", open strictly from sunset to sunrise. The most popular dish is still the " },
+        {
+          "type": "blank",
+          "blank": {
+            "id": "b10",
+            "category": "noun",
+            "categoryLabel": "NOUN",
+            "prompt": "Name something that is not food",
+            "subHint": "One thing",
+            "sparkWords": ["umbrella", "trombone", "bath mat"]
+          }
+        },
+        { "type": "text", "text": " sandwich." }
+      ],
+      "tags": {
+        "familySafe": true,
+        "ageRating": "all-ages",
+        "themes": [
+          "spooky",
+          "vampires",
+          "food"
+        ]
+      },
+      "wordBank": [
+        { "category": "name", "word": "Count Snackula" },
+        { "category": "name", "word": "Boo-linda" },
+        { "category": "name", "word": "Grandma Ghoul" },
+        { "category": "name", "word": "Sir Creaks-a-Lot" },
+        { "category": "name", "word": "Wart" },
+        { "category": "name", "word": "Moldy Maude" },
+        { "category": "name", "word": "Kevin" },
+        { "category": "adjective", "word": "cobwebby" },
+        { "category": "adjective", "word": "moonlit" },
+        { "category": "adjective", "word": "slimy" },
+        { "category": "adjective", "word": "shivery" },
+        { "category": "adjective", "word": "lopsided" },
+        { "category": "adjective", "word": "glow-in-the-dark" },
+        { "category": "adjective", "word": "grumpy" },
+        { "category": "plural-noun", "word": "eyeballs" },
+        { "category": "plural-noun", "word": "candy corns" },
+        { "category": "plural-noun", "word": "fuzzy spiders" },
+        { "category": "plural-noun", "word": "mismatched socks" },
+        { "category": "plural-noun", "word": "jellybeans" },
+        { "category": "plural-noun", "word": "cauldrons" },
+        { "category": "plural-noun", "word": "bedsheets" },
+        { "category": "noun", "word": "pumpkin" },
+        { "category": "noun", "word": "haunted toaster" },
+        { "category": "noun", "word": "broomstick" },
+        { "category": "noun", "word": "rubber bat" },
+        { "category": "noun", "word": "left slipper" },
+        { "category": "noun", "word": "jelly mold" },
+        { "category": "noun", "word": "creaky door" },
+        { "category": "verb", "word": "howl" },
+        { "category": "verb", "word": "wobble" },
+        { "category": "verb", "word": "moonwalk" },
+        { "category": "verb", "word": "cackle" },
+        { "category": "verb", "word": "tiptoe" },
+        { "category": "verb", "word": "hiccup" },
+        { "category": "verb", "word": "boogie" },
+        { "category": "exclamation", "word": "Boo!" },
+        { "category": "exclamation", "word": "Great ghosts!" },
+        { "category": "exclamation", "word": "Eek!" },
+        { "category": "exclamation", "word": "Holy pumpkins!" },
+        { "category": "exclamation", "word": "Yikes!" },
+        { "category": "exclamation", "word": "Jumping jellybats!" },
+        { "category": "exclamation", "word": "Not the broccoli!" },
+        { "category": "number", "word": "thirteen" },
+        { "category": "number", "word": "a million" },
+        { "category": "number", "word": "three and a half" },
+        { "category": "number", "word": "ninety-nine" },
+        { "category": "number", "word": "zero" },
+        { "category": "number", "word": "seven hundred" },
+        { "category": "number", "word": "a haunted dozen" },
+        { "category": "place", "word": "the haunted laundromat" },
+        { "category": "place", "word": "Pumpkin Pond" },
+        { "category": "place", "word": "the creaky attic" },
+        { "category": "place", "word": "Goosebump Gulch" },
+        { "category": "place", "word": "the midnight car wash" },
+        { "category": "place", "word": "Cobweb Corner" },
+        { "category": "place", "word": "Bat Cave Bowling" }
+      ]
+    },
+    {
+      "id": "spooky-lost-mummy",
+      "title": "The Mummy Who Took a Wrong Turn",
+      "body": [
+        { "type": "text", "text": "After " },
+        {
+          "type": "blank",
+          "blank": {
+            "id": "b1",
+            "category": "number",
+            "categoryLabel": "NUMBER",
+            "prompt": "Give me a number of years",
+            "subHint": "How long was that nap?",
+            "sparkWords": ["three thousand", "twelve", "a hundred and one"]
+          }
+        },
+        { "type": "text", "text": " years asleep, a mummy woke up, stretched, and set off to find a " },
+        {
+          "type": "blank",
+          "blank": {
+            "id": "b2",
+            "category": "adjective",
+            "categoryLabel": "ADJECTIVE",
+            "prompt": "Give me a describing word for a bathroom",
+            "subHint": "Clean, creepy or something else",
+            "sparkWords": ["shiny", "echoey", "gold-plated"]
+          }
+        },
+        { "type": "text", "text": " bathroom. Sadly, the pyramid's only map had been drawn by a " },
+        {
+          "type": "blank",
+          "blank": {
+            "id": "b3",
+            "category": "noun",
+            "categoryLabel": "NOUN",
+            "prompt": "Name an animal or a creature",
+            "subHint": "Just one, real or imaginary",
+            "sparkWords": ["camel", "hedgehog", "sea monster"]
+          }
+        },
+        { "type": "text", "text": ". The mummy turned left at the " },
+        {
+          "type": "blank",
+          "blank": {
+            "id": "b4",
+            "category": "plural-noun",
+            "categoryLabel": "PLURAL NOUN",
+            "prompt": "Name some things you might find in a pyramid",
+            "subHint": "More than one",
+            "sparkWords": ["statues", "vending machines", "cats"]
+          }
+        },
+        { "type": "text", "text": ", right at the snack bar, and popped out in the middle of " },
+        {
+          "type": "blank",
+          "blank": {
+            "id": "b5",
+            "category": "place",
+            "categoryLabel": "PLACE",
+            "prompt": "Name a busy place",
+            "subHint": "Somewhere full of people",
+            "sparkWords": ["a shopping mall", "the zoo", "New York City"]
+          }
+        },
+        { "type": "text", "text": ". \"" },
+        {
+          "type": "blank",
+          "blank": {
+            "id": "b6",
+            "category": "exclamation",
+            "categoryLabel": "EXCLAMATION",
+            "prompt": "What do you say when you are totally lost?",
+            "subHint": "A word or two",
+            "sparkWords": ["Whoopsie!", "Oh, bother!", "Uh-oh!"]
+          }
+        },
+        { "type": "text", "text": "\" said the mummy. Shoppers stopped to " },
+        {
+          "type": "blank",
+          "blank": {
+            "id": "b7",
+            "category": "verb",
+            "categoryLabel": "VERB",
+            "prompt": "Give me something a crowd might do",
+            "subHint": "An action word",
+            "sparkWords": ["clap", "stare", "line-dance"]
+          }
+        },
+        { "type": "text", "text": ". One lady asked where the mummy had bought such a " },
+        {
+          "type": "blank",
+          "blank": {
+            "id": "b8",
+            "category": "adjective",
+            "categoryLabel": "ADJECTIVE",
+            "prompt": "Give me ANOTHER describing word",
+            "subHint": "This one describes an outfit",
+            "sparkWords": ["stylish", "raggedy", "breezy"]
+          }
+        },
+        { "type": "text", "text": " outfit. By lunchtime the bandages had caught on a " },
+        {
+          "type": "blank",
+          "blank": {
+            "id": "b9",
+            "category": "noun",
+            "categoryLabel": "NOUN",
+            "prompt": "Name something with wheels",
+            "subHint": "One thing that rolls",
+            "sparkWords": ["shopping cart", "skateboard", "bus"]
+          }
+        },
+        { "type": "text", "text": " and unrolled all the way down the street. Underneath was just a tiny, embarrassed " },
+        {
+          "type": "blank",
+          "blank": {
+            "id": "b10",
+            "category": "name",
+            "categoryLabel": "NAME",
+            "prompt": "Who was hiding inside the mummy?",
+            "subHint": "Anybody's name will do",
+            "sparkWords": ["Steve", "Queen Beatrice", "Uncle Doug"]
+          }
+        },
+        { "type": "text", "text": ", wearing nothing but " },
+        {
+          "type": "blank",
+          "blank": {
+            "id": "b11",
+            "category": "plural-noun",
+            "categoryLabel": "PLURAL NOUN",
+            "prompt": "Name some silly things to wear",
+            "subHint": "More than one",
+            "sparkWords": ["swim fins", "polka-dot pajamas", "oven mitts"]
+          }
+        },
+        { "type": "text", "text": "." }
+      ],
+      "tags": {
+        "familySafe": true,
+        "ageRating": "all-ages",
+        "themes": [
+          "spooky",
+          "mummies",
+          "travel"
+        ]
+      }
+    },
+    {
+      "id": "spooky-witch-spelling",
+      "title": "The Witch Who Could Not Spell",
+      "body": [
+        {
+          "type": "blank",
+          "blank": {
+            "id": "b1",
+            "category": "name",
+            "categoryLabel": "NAME",
+            "prompt": "Name a witch",
+            "subHint": "First name, last name or both",
+            "sparkWords": ["Wanda Wart", "Hildegard", "Agnes McCackle"]
+          }
+        },
+        { "type": "text", "text": " was the most " },
+        {
+          "type": "blank",
+          "blank": {
+            "id": "b2",
+            "category": "adjective",
+            "categoryLabel": "ADJECTIVE",
+            "prompt": "Give me a describing word for a witch",
+            "subHint": "Nice, naughty or odd",
+            "sparkWords": ["cheerful", "clumsy", "forgetful"]
+          }
+        },
+        { "type": "text", "text": " witch in " },
+        {
+          "type": "blank",
+          "blank": {
+            "id": "b3",
+            "category": "place",
+            "categoryLabel": "PLACE",
+            "prompt": "Name a place with a spooky name",
+            "subHint": "Make one up if you like",
+            "sparkWords": ["Goosebump Gulch", "Cobweb Corner", "Ohio"]
+          }
+        },
+        { "type": "text", "text": ", but her spelling was a disaster. She tried to summon a black cat and got a black " },
+        {
+          "type": "blank",
+          "blank": {
+            "id": "b4",
+            "category": "noun",
+            "categoryLabel": "NOUN",
+            "prompt": "Name something you might own",
+            "subHint": "One thing",
+            "sparkWords": ["hat stand", "banjo", "sofa"]
+          }
+        },
+        { "type": "text", "text": ". She wished for a full moon and got " },
+        {
+          "type": "blank",
+          "blank": {
+            "id": "b5",
+            "category": "number",
+            "categoryLabel": "NUMBER",
+            "prompt": "Give me a number",
+            "subHint": "Any number will cause trouble",
+            "sparkWords": ["five", "twenty-six", "eleventy"]
+          }
+        },
+        { "type": "text", "text": " full spoons. The worst day came when she tried to turn a prince into a frog. The magic went fizz, bang, " },
+        {
+          "type": "blank",
+          "blank": {
+            "id": "b6",
+            "category": "exclamation",
+            "categoryLabel": "EXCLAMATION",
+            "prompt": "Give me a funny magical sound",
+            "subHint": "Like \"Pop!\" but better",
+            "sparkWords": ["Kaboing!", "Splort!", "Zwoop!"]
+          }
+        },
+        { "type": "text", "text": " and there stood a very confused " },
+        {
+          "type": "blank",
+          "blank": {
+            "id": "b7",
+            "category": "noun",
+            "categoryLabel": "NOUN",
+            "prompt": "Name an animal",
+            "subHint": "Just one",
+            "sparkWords": ["walrus", "flamingo", "goat"]
+          }
+        },
+        { "type": "text", "text": " wearing " },
+        {
+          "type": "blank",
+          "blank": {
+            "id": "b8",
+            "category": "plural-noun",
+            "categoryLabel": "PLURAL NOUN",
+            "prompt": "Name some fancy things to wear",
+            "subHint": "More than one",
+            "sparkWords": ["earrings", "roller skates", "cufflinks"]
+          }
+        },
+        { "type": "text", "text": ". \"Can you fix me?\" asked the prince. \"Of course,\" said the witch. \"Just " },
+        {
+          "type": "blank",
+          "blank": {
+            "id": "b9",
+            "category": "verb",
+            "categoryLabel": "VERB",
+            "prompt": "Give me something to do on one leg",
+            "subHint": "An action word",
+            "sparkWords": ["hop", "twirl", "balance"]
+          }
+        },
+        { "type": "text", "text": " three times and think of something " },
+        {
+          "type": "blank",
+          "blank": {
+            "id": "b10",
+            "category": "adjective",
+            "categoryLabel": "ADJECTIVE",
+            "prompt": "Give me ANOTHER describing word",
+            "subHint": "Describe a smell, a color, a feeling",
+            "sparkWords": ["minty", "mysterious", "bright orange"]
+          }
+        },
+        { "type": "text", "text": ".\" He did. Now he is a prince again, mostly. He still eats " },
+        {
+          "type": "blank",
+          "blank": {
+            "id": "b11",
+            "category": "plural-noun",
+            "categoryLabel": "PLURAL NOUN",
+            "prompt": "Name something an animal might nibble",
+            "subHint": "More than one",
+            "sparkWords": ["acorns", "tin cans", "daisies"]
+          }
+        },
+        { "type": "text", "text": " for breakfast and nobody at the palace likes to mention it." }
+      ],
+      "tags": {
+        "familySafe": true,
+        "ageRating": "all-ages",
+        "themes": [
+          "spooky",
+          "witches",
+          "magic"
+        ]
+      },
+      "wordBank": [
+        { "category": "name", "word": "Count Snackula" },
+        { "category": "name", "word": "Boo-linda" },
+        { "category": "name", "word": "Grandma Ghoul" },
+        { "category": "name", "word": "Sir Creaks-a-Lot" },
+        { "category": "name", "word": "Wart" },
+        { "category": "name", "word": "Moldy Maude" },
+        { "category": "name", "word": "Kevin" },
+        { "category": "adjective", "word": "cobwebby" },
+        { "category": "adjective", "word": "moonlit" },
+        { "category": "adjective", "word": "slimy" },
+        { "category": "adjective", "word": "shivery" },
+        { "category": "adjective", "word": "lopsided" },
+        { "category": "adjective", "word": "glow-in-the-dark" },
+        { "category": "adjective", "word": "grumpy" },
+        { "category": "place", "word": "the haunted laundromat" },
+        { "category": "place", "word": "Pumpkin Pond" },
+        { "category": "place", "word": "the creaky attic" },
+        { "category": "place", "word": "Goosebump Gulch" },
+        { "category": "place", "word": "the midnight car wash" },
+        { "category": "place", "word": "Cobweb Corner" },
+        { "category": "place", "word": "Bat Cave Bowling" },
+        { "category": "noun", "word": "pumpkin" },
+        { "category": "noun", "word": "haunted toaster" },
+        { "category": "noun", "word": "broomstick" },
+        { "category": "noun", "word": "rubber bat" },
+        { "category": "noun", "word": "left slipper" },
+        { "category": "noun", "word": "jelly mold" },
+        { "category": "noun", "word": "creaky door" },
+        { "category": "number", "word": "thirteen" },
+        { "category": "number", "word": "a million" },
+        { "category": "number", "word": "three and a half" },
+        { "category": "number", "word": "ninety-nine" },
+        { "category": "number", "word": "zero" },
+        { "category": "number", "word": "seven hundred" },
+        { "category": "number", "word": "a haunted dozen" },
+        { "category": "exclamation", "word": "Boo!" },
+        { "category": "exclamation", "word": "Great ghosts!" },
+        { "category": "exclamation", "word": "Eek!" },
+        { "category": "exclamation", "word": "Holy pumpkins!" },
+        { "category": "exclamation", "word": "Yikes!" },
+        { "category": "exclamation", "word": "Jumping jellybats!" },
+        { "category": "exclamation", "word": "Not the broccoli!" },
+        { "category": "plural-noun", "word": "eyeballs" },
+        { "category": "plural-noun", "word": "candy corns" },
+        { "category": "plural-noun", "word": "fuzzy spiders" },
+        { "category": "plural-noun", "word": "mismatched socks" },
+        { "category": "plural-noun", "word": "jellybeans" },
+        { "category": "plural-noun", "word": "cauldrons" },
+        { "category": "plural-noun", "word": "bedsheets" },
+        { "category": "verb", "word": "howl" },
+        { "category": "verb", "word": "wobble" },
+        { "category": "verb", "word": "moonwalk" },
+        { "category": "verb", "word": "cackle" },
+        { "category": "verb", "word": "tiptoe" },
+        { "category": "verb", "word": "hiccup" },
+        { "category": "verb", "word": "boogie" }
+      ]
+    },
+    {
+      "id": "spooky-monster-dentist",
+      "title": "The Monster Goes to the Dentist",
+      "body": [
+        { "type": "text", "text": "Nobody at the dentist's office was ready for " },
+        {
+          "type": "blank",
+          "blank": {
+            "id": "b1",
+            "category": "name",
+            "categoryLabel": "NAME",
+            "prompt": "Name a big, hairy monster",
+            "subHint": "Scary or sweet",
+            "sparkWords": ["Gnasher", "Princess Fang", "Bob"]
+          }
+        },
+        { "type": "text", "text": ", a " },
+        {
+          "type": "blank",
+          "blank": {
+            "id": "b2",
+            "category": "adjective",
+            "categoryLabel": "ADJECTIVE",
+            "prompt": "Give me a describing word for a monster",
+            "subHint": "What would you notice first?",
+            "sparkWords": ["drooly", "enormous", "bashful"]
+          }
+        },
+        { "type": "text", "text": " monster with " },
+        {
+          "type": "blank",
+          "blank": {
+            "id": "b3",
+            "category": "number",
+            "categoryLabel": "NUMBER",
+            "prompt": "Give me a number of teeth",
+            "subHint": "A lot? A little?",
+            "sparkWords": ["two hundred", "seven", "one and a half"]
+          }
+        },
+        { "type": "text", "text": " teeth. \"Open wide,\" said the dentist, peering in with a flashlight. \"" },
+        {
+          "type": "blank",
+          "blank": {
+            "id": "b4",
+            "category": "exclamation",
+            "categoryLabel": "EXCLAMATION",
+            "prompt": "What would you gasp if you saw something shocking?",
+            "subHint": "One or two words",
+            "sparkWords": ["Good gravy!", "Crikey!", "Oh my socks!"]
+          }
+        },
+        { "type": "text", "text": " When did you last brush?\" \"Brush?\" said the monster. \"I just rinse with " },
+        {
+          "type": "blank",
+          "blank": {
+            "id": "b5",
+            "category": "noun",
+            "categoryLabel": "NOUN",
+            "prompt": "Name something runny or gooey",
+            "subHint": "A liquid, a slime, a sauce",
+            "sparkWords": ["maple syrup", "pond water", "glue"]
+          }
+        },
+        { "type": "text", "text": ".\" Out came the drill. Out came a mop. Out came " },
+        {
+          "type": "blank",
+          "blank": {
+            "id": "b6",
+            "category": "plural-noun",
+            "categoryLabel": "PLURAL NOUN",
+            "prompt": "Name some things you lose around the house",
+            "subHint": "More than one",
+            "sparkWords": ["remote controls", "odd socks", "car keys"]
+          }
+        },
+        { "type": "text", "text": " that had been stuck back there since last winter. The monster was so brave that the dentist handed over a sticker and a brand new " },
+        {
+          "type": "blank",
+          "blank": {
+            "id": "b7",
+            "category": "noun",
+            "categoryLabel": "NOUN",
+            "prompt": "Name a tool or a gadget",
+            "subHint": "One thing",
+            "sparkWords": ["leaf blower", "toothbrush", "cheese grater"]
+          }
+        },
+        { "type": "text", "text": ". \"Use this twice a day,\" said the dentist, \"and never, ever " },
+        {
+          "type": "blank",
+          "blank": {
+            "id": "b8",
+            "category": "verb",
+            "categoryLabel": "VERB",
+            "prompt": "Give me something you should not do after the dentist",
+            "subHint": "An action word",
+            "sparkWords": ["whistle", "chew gravel", "tap-dance"]
+          }
+        },
+        { "type": "text", "text": " before bedtime.\" The monster gave a " },
+        {
+          "type": "blank",
+          "blank": {
+            "id": "b9",
+            "category": "adjective",
+            "categoryLabel": "ADJECTIVE",
+            "prompt": "Give me ANOTHER describing word",
+            "subHint": "This one describes a smile",
+            "sparkWords": ["dazzling", "wonky", "minty"]
+          }
+        },
+        { "type": "text", "text": " smile, and all the lights in " },
+        {
+          "type": "blank",
+          "blank": {
+            "id": "b10",
+            "category": "place",
+            "categoryLabel": "PLACE",
+            "prompt": "Name a town or a building",
+            "subHint": "Anywhere nearby",
+            "sparkWords": ["the waiting room", "Cleveland", "the whole street"]
+          }
+        },
+        { "type": "text", "text": " went out." }
+      ],
+      "tags": {
+        "familySafe": true,
+        "ageRating": "all-ages",
+        "themes": [
+          "spooky",
+          "monsters"
+        ]
+      }
+    },
+    {
+      "id": "spooky-skeleton-dance",
+      "title": "Skeleton Dance Class",
+      "body": [
+        { "type": "text", "text": "Every Friday the skeletons meet at " },
+        {
+          "type": "blank",
+          "blank": {
+            "id": "b1",
+            "category": "place",
+            "categoryLabel": "PLACE",
+            "prompt": "Name a place with a good dance floor",
+            "subHint": "Anywhere with room to boogie",
+            "sparkWords": ["the graveyard gym", "a parking garage", "the ballroom"]
+          }
+        },
+        { "type": "text", "text": " for dance class. Their teacher, Madame " },
+        {
+          "type": "blank",
+          "blank": {
+            "id": "b2",
+            "category": "name",
+            "categoryLabel": "NAME",
+            "prompt": "Give me a fancy last name for a dance teacher",
+            "subHint": "Something that sounds grand",
+            "sparkWords": ["Clavicle", "Bonaparte", "Wigglebottom"]
+          }
+        },
+        { "type": "text", "text": ", claps her " },
+        {
+          "type": "blank",
+          "blank": {
+            "id": "b3",
+            "category": "adjective",
+            "categoryLabel": "ADJECTIVE",
+            "prompt": "Give me a describing word for some hands",
+            "subHint": "They are skeleton hands!",
+            "sparkWords": ["rattly", "polished", "tiny"]
+          }
+        },
+        { "type": "text", "text": " hands. \"And one, and two, and " },
+        {
+          "type": "blank",
+          "blank": {
+            "id": "b4",
+            "category": "verb",
+            "categoryLabel": "VERB",
+            "prompt": "Give me a dance move",
+            "subHint": "A real move or one you invented",
+            "sparkWords": ["shimmy", "twist", "moonwalk"]
+          }
+        },
+        { "type": "text", "text": "!\" Last week it all went wrong. " },
+        {
+          "type": "blank",
+          "blank": {
+            "id": "b5",
+            "category": "number",
+            "categoryLabel": "NUMBER",
+            "prompt": "Give me a number",
+            "subHint": "How many dancers fell over?",
+            "sparkWords": ["Nine", "Sixty", "One hundred"]
+          }
+        },
+        { "type": "text", "text": " dancers slipped on some " },
+        {
+          "type": "blank",
+          "blank": {
+            "id": "b6",
+            "category": "plural-noun",
+            "categoryLabel": "PLURAL NOUN",
+            "prompt": "Name some slippery things",
+            "subHint": "More than one",
+            "sparkWords": ["banana peels", "ice cubes", "wet noodles"]
+          }
+        },
+        { "type": "text", "text": " and landed in one giant heap of bones. \"" },
+        {
+          "type": "blank",
+          "blank": {
+            "id": "b7",
+            "category": "exclamation",
+            "categoryLabel": "EXCLAMATION",
+            "prompt": "What do you shout when you fall over?",
+            "subHint": "Keep it friendly!",
+            "sparkWords": ["Oof!", "Timber!", "Whoopsie-daisy!"]
+          }
+        },
+        { "type": "text", "text": "\" said the heap. It took all night to sort everybody out. One skeleton went home with " },
+        {
+          "type": "blank",
+          "blank": {
+            "id": "b8",
+            "category": "plural-noun",
+            "categoryLabel": "PLURAL NOUN",
+            "prompt": "Name some body parts or some vegetables",
+            "subHint": "More than one",
+            "sparkWords": ["elbows", "carrots", "kneecaps"]
+          }
+        },
+        { "type": "text", "text": " where the ribs should be. Another found a " },
+        {
+          "type": "blank",
+          "blank": {
+            "id": "b9",
+            "category": "noun",
+            "categoryLabel": "NOUN",
+            "prompt": "Name something you might find in a closet",
+            "subHint": "One thing",
+            "sparkWords": ["coat hanger", "tuba", "bowling ball"]
+          }
+        },
+        { "type": "text", "text": " instead of a left leg, and swears it is much more " },
+        {
+          "type": "blank",
+          "blank": {
+            "id": "b10",
+            "category": "adjective",
+            "categoryLabel": "ADJECTIVE",
+            "prompt": "Give me ANOTHER describing word",
+            "subHint": "How would a new leg feel?",
+            "sparkWords": ["bouncy", "comfortable", "musical"]
+          }
+        },
+        { "type": "text", "text": ". They are all invited to perform for the " },
+        {
+          "type": "blank",
+          "blank": {
+            "id": "b11",
+            "category": "noun",
+            "categoryLabel": "NOUN",
+            "prompt": "Name an important person or a job",
+            "subHint": "One person",
+            "sparkWords": ["mayor", "bus driver", "queen"]
+          }
+        },
+        { "type": "text", "text": " next month. Bring earplugs." }
+      ],
+      "tags": {
+        "familySafe": true,
+        "ageRating": "all-ages",
+        "themes": [
+          "spooky",
+          "skeletons",
+          "music"
+        ]
+      }
+    },
+    {
+      "id": "spooky-haunted-house-sale",
+      "title": "Haunted House for Sale",
+      "body": [
+        { "type": "text", "text": "FOR SALE: one " },
+        {
+          "type": "blank",
+          "blank": {
+            "id": "b1",
+            "category": "adjective",
+            "categoryLabel": "ADJECTIVE",
+            "prompt": "Give me a describing word for a house",
+            "subHint": "Would you live there?",
+            "sparkWords": ["crooked", "charming", "drafty"]
+          }
+        },
+        { "type": "text", "text": " house on the edge of " },
+        {
+          "type": "blank",
+          "blank": {
+            "id": "b2",
+            "category": "place",
+            "categoryLabel": "PLACE",
+            "prompt": "Name a neighborhood or a landscape",
+            "subHint": "Real or invented",
+            "sparkWords": ["Pickle Swamp", "New Jersey", "Doom Hill"]
+          }
+        },
+        { "type": "text", "text": ". " },
+        {
+          "type": "blank",
+          "blank": {
+            "id": "b3",
+            "category": "number",
+            "categoryLabel": "NUMBER",
+            "prompt": "Give me a number",
+            "subHint": "How many bedrooms?",
+            "sparkWords": ["Thirteen", "Four hundred", "Half a"]
+          }
+        },
+        { "type": "text", "text": " bedrooms, one bathroom, and only a few " },
+        {
+          "type": "blank",
+          "blank": {
+            "id": "b4",
+            "category": "plural-noun",
+            "categoryLabel": "PLURAL NOUN",
+            "prompt": "Name some spooky or silly creatures",
+            "subHint": "More than one",
+            "sparkWords": ["ghosts", "werewolves", "grumpy geese"]
+          }
+        },
+        { "type": "text", "text": ". The kitchen has a lovely view of a " },
+        {
+          "type": "blank",
+          "blank": {
+            "id": "b5",
+            "category": "noun",
+            "categoryLabel": "NOUN",
+            "prompt": "Name something you see out of a window",
+            "subHint": "One thing",
+            "sparkWords": ["tree", "volcano", "giant garden gnome"]
+          }
+        },
+        { "type": "text", "text": ", and the stairs " },
+        {
+          "type": "blank",
+          "blank": {
+            "id": "b6",
+            "category": "verb",
+            "categoryLabel": "VERB",
+            "prompt": "Give me something stairs should NOT do",
+            "subHint": "An action word",
+            "sparkWords": ["giggle", "burp", "sing"]
+          }
+        },
+        { "type": "text", "text": " when you step on them. Please ignore the voice in the cellar. That is only " },
+        {
+          "type": "blank",
+          "blank": {
+            "id": "b7",
+            "category": "name",
+            "categoryLabel": "NAME",
+            "prompt": "Who lives in the cellar?",
+            "subHint": "Any name you like",
+            "sparkWords": ["Gerald", "Old Mildred", "Captain Drippy"]
+          }
+        },
+        { "type": "text", "text": ", who comes with the house and enjoys " },
+        {
+          "type": "blank",
+          "blank": {
+            "id": "b8",
+            "category": "plural-noun",
+            "categoryLabel": "PLURAL NOUN",
+            "prompt": "Name something you could collect",
+            "subHint": "More than one",
+            "sparkWords": ["stamps", "puddles", "teapots"]
+          }
+        },
+        { "type": "text", "text": ". One recent visitor called it \"the most " },
+        {
+          "type": "blank",
+          "blank": {
+            "id": "b9",
+            "category": "adjective",
+            "categoryLabel": "ADJECTIVE",
+            "prompt": "Give me ANOTHER describing word",
+            "subHint": "How did the visitor feel about it?",
+            "sparkWords": ["unforgettable", "damp", "ticklish"]
+          }
+        },
+        { "type": "text", "text": " home I have ever run out of.\" Another simply yelled \"" },
+        {
+          "type": "blank",
+          "blank": {
+            "id": "b10",
+            "category": "exclamation",
+            "categoryLabel": "EXCLAMATION",
+            "prompt": "What do you shout as you run away?",
+            "subHint": "Short and loud",
+            "sparkWords": ["Nope!", "Mommy!", "Abandon house!"]
+          }
+        },
+        { "type": "text", "text": "\" and jumped into the " },
+        {
+          "type": "blank",
+          "blank": {
+            "id": "b11",
+            "category": "noun",
+            "categoryLabel": "NOUN",
+            "prompt": "Name something you could jump into",
+            "subHint": "One thing",
+            "sparkWords": ["hedge", "swimming pool", "pie"]
+          }
+        },
+        { "type": "text", "text": ". Call today! Price: one candle and a sandwich." }
+      ],
+      "tags": {
+        "familySafe": true,
+        "ageRating": "all-ages",
+        "themes": [
+          "spooky",
+          "houses"
+        ]
+      }
+    },
+    {
+      "id": "spooky-werewolf-haircut",
+      "title": "A Werewolf Walks into a Hair Salon",
+      "body": [
+        { "type": "text", "text": "The full moon was rising, and " },
+        {
+          "type": "blank",
+          "blank": {
+            "id": "b1",
+            "category": "name",
+            "categoryLabel": "NAME",
+            "prompt": "Name a werewolf",
+            "subHint": "Fierce or friendly",
+            "sparkWords": ["Harold", "Fluffernutter", "Wolfgang"]
+          }
+        },
+        { "type": "text", "text": " had a hair emergency. \"Just a trim,\" the werewolf told the barber. \"I have a " },
+        {
+          "type": "blank",
+          "blank": {
+            "id": "b2",
+            "category": "adjective",
+            "categoryLabel": "ADJECTIVE",
+            "prompt": "Give me a describing word for a party",
+            "subHint": "What kind of party?",
+            "sparkWords": ["glamorous", "muddy", "top-secret"]
+          }
+        },
+        { "type": "text", "text": " party at " },
+        {
+          "type": "blank",
+          "blank": {
+            "id": "b3",
+            "category": "place",
+            "categoryLabel": "PLACE",
+            "prompt": "Name a place for a party",
+            "subHint": "Indoors, outdoors or underwater",
+            "sparkWords": ["the bowling alley", "Dracula's castle", "a treehouse"]
+          }
+        },
+        { "type": "text", "text": " and I look like a " },
+        {
+          "type": "blank",
+          "blank": {
+            "id": "b4",
+            "category": "noun",
+            "categoryLabel": "NOUN",
+            "prompt": "Name something messy or fluffy",
+            "subHint": "One thing",
+            "sparkWords": ["haystack", "feather duster", "dandelion"]
+          }
+        },
+        { "type": "text", "text": ".\" The barber snipped for " },
+        {
+          "type": "blank",
+          "blank": {
+            "id": "b5",
+            "category": "number",
+            "categoryLabel": "NUMBER",
+            "prompt": "Give me a number of hours",
+            "subHint": "How long does a werewolf haircut take?",
+            "sparkWords": ["six", "ninety", "two hundred"]
+          }
+        },
+        { "type": "text", "text": " hours. Hair piled up past the chairs and past the " },
+        {
+          "type": "blank",
+          "blank": {
+            "id": "b6",
+            "category": "plural-noun",
+            "categoryLabel": "PLURAL NOUN",
+            "prompt": "Name some things on a wall or a shelf",
+            "subHint": "More than one",
+            "sparkWords": ["mirrors", "clocks", "trophies"]
+          }
+        },
+        { "type": "text", "text": ". Somewhere inside it, a customer began to " },
+        {
+          "type": "blank",
+          "blank": {
+            "id": "b7",
+            "category": "verb",
+            "categoryLabel": "VERB",
+            "prompt": "Give me something to do when you are stuck",
+            "subHint": "An action word",
+            "sparkWords": ["whistle", "wriggle", "tell jokes"]
+          }
+        },
+        { "type": "text", "text": ". \"All done!\" said the barber, spinning the chair. The werewolf looked in the mirror. Curls! Ribbons! " },
+        {
+          "type": "blank",
+          "blank": {
+            "id": "b8",
+            "category": "plural-noun",
+            "categoryLabel": "PLURAL NOUN",
+            "prompt": "Name some decorations",
+            "subHint": "More than one",
+            "sparkWords": ["Glitter bows", "Christmas lights", "Seashells"]
+          }
+        },
+        { "type": "text", "text": "! \"" },
+        {
+          "type": "blank",
+          "blank": {
+            "id": "b9",
+            "category": "exclamation",
+            "categoryLabel": "EXCLAMATION",
+            "prompt": "What would you shout if you got a wild new haircut?",
+            "subHint": "Happy or horrified",
+            "sparkWords": ["Ta-da!", "Ooh la la!", "Awooo!"]
+          }
+        },
+        { "type": "text", "text": "\" And that is how a werewolf won first prize in the " },
+        {
+          "type": "blank",
+          "blank": {
+            "id": "b10",
+            "category": "adjective",
+            "categoryLabel": "ADJECTIVE",
+            "prompt": "Give me ANOTHER describing word",
+            "subHint": "This one describes a contest",
+            "sparkWords": ["annual", "ridiculous", "royal"]
+          }
+        },
+        { "type": "text", "text": " Poodle Show, and went home with a golden " },
+        {
+          "type": "blank",
+          "blank": {
+            "id": "b11",
+            "category": "noun",
+            "categoryLabel": "NOUN",
+            "prompt": "Name a strange prize",
+            "subHint": "One thing",
+            "sparkWords": ["fire hydrant", "bathtub", "pork chop"]
+          }
+        },
+        { "type": "text", "text": "." }
+      ],
+      "tags": {
+        "familySafe": true,
+        "ageRating": "all-ages",
+        "themes": [
+          "spooky",
+          "werewolves"
+        ]
+      }
+    },
+    {
+      "id": "spooky-pumpkin-problem",
+      "title": "The Pumpkin with Opinions",
+      "body": [
+        { "type": "text", "text": "We carved our pumpkin a " },
+        {
+          "type": "blank",
+          "blank": {
+            "id": "b1",
+            "category": "adjective",
+            "categoryLabel": "ADJECTIVE",
+            "prompt": "Give me a describing word for a face",
+            "subHint": "What kind of face should it have?",
+            "sparkWords": ["goofy", "wise", "sleepy"]
+          }
+        },
+        { "type": "text", "text": " face, lit the candle, and stepped back. \"" },
+        {
+          "type": "blank",
+          "blank": {
+            "id": "b2",
+            "category": "exclamation",
+            "categoryLabel": "EXCLAMATION",
+            "prompt": "What would a grumpy pumpkin say first?",
+            "subHint": "A word or two",
+            "sparkWords": ["Excuse me!", "Ahem!", "Rude!"]
+          }
+        },
+        { "type": "text", "text": "\" said the pumpkin. \"You call these eyebrows?\" It asked for a hat. It asked for " },
+        {
+          "type": "blank",
+          "blank": {
+            "id": "b3",
+            "category": "plural-noun",
+            "categoryLabel": "PLURAL NOUN",
+            "prompt": "Name some things a pumpkin might want",
+            "subHint": "More than one",
+            "sparkWords": ["pillows", "sunglasses", "tiny shoes"]
+          }
+        },
+        { "type": "text", "text": ". Then it asked to be driven to " },
+        {
+          "type": "blank",
+          "blank": {
+            "id": "b4",
+            "category": "place",
+            "categoryLabel": "PLACE",
+            "prompt": "Name somewhere to take a pumpkin",
+            "subHint": "A day out!",
+            "sparkWords": ["the beach", "the dentist", "Las Vegas"]
+          }
+        },
+        { "type": "text", "text": ". We said no, so now it will only " },
+        {
+          "type": "blank",
+          "blank": {
+            "id": "b5",
+            "category": "verb",
+            "categoryLabel": "VERB",
+            "prompt": "Give me something annoying to do all night",
+            "subHint": "An action word",
+            "sparkWords": ["sing", "snore", "complain"]
+          }
+        },
+        { "type": "text", "text": " until morning. Next year we are carving a " },
+        {
+          "type": "blank",
+          "blank": {
+            "id": "b6",
+            "category": "noun",
+            "categoryLabel": "NOUN",
+            "prompt": "Name something you could try to carve",
+            "subHint": "One thing",
+            "sparkWords": ["watermelon", "potato", "bar of soap"]
+          }
+        },
+        { "type": "text", "text": "." }
+      ],
+      "tags": {
+        "familySafe": true,
+        "ageRating": "all-ages",
+        "themes": [
+          "spooky",
+          "halloween"
+        ]
+      }
+    },
+    {
+      "id": "spooky-spider-roommate",
+      "title": "My Roommate Is a Spider",
+      "body": [
+        { "type": "text", "text": "There is a spider in my room. Her name is " },
+        {
+          "type": "blank",
+          "blank": {
+            "id": "b1",
+            "category": "name",
+            "categoryLabel": "NAME",
+            "prompt": "Name a spider",
+            "subHint": "As fancy or as plain as you like",
+            "sparkWords": ["Deborah", "Legs", "Lady Webster"]
+          }
+        },
+        { "type": "text", "text": " and she has " },
+        {
+          "type": "blank",
+          "blank": {
+            "id": "b2",
+            "category": "number",
+            "categoryLabel": "NUMBER",
+            "prompt": "Give me a number",
+            "subHint": "How many legs, really?",
+            "sparkWords": ["eight", "seventeen", "too many"]
+          }
+        },
+        { "type": "text", "text": " very " },
+        {
+          "type": "blank",
+          "blank": {
+            "id": "b3",
+            "category": "adjective",
+            "categoryLabel": "ADJECTIVE",
+            "prompt": "Give me a describing word for some legs",
+            "subHint": "Eight of them, remember",
+            "sparkWords": ["hairy", "elegant", "wobbly"]
+          }
+        },
+        { "type": "text", "text": " legs. She knits all night. So far she has made me a scarf, a hammock, and a cozy little cover for my " },
+        {
+          "type": "blank",
+          "blank": {
+            "id": "b4",
+            "category": "noun",
+            "categoryLabel": "NOUN",
+            "prompt": "Name something you own",
+            "subHint": "One thing",
+            "sparkWords": ["toothbrush", "bicycle", "pet rock"]
+          }
+        },
+        { "type": "text", "text": ". In return I bring her " },
+        {
+          "type": "blank",
+          "blank": {
+            "id": "b5",
+            "category": "plural-noun",
+            "categoryLabel": "PLURAL NOUN",
+            "prompt": "Name a snack for a spider",
+            "subHint": "More than one",
+            "sparkWords": ["raisins", "meatballs", "cornflakes"]
+          }
+        },
+        { "type": "text", "text": ", and we " },
+        {
+          "type": "blank",
+          "blank": {
+            "id": "b6",
+            "category": "verb",
+            "categoryLabel": "VERB",
+            "prompt": "Give me something friends do together",
+            "subHint": "An action word",
+            "sparkWords": ["giggle", "play cards", "stargaze"]
+          }
+        },
+        { "type": "text", "text": " until bedtime." }
+      ],
+      "tags": {
+        "familySafe": true,
+        "ageRating": "all-ages",
+        "themes": [
+          "spooky",
+          "spiders"
+        ]
+      },
+      "wordBank": [
+        { "category": "name", "word": "Count Snackula" },
+        { "category": "name", "word": "Boo-linda" },
+        { "category": "name", "word": "Grandma Ghoul" },
+        { "category": "name", "word": "Sir Creaks-a-Lot" },
+        { "category": "name", "word": "Wart" },
+        { "category": "name", "word": "Moldy Maude" },
+        { "category": "name", "word": "Kevin" },
+        { "category": "number", "word": "thirteen" },
+        { "category": "number", "word": "a million" },
+        { "category": "number", "word": "three and a half" },
+        { "category": "number", "word": "ninety-nine" },
+        { "category": "number", "word": "zero" },
+        { "category": "number", "word": "seven hundred" },
+        { "category": "number", "word": "a haunted dozen" },
+        { "category": "adjective", "word": "cobwebby" },
+        { "category": "adjective", "word": "moonlit" },
+        { "category": "adjective", "word": "slimy" },
+        { "category": "adjective", "word": "shivery" },
+        { "category": "adjective", "word": "lopsided" },
+        { "category": "adjective", "word": "glow-in-the-dark" },
+        { "category": "adjective", "word": "grumpy" },
+        { "category": "noun", "word": "pumpkin" },
+        { "category": "noun", "word": "haunted toaster" },
+        { "category": "noun", "word": "broomstick" },
+        { "category": "noun", "word": "rubber bat" },
+        { "category": "noun", "word": "left slipper" },
+        { "category": "noun", "word": "jelly mold" },
+        { "category": "noun", "word": "creaky door" },
+        { "category": "plural-noun", "word": "eyeballs" },
+        { "category": "plural-noun", "word": "candy corns" },
+        { "category": "plural-noun", "word": "fuzzy spiders" },
+        { "category": "plural-noun", "word": "mismatched socks" },
+        { "category": "plural-noun", "word": "jellybeans" },
+        { "category": "plural-noun", "word": "cauldrons" },
+        { "category": "plural-noun", "word": "bedsheets" },
+        { "category": "verb", "word": "howl" },
+        { "category": "verb", "word": "wobble" },
+        { "category": "verb", "word": "moonwalk" },
+        { "category": "verb", "word": "cackle" },
+        { "category": "verb", "word": "tiptoe" },
+        { "category": "verb", "word": "hiccup" },
+        { "category": "verb", "word": "boogie" }
+      ]
+    },
+    {
+      "id": "spooky-midnight-bus",
+      "title": "The Midnight Bus",
+      "body": [
+        { "type": "text", "text": "At midnight a " },
+        {
+          "type": "blank",
+          "blank": {
+            "id": "b1",
+            "category": "adjective",
+            "categoryLabel": "ADJECTIVE",
+            "prompt": "Give me a describing word for a bus",
+            "subHint": "Its color, its smell, its mood",
+            "sparkWords": ["foggy", "neon green", "grumbling"]
+          }
+        },
+        { "type": "text", "text": " bus pulled up, driven by a " },
+        {
+          "type": "blank",
+          "blank": {
+            "id": "b2",
+            "category": "noun",
+            "categoryLabel": "NOUN",
+            "prompt": "Name an animal or a creature",
+            "subHint": "Just one",
+            "sparkWords": ["goblin", "pelican", "zombie"]
+          }
+        },
+        { "type": "text", "text": " in a little cap. \"All aboard for " },
+        {
+          "type": "blank",
+          "blank": {
+            "id": "b3",
+            "category": "place",
+            "categoryLabel": "PLACE",
+            "prompt": "Where does the midnight bus go?",
+            "subHint": "Anywhere at all",
+            "sparkWords": ["the Isle of Soup", "Transylvania", "your school"]
+          }
+        },
+        { "type": "text", "text": "!\" the driver called. \"Tickets are " },
+        {
+          "type": "blank",
+          "blank": {
+            "id": "b4",
+            "category": "number",
+            "categoryLabel": "NUMBER",
+            "prompt": "Give me a number",
+            "subHint": "How much is a ticket?",
+            "sparkWords": ["three", "a million", "zero"]
+          }
+        },
+        { "type": "text", "text": " " },
+        {
+          "type": "blank",
+          "blank": {
+            "id": "b5",
+            "category": "plural-noun",
+            "categoryLabel": "PLURAL NOUN",
+            "prompt": "Name some things you could pay with",
+            "subHint": "More than one",
+            "sparkWords": ["buttons", "toenails", "acorns"]
+          }
+        },
+        { "type": "text", "text": " each. No refunds, and please do not " },
+        {
+          "type": "blank",
+          "blank": {
+            "id": "b6",
+            "category": "verb",
+            "categoryLabel": "VERB",
+            "prompt": "Give me something you should not do on a bus",
+            "subHint": "An action word",
+            "sparkWords": ["howl", "juggle", "sneeze"]
+          }
+        },
+        { "type": "text", "text": " until we stop.\" I took one look at the other passengers and decided to walk." }
+      ],
+      "tags": {
+        "familySafe": true,
+        "ageRating": "all-ages",
+        "themes": [
+          "spooky",
+          "travel"
+        ]
+      }
+    },
+    {
+      "id": "spooky-camp-story",
+      "title": "The Worst Campfire Story Ever Told",
+      "body": [
+        { "type": "text", "text": "\"It was a " },
+        {
+          "type": "blank",
+          "blank": {
+            "id": "b1",
+            "category": "adjective",
+            "categoryLabel": "ADJECTIVE",
+            "prompt": "Give me a describing word for a night",
+            "subHint": "Set the scene!",
+            "sparkWords": ["dark", "soggy", "suspiciously quiet"]
+          }
+        },
+        { "type": "text", "text": " night,\" whispered " },
+        {
+          "type": "blank",
+          "blank": {
+            "id": "b2",
+            "category": "name",
+            "categoryLabel": "NAME",
+            "prompt": "Who is telling the story?",
+            "subHint": "Someone you know, or someone you don't",
+            "sparkWords": ["Dad", "Counselor Pickles", "Cousin Tina"]
+          }
+        },
+        { "type": "text", "text": ", holding a flashlight under a very serious chin. \"Deep in the woods near " },
+        {
+          "type": "blank",
+          "blank": {
+            "id": "b3",
+            "category": "place",
+            "categoryLabel": "PLACE",
+            "prompt": "Name a place in the wild",
+            "subHint": "Woods, lakes, mountains",
+            "sparkWords": ["Lake Itchy", "Mount Mumble", "the lost golf course"]
+          }
+        },
+        { "type": "text", "text": ", something started to " },
+        {
+          "type": "blank",
+          "blank": {
+            "id": "b4",
+            "category": "verb",
+            "categoryLabel": "VERB",
+            "prompt": "Give me a creepy or funny sound to make",
+            "subHint": "An action word that makes a noise",
+            "sparkWords": ["moan", "gargle", "honk"]
+          }
+        },
+        { "type": "text", "text": ". Closer it came. Closer! It had the eyes of a " },
+        {
+          "type": "blank",
+          "blank": {
+            "id": "b5",
+            "category": "noun",
+            "categoryLabel": "NOUN",
+            "prompt": "Name an animal",
+            "subHint": "Just one",
+            "sparkWords": ["goat", "goldfish", "tiger"]
+          }
+        },
+        { "type": "text", "text": " and the claws of " },
+        {
+          "type": "blank",
+          "blank": {
+            "id": "b6",
+            "category": "number",
+            "categoryLabel": "NUMBER",
+            "prompt": "Give me a number",
+            "subHint": "Pick a scary one",
+            "sparkWords": ["two", "fifty", "ten thousand"]
+          }
+        },
+        { "type": "text", "text": " angry " },
+        {
+          "type": "blank",
+          "blank": {
+            "id": "b7",
+            "category": "plural-noun",
+            "categoryLabel": "PLURAL NOUN",
+            "prompt": "Name some animals",
+            "subHint": "More than one",
+            "sparkWords": ["lobsters", "kittens", "owls"]
+          }
+        },
+        { "type": "text", "text": "!\" We all squeezed together. Somebody dropped a " },
+        {
+          "type": "blank",
+          "blank": {
+            "id": "b8",
+            "category": "adjective",
+            "categoryLabel": "ADJECTIVE",
+            "prompt": "Give me ANOTHER describing word",
+            "subHint": "This one describes a marshmallow",
+            "sparkWords": ["flaming", "gooey", "half-eaten"]
+          }
+        },
+        { "type": "text", "text": " marshmallow. \"And then it opened its huge mouth and said...\" \"" },
+        {
+          "type": "blank",
+          "blank": {
+            "id": "b9",
+            "category": "exclamation",
+            "categoryLabel": "EXCLAMATION",
+            "prompt": "What did the creature say?",
+            "subHint": "A word or two, nice and loud",
+            "sparkWords": ["Got any snacks?", "Boo-ya!", "Bless you!"]
+          }
+        },
+        { "type": "text", "text": "\" yelled a voice behind us. Everybody ran. We left behind the tent, the snacks, and all of our " },
+        {
+          "type": "blank",
+          "blank": {
+            "id": "b10",
+            "category": "plural-noun",
+            "categoryLabel": "PLURAL NOUN",
+            "prompt": "Name some things you pack for camping",
+            "subHint": "More than one",
+            "sparkWords": ["sleeping bags", "spoons", "clean underpants"]
+          }
+        },
+        { "type": "text", "text": ". It was only the park ranger, returning our lost " },
+        {
+          "type": "blank",
+          "blank": {
+            "id": "b11",
+            "category": "noun",
+            "categoryLabel": "NOUN",
+            "prompt": "Name something you could lose in the woods",
+            "subHint": "One thing",
+            "sparkWords": ["canoe", "left boot", "grandmother"]
+          }
+        },
+        { "type": "text", "text": "." }
+      ],
+      "tags": {
+        "familySafe": true,
+        "ageRating": "all-ages",
+        "themes": [
+          "spooky",
+          "camping"
+        ]
+      },
+      "wordBank": [
+        { "category": "adjective", "word": "cobwebby" },
+        { "category": "adjective", "word": "moonlit" },
+        { "category": "adjective", "word": "slimy" },
+        { "category": "adjective", "word": "shivery" },
+        { "category": "adjective", "word": "lopsided" },
+        { "category": "adjective", "word": "glow-in-the-dark" },
+        { "category": "adjective", "word": "grumpy" },
+        { "category": "name", "word": "Count Snackula" },
+        { "category": "name", "word": "Boo-linda" },
+        { "category": "name", "word": "Grandma Ghoul" },
+        { "category": "name", "word": "Sir Creaks-a-Lot" },
+        { "category": "name", "word": "Wart" },
+        { "category": "name", "word": "Moldy Maude" },
+        { "category": "name", "word": "Kevin" },
+        { "category": "place", "word": "the haunted laundromat" },
+        { "category": "place", "word": "Pumpkin Pond" },
+        { "category": "place", "word": "the creaky attic" },
+        { "category": "place", "word": "Goosebump Gulch" },
+        { "category": "place", "word": "the midnight car wash" },
+        { "category": "place", "word": "Cobweb Corner" },
+        { "category": "place", "word": "Bat Cave Bowling" },
+        { "category": "verb", "word": "howl" },
+        { "category": "verb", "word": "wobble" },
+        { "category": "verb", "word": "moonwalk" },
+        { "category": "verb", "word": "cackle" },
+        { "category": "verb", "word": "tiptoe" },
+        { "category": "verb", "word": "hiccup" },
+        { "category": "verb", "word": "boogie" },
+        { "category": "noun", "word": "pumpkin" },
+        { "category": "noun", "word": "haunted toaster" },
+        { "category": "noun", "word": "broomstick" },
+        { "category": "noun", "word": "rubber bat" },
+        { "category": "noun", "word": "left slipper" },
+        { "category": "noun", "word": "jelly mold" },
+        { "category": "noun", "word": "creaky door" },
+        { "category": "number", "word": "thirteen" },
+        { "category": "number", "word": "a million" },
+        { "category": "number", "word": "three and a half" },
+        { "category": "number", "word": "ninety-nine" },
+        { "category": "number", "word": "zero" },
+        { "category": "number", "word": "seven hundred" },
+        { "category": "number", "word": "a haunted dozen" },
+        { "category": "plural-noun", "word": "eyeballs" },
+        { "category": "plural-noun", "word": "candy corns" },
+        { "category": "plural-noun", "word": "fuzzy spiders" },
+        { "category": "plural-noun", "word": "mismatched socks" },
+        { "category": "plural-noun", "word": "jellybeans" },
+        { "category": "plural-noun", "word": "cauldrons" },
+        { "category": "plural-noun", "word": "bedsheets" },
+        { "category": "exclamation", "word": "Boo!" },
+        { "category": "exclamation", "word": "Great ghosts!" },
+        { "category": "exclamation", "word": "Eek!" },
+        { "category": "exclamation", "word": "Holy pumpkins!" },
+        { "category": "exclamation", "word": "Yikes!" },
+        { "category": "exclamation", "word": "Jumping jellybats!" },
+        { "category": "exclamation", "word": "Not the broccoli!" }
+      ]
+    }
+  ]
+}

@@ -66,4 +66,10 @@ public interface IFamilyDeviceTokenStore
     /// to a clean no-op rather than an error). The caller passes the full desired row.
     /// </summary>
     Task<bool> UpdateAsync(FamilyDeviceToken token, CancellationToken ct = default);
+
+    /// <summary>
+    /// Permanently deletes every linked-device row for the account (accounts-identity/11). Idempotent;
+    /// throws on a real storage failure so a deletion is never reported early.
+    /// </summary>
+    Task DeleteAllForAccountAsync(Guid accountId, CancellationToken ct = default);
 }

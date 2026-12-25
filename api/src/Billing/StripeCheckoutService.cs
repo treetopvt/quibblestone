@@ -115,6 +115,12 @@ public sealed class StripeCheckoutService : IStripeCheckoutService
         {
             options.SubscriptionData = new SessionSubscriptionDataOptions { Metadata = metadata };
         }
+        else
+        {
+            // Stripe copies payment-intent metadata onto the charge, which is the only object
+            // a charge.refunded event carries - so this is how a pack refund finds its pack.
+            options.PaymentIntentData = new SessionPaymentIntentDataOptions { Metadata = metadata };
+        }
 
         return options;
     }

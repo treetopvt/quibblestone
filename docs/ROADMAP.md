@@ -283,6 +283,10 @@ dependency) are recorded in the audit and can ride until after the test.
 - **Provision Table Storage for the public tale page** (it ships disabled behind
   the connection-string flag) + the TTL sweep (#150); the report/takedown queue
   is already live.
+- **Paid plan** (`billing-entitlements`, `story-packs/02-03`): the Family Plan is enforced
+  on the server and the Spooky Pack has 12 tales. What is left is the owner's checklist,
+  [`paid-plan-go-live.md`](runbooks/paid-plan-go-live.md), including a real Stripe
+  test-mode pass.
 - **Go live on Stripe**: real keys + price ids via the runbook (the dual-mode
   toggle and the operator console exist); relocate the billing-mode toggle into
   the console; operator grant/revoke is already there for support.

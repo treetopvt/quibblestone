@@ -790,6 +790,12 @@ else
 // SECRETS, never committed / never VITE_*, AC-01). Registered as a singleton so the
 // checkout service and webhook handler share one bound instance.
 var stripeOptions = builder.Configuration.GetSection(StripeOptions.SectionName).Get<StripeOptions>() ?? new StripeOptions();
+// Never sell what we cannot remember selling: see BillingStorageGuard.
+var billingDisabledForStorage = BillingStorageGuard.MustDisable(stripeOptions, builder.Environment.IsDevelopment(), entitlementsConnectionString);
+if (billingDisabledForStorage)
+{
+    stripeOptions = new StripeOptions();
+}
 builder.Services.AddSingleton(stripeOptions);
 
 // billing-entitlements/06 (live/test mode toggle): the persisted active-mode flag,
@@ -917,6 +923,11 @@ builder.Services.AddSingleton<SupportResyncAccountThrottle>();
 // is fixed after construction (price ids resolved from StripeOptions).
 builder.Services.AddSingleton<IProductCatalog, ProductCatalog>();
 
+// The shop's price tags and the self-serve "manage my plan" link. Both talk to Stripe only
+// when asked, so they are safe to register with no Stripe setup (they return null).
+builder.Services.AddSingleton<IStripePriceSource, StripePriceSource>();
+builder.Services.AddSingleton<IStripePortalService, StripePortalService>();
+
 // accounts-identity/02 (lightweight purchaser account, #68): the purchaser-account
 // store, chosen at STARTUP by whether a storage connection string is configured -
 // EXACTLY the config-presence idiom of the telemetry sink / published-tale store
@@ -1001,11 +1012,30 @@ builder.Services.AddSingleton<IFamilyLinkCodeStore, InMemoryFamilyLinkCodeStore>
 // resolver, which resolves a presented device token to its family + adult-unlock signal).
 builder.Services.AddSingleton<FamilyDeviceLinkService>();
 
+// The shared "credential -> capabilities" rule, used by GET /api/packs (the hub builds its own
+// from the same class). A singleton: every dependency is one.
+builder.Services.AddSingleton<FamilyCapabilityResolver>();
+// accounts-identity/10 (#247): the SHARED adult-signal resolver (AC-06, "one resolver,
+// not a fork"). The connect-time "adult unlock" decision (purchaser -> true; family-device
+// token -> its IsAdultConfirmedDevice flag; else false) extracted out of GameHub's inline
+// OnConnectedAsync branching so BOTH the hub (group play) and solo play's new
+// GET /api/accounts/adult-signal endpoint route through ONE definition and can never drift.
+// Returns ONLY the bool (identity discarded inside), fail-safe to false on any error (AC-04).
+// A singleton over the purchaser + device-link resolvers it already reuses.
+builder.Services.AddSingleton<IAdultSignalResolver, AdultSignalResolutionService>();
+
 // accounts-identity/09: the GLOBAL redeem/refresh ceiling (ADR 0003 security posture - a
 // per-IP-only limiter is defeated by IP rotation). In-code rather than a second rate-limit
 // policy because ASP.NET allows only one [EnableRateLimiting] per endpoint (the per-IP
 // policy claims it); the controller checks this process-wide fixed-window counter first.
 builder.Services.AddSingleton<FamilyDeviceRedeemGlobalThrottle>();
+
+// accounts-identity/11 (account deletion): erases a family account across every store
+// that keys data to it, after ending any live subscription. Both are singletons over the
+// stores registered above; with billing off, the canceller finds nothing to end.
+builder.Services.AddSingleton<IStripeSubscriptionTerminator, StripeSubscriptionTerminator>();
+builder.Services.AddSingleton<ISubscriptionCanceller, SubscriptionCanceller>();
+builder.Services.AddSingleton<AccountDeletionService>();
 
 // platform-devops/08 (AC-07): the single-use magic-link nonce store. Config-presence
 // split mirroring the account store above: WITH a storage connection string
@@ -1274,6 +1304,13 @@ builder.Services.AddCors(options =>
 });
 
 var app = builder.Build();
+
+if (billingDisabledForStorage)
+{
+    app.Logger.LogError(
+        "Billing is OFF: Stripe is configured but {Setting} is not, so purchases would be lost at the next restart.",
+        BillingStorageGuard.StorageSetting);
+}
 
 // --- HTTP request pipeline ----------------------------------------------------
 
