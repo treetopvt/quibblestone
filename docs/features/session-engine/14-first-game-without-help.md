@@ -23,7 +23,7 @@ found places where that person got stuck. See [feature.md](./feature.md).
 - [x] AC-06: Given I am the host and alone, then the main button is the invite, and Start
       says what it is waiting for. A failed start always shows a reason.
 - [x] AC-07: Given a small phone, then the Join button and any error are on screen without
-      scrolling.
+      scrolling. The analytics question waits for the home screen, so it never covers them.
 - [x] AC-08: Given I am asked for a word, then the word type is in everyday language
       ("Describing word", not "ADJECTIVE").
 
@@ -48,5 +48,6 @@ found places where that person got stuck. See [feature.md](./feature.md).
 | AC-02 | `WaitingForHost.test.ts`, `tests/first-game.spec.ts` |
 | AC-03 | `GameHubJoinTests`, `useJoinWhenReady.test.tsx`, `countReaders.test.ts`, `tests/first-game.spec.ts` |
 | AC-04 | `roomCode.test.ts`, `tests/first-game.spec.ts` |
-| AC-05, AC-06, AC-07 | `tests/first-game.spec.ts` |
+| AC-05, AC-06 | `tests/first-game.spec.ts` |
+| AC-07 | `tests/first-game.spec.ts`, `ConsentBanner.test.tsx` |
 | AC-08 | manual: every word type in a full round |
