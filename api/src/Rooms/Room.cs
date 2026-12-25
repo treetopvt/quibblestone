@@ -51,6 +51,7 @@
 
 using System.Security.Cryptography;
 using QuibbleStone.Api.Entitlements;
+using QuibbleStone.Api.StepCounts;
 
 namespace QuibbleStone.Api.Rooms;
 
@@ -557,6 +558,9 @@ public sealed class Room
     /// ever learning who was in it (AC-04).
     /// </summary>
     public string InstanceId { get; }
+
+    /// <summary>Which counted steps this game has reached (analytics/02). In memory only.</summary>
+    public GameSteps Steps { get; } = new();
 
     /// <summary>
     /// Last time this room saw activity. Bumped by <see cref="Touch"/>; the

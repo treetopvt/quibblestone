@@ -16,6 +16,12 @@ jobs:
   api:
     name: Build + test API (.NET)
     runs-on: ubuntu-latest
+    # Local table storage for the [AzuriteFact] specs, which skip without it.
+    services:
+      azurite:
+        image: mcr.microsoft.com/azure-storage/azurite:3.34.0
+        ports:
+          - 10002:10002
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-dotnet@v5
@@ -29,6 +35,8 @@ jobs:
       # is collected via coverlet (XPlat Code Coverage) and uploaded as an
       # artifact (see tests/QuibbleStone.Api.Tests).
       - name: Test
+        env:
+          QUIBBLESTONE_TEST_AZURITE: '1'
         run: >-
           dotnet test QuibbleStone.slnx --configuration Release --no-build
           --collect:"XPlat Code Coverage"

@@ -66,6 +66,7 @@ both):
 | Story | Title | Status |
 |---|---|---|
 | 01 | GA4 + Clarity, consent-gated and anonymous | In Progress |
+| 02 | [See where people stop](./02-where-people-stop.md) (our own daily totals, no third party) | Complete |
 
 ## Dependencies
 - **child-safety/01-02** (the no-PII / no-content posture and the family-safe

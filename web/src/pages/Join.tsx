@@ -31,6 +31,7 @@ import {
 } from '../components';
 import type { GuardianVariant } from '../components';
 import type { JoinResult } from '../signalr/useGameHub';
+import { useInviteSteps } from '../telemetry/inviteSteps';
 import { RoomCodeField } from './join/RoomCodeField';
 import { CODE_LENGTH, parseRoomCode } from './join/roomCode';
 import { useJoinWhenReady } from './join/useJoinWhenReady';
@@ -85,10 +86,12 @@ export function Join({
     defaultValues: { code: invitedCode, displayName: initialNickname, selectedVariant: initialVariant },
     mode: 'onChange',
   });
-  const { waiting, error, join, stopWaiting } = useJoinWhenReady(onJoin);
-
   // An invite link already carries the code, so the slots stay out of the way.
-  const [showInvite, setShowInvite] = useState(invitedCode.length === CODE_LENGTH);
+  const isInvited = invitedCode.length === CODE_LENGTH;
+  const [showInvite, setShowInvite] = useState(isInvited);
+
+  const countedJoin = useInviteSteps(isInvited ? invitedCode : null, onJoin);
+  const { waiting, error, join, stopWaiting } = useJoinWhenReady(countedJoin);
 
   const code = watch('code');
   const hasName = watch('displayName').trim().length > 0;
