@@ -189,6 +189,14 @@ resource apiApp 'Microsoft.Web/sites@2024-04-01' = {
           name: 'Accounts__StorageConnectionString'
           value: 'DefaultEndpointsProtocol=https;AccountName=${storage.name};AccountKey=${storage.listKeys().keys[0].value};EndpointSuffix=${environment().suffixes.storage}'
         }
+        // Where purchases live: the entitlement grants, the processed Stripe event ids, the
+        // Live/Test switch, runtime settings and the operator action log all ride this one
+        // connection. WITHOUT it the API keeps them in memory, so every purchase would be
+        // forgotten at the next restart or deploy. Same account, same posture as above.
+        {
+          name: 'Entitlements__StorageConnectionString'
+          value: 'DefaultEndpointsProtocol=https;AccountName=${storage.name};AccountKey=${storage.listKeys().keys[0].value};EndpointSuffix=${environment().suffixes.storage}'
+        }
         // platform-devops/08 (AC-04): the durable magic-link HMAC signing key, read
         // as a Key Vault reference (the API identity is already "Key Vault Secrets
         // User" on this vault). The secret VALUE is CSPRNG-generated and set

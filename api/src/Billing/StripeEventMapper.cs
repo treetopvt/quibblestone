@@ -7,11 +7,22 @@
 //  not a rewrite (AC-04).
 //
 //  MAPPING (AC-03/AC-08):
-//    - checkout.session.completed        -> CheckoutCompleted (mode -> source)
+//    - checkout.session.completed        -> CheckoutCompleted (mode -> source), unless
+//                                           payment_status is "unpaid" (a delayed payment
+//                                           method that has not settled yet) -> Ignored
+//    - checkout.session.async_payment_succeeded -> CheckoutCompleted (it settled)
 //    - invoice.paid                      -> SubscriptionRenewed (extend to period end)
 //    - customer.subscription.updated     -> SubscriptionPastDue when status == past_due
 //    - customer.subscription.deleted     -> SubscriptionCanceled
+//    - charge.refunded (in full)         -> PurchaseRefunded, for one-time purchases only
+//                                           (a subscription charge carries no metadata of
+//                                           ours: its access ends when it is canceled)
 //    - anything else                     -> Ignored
+//
+//  WHERE THE METADATA LIVES ON AN INVOICE: Stripe does NOT copy subscription metadata
+//  onto invoice.metadata. It is snapshotted on parent.subscription_details.metadata, and
+//  on each subscription line item (the only copy older API versions send). Reading
+//  invoice.metadata alone silently drops every renewal.
 //  Capability keys + purchaser email + product id (billing-entitlements/08's
 //  qs_product) come from the metadata the checkout STAMPED (BillingMetadata) onto the
 //  session and (for subscriptions) the subscription. The Stripe subscription id is
@@ -50,8 +61,15 @@ public static class StripeEventMapper
 
         switch (stripeEvent.Type)
         {
-            case "checkout.session.completed" when stripeEvent.Data.Object is Session session:
+            case "checkout.session.completed" or "checkout.session.async_payment_succeeded"
+                when stripeEvent.Data.Object is Session session:
             {
+                if (string.Equals(session.PaymentStatus, "unpaid", StringComparison.Ordinal))
+                {
+                    // Nothing has been paid yet; async_payment_succeeded follows if it settles.
+                    return Ignored(id);
+                }
+
                 var source = string.Equals(session.Mode, "subscription", StringComparison.Ordinal)
                     ? GrantSource.Subscription
                     : GrantSource.OneTime;
@@ -59,7 +77,9 @@ public static class StripeEventMapper
                     id,
                     BillingEventKind.CheckoutCompleted,
                     source,
-                    PurchaserOf(session.Metadata, session.CustomerEmail),
+                    // customer_email is only what WE prefilled; what the buyer typed on
+                    // Stripe's page is customer_details.email.
+                    PurchaserOf(session.Metadata, session.CustomerEmail ?? session.CustomerDetails?.Email),
                     CapabilitiesOf(session.Metadata),
                     // The initial subscription period end is not on the session; the
                     // immediately-following invoice.paid sets the real lease end. The
@@ -74,14 +94,15 @@ public static class StripeEventMapper
 
             case "invoice.paid" when stripeEvent.Data.Object is Invoice invoice:
             {
+                var metadata = SubscriptionMetadataOf(invoice);
                 return new BillingEvent(
                     id,
                     BillingEventKind.SubscriptionRenewed,
                     GrantSource.Subscription,
-                    PurchaserOf(invoice.Metadata, invoice.CustomerEmail),
-                    CapabilitiesOf(invoice.Metadata),
+                    PurchaserOf(metadata, invoice.CustomerEmail),
+                    CapabilitiesOf(metadata),
                     PeriodEnd: PeriodEndOf(invoice),
-                    PlanId: ProductOf(invoice.Metadata),
+                    PlanId: ProductOf(metadata),
                     // The subscription id moved under Parent.SubscriptionDetails in newer
                     // Stripe API versions (billing-entitlements/08).
                     StripeSubscriptionId: invoice.Parent?.SubscriptionDetails?.SubscriptionId);
@@ -114,9 +135,40 @@ public static class StripeEventMapper
                     StripeSubscriptionId: deleted.Id);
             }
 
+            // Refunded is true only once the WHOLE charge is refunded; a partial refund is a
+            // goodwill gesture and leaves the pack unlocked.
+            case "charge.refunded" when stripeEvent.Data.Object is Charge { Refunded: true } charge:
+            {
+                return new BillingEvent(
+                    id,
+                    BillingEventKind.PurchaseRefunded,
+                    GrantSource.OneTime,
+                    PurchaserOf(charge.Metadata, customerEmail: null),
+                    CapabilitiesOf(charge.Metadata),
+                    PeriodEnd: null,
+                    PlanId: ProductOf(charge.Metadata));
+            }
+
             default:
-                return new BillingEvent(id, BillingEventKind.Ignored, GrantSource.OneTime, null, [], null);
+                return Ignored(id);
         }
+    }
+
+    private static BillingEvent Ignored(string id) =>
+        new(id, BillingEventKind.Ignored, GrantSource.OneTime, null, [], null);
+
+    // The subscription metadata an invoice carries (see the file header): the parent
+    // snapshot first, then the first line item that has ours, else the invoice's own.
+    private static IDictionary<string, string>? SubscriptionMetadataOf(Invoice invoice)
+    {
+        static bool HasOurs(IDictionary<string, string>? m) => m?.ContainsKey(BillingMetadata.CapabilitiesKey) == true;
+
+        var parent = invoice.Parent?.SubscriptionDetails?.Metadata;
+        if (HasOurs(parent))
+        {
+            return parent;
+        }
+        return (invoice.Lines?.Data ?? []).Select(line => line.Metadata).FirstOrDefault(HasOurs) ?? invoice.Metadata;
     }
 
     // The purchaser email: prefer the metadata the checkout stamped, fall back to the

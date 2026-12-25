@@ -56,7 +56,7 @@
 import { useMemo, useRef, useState } from 'react';
 import { Box, Button, Stack, Typography } from '@mui/material';
 import { AppBar, BottomActionBar } from '../components';
-import { seedLibrary } from '../content/seedLibrary';
+import { findStory } from '../content/storyRegistry';
 import { createAiJumbleRequester } from '../ai/jumbleClient';
 import { createCollection } from '../engine/engine';
 import { pickSparkWords } from '../engine/sparkFill';
@@ -200,10 +200,10 @@ export function GroupRound({
   // including a known-but-deferred "progressive-story" (AC-05) - so a wire drift
   // renders the safe default and never a Progressive Story surface (AC-03/AC-08).
   const gameMode = useMemo(() => findGroupMode(mode), [mode]);
-  // Resolve the full template from the bundled seed library BY ID (the server
-  // ships only the id - content stays client-side). Memoized on the id.
+  // Resolve the full template BY ID: from the bundle, or the story the hub sent along with
+  // the round (../content/storyRegistry.ts). Memoized on the id.
   const template = useMemo(
-    () => seedLibrary.find((t) => t.id === templateId),
+    () => findStory(templateId),
     [templateId],
   );
 

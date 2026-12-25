@@ -23,6 +23,8 @@
 //        * SubscriptionCanceled -> set validThrough to now so the lease reads expired
 //          at the NEXT session-creation - a read-time consequence, never a live
 //          mid-session revoke (billing-entitlements/01 AC-03).
+//        * PurchaseRefunded -> the same lapse, for a one-time pack refunded in full.
+//    - Out-of-order and overlapping events are safe: see MayReplace and ResolveLease.
 //
 //  DEFENSIVE INVARIANT: a subscription grant is NEVER written with a null (permanent)
 //  lease - if a subscription event somehow lacks a period end, it falls back to a
@@ -107,59 +109,91 @@ public sealed class StripeWebhookHandler
             return WebhookOutcome.Ignored;
         }
 
-        // Ensure the purchaser account exists (checkout naturally creates it - story 04)
-        // and key grants off its stable id (account.Id, AC-06 / billing-01 contract).
-        var account = await _accounts.CreateOrGetAsync(email, ct);
+        // Grants are keyed off the account's stable id (AC-06 / billing-01 contract). Only a
+        // completed PURCHASE may create the account. Every later event is about an account
+        // that must already exist: if it does not, the person deleted it, and a trailing
+        // Stripe event must not bring their email back.
+        var account = billingEvent.Kind == BillingEventKind.CheckoutCompleted
+            ? await _accounts.CreateOrGetAsync(email, ct)
+            : await _accounts.GetByIdentityAsync(email, ct);
+        if (account is null)
+        {
+            await _processed.MarkProcessedAsync(billingEvent.EventId, ct);
+            return WebhookOutcome.Ignored;
+        }
         var now = DateTimeOffset.UtcNow;
 
-        switch (billingEvent.Kind)
+        var held = (await _grants.GetGrantsAsync(account.Id, ct))
+            .ToDictionary(g => g.CapabilityKey, StringComparer.Ordinal);
+
+        foreach (var capability in billingEvent.CapabilityKeys)
         {
-            case BillingEventKind.CheckoutCompleted:
-            case BillingEventKind.SubscriptionRenewed:
-                var validThrough = BillingLeaseMath.ResolveLeaseEnd(billingEvent.Source, billingEvent.PeriodEnd, now, _options.PastDueGraceDays);
-                foreach (var capability in billingEvent.CapabilityKeys)
-                {
-                    await _grants.PutGrantAsync(account.Id, NewGrant(billingEvent, capability, validThrough, billingEvent.Source, mode), ct);
-                }
-                break;
-
-            case BillingEventKind.SubscriptionPastDue:
-                // Extend the lease by the grace window rather than expire it (AC-08 /
-                // Decision D). Never SHORTEN an already-longer lease.
-                //
-                // Bounded-ratchet tradeoff (review WARN-001), consciously accepted for a
-                // toy (CLAUDE.md section 10): the grace anchor is wall-clock `now`, so if
-                // this exact event were reprocessed (a crash between the grant write below
-                // and MarkProcessedAsync, or a concurrent redelivery) the lease would push
-                // out by the redelivery gap - an over-grant of hours, never a shorten,
-                // never a corruption, never a double-charge. Anchoring to `now` (not to the
-                // grant's stored end) is deliberate: it guarantees a failed card always buys
-                // a full grace window from the moment it failed, which matters more here
-                // than making reprocessing a perfect fixed point.
-                var graceEnd = now.AddDays(_options.PastDueGraceDays);
-                var existing = await _grants.GetGrantsAsync(account.Id, ct);
-                var byCapability = existing.ToDictionary(g => g.CapabilityKey, StringComparer.Ordinal);
-                foreach (var capability in billingEvent.CapabilityKeys)
-                {
-                    var currentEnd = byCapability.TryGetValue(capability, out var cur) ? cur.ValidThrough : null;
-                    var extended = currentEnd is { } end && end > graceEnd ? end : graceEnd;
-                    await _grants.PutGrantAsync(account.Id, NewGrant(billingEvent, capability, extended, GrantSource.Subscription, mode), ct);
-                }
-                break;
-
-            case BillingEventKind.SubscriptionCanceled:
-                // Let the lease pass (validThrough = now) so the NEXT session-creation
-                // read falls back to free - never a live mid-session revoke (AC-08 /
-                // billing-01 AC-03).
-                foreach (var capability in billingEvent.CapabilityKeys)
-                {
-                    await _grants.PutGrantAsync(account.Id, NewGrant(billingEvent, capability, now, GrantSource.Subscription, mode), ct);
-                }
-                break;
+            var current = held.GetValueOrDefault(capability);
+            if (!MayReplace(current, billingEvent, mode))
+            {
+                continue;
+            }
+            var leaseEnd = ResolveLease(current, billingEvent, now);
+            await _grants.PutGrantAsync(account.Id, NewGrant(billingEvent, capability, leaseEnd, billingEvent.Source, mode), ct);
         }
 
         await _processed.MarkProcessedAsync(billingEvent.EventId, ct);
         return WebhookOutcome.Processed;
+    }
+
+    /// <summary>
+    /// Whether this event may overwrite the grant the purchaser already holds for a
+    /// capability (the store keeps one row per capability):
+    ///  - A Test-mode event never touches an active Live grant (test cards are free).
+    ///  - A subscription event never replaces a PERMANENT grant (an operator comp): the
+    ///    comp would silently become a lease and vanish on cancel.
+    ///  - A cancel or refund only ends the purchase it belongs to. Canceling an old
+    ///    subscription must not end the newer one that replaced it.
+    /// </summary>
+    private static bool MayReplace(EntitlementGrant? current, BillingEvent billingEvent, StripeMode mode)
+    {
+        var ends = billingEvent.Kind is BillingEventKind.SubscriptionCanceled or BillingEventKind.PurchaseRefunded;
+        if (current is null)
+        {
+            // Nothing held: a purchase grants, but an ending has nothing to end.
+            return !ends;
+        }
+        if (mode == StripeMode.Test && current.Mode == StripeMode.Live && current.IsActiveAt(DateTimeOffset.UtcNow))
+        {
+            return false;
+        }
+        if (billingEvent.Source == GrantSource.Subscription && current.Source != GrantSource.Subscription && current.ValidThrough is null)
+        {
+            return false;
+        }
+        if (!ends)
+        {
+            return true;
+        }
+        var samePurchase = current.StripeSubscriptionId is null
+            || billingEvent.StripeSubscriptionId is null
+            || string.Equals(current.StripeSubscriptionId, billingEvent.StripeSubscriptionId, StringComparison.Ordinal);
+        return current.Source == billingEvent.Source && samePurchase;
+    }
+
+    /// <summary>
+    /// The lease end this event produces. Stripe does not deliver events in order
+    /// (invoice.paid often lands BEFORE checkout.session.completed), so a purchase,
+    /// renewal or grace extension never shortens a lease that already runs longer.
+    /// Only a cancel or refund ends one early, and only for the NEXT session created.
+    /// The past-due anchor is wall-clock now on purpose: a failed card always buys a full
+    /// grace window from the failure, at the cost of a few extra hours on a redelivery.
+    /// </summary>
+    private DateTimeOffset? ResolveLease(EntitlementGrant? current, BillingEvent billingEvent, DateTimeOffset now)
+    {
+        DateTimeOffset? leaseEnd = billingEvent.Kind switch
+        {
+            BillingEventKind.SubscriptionCanceled or BillingEventKind.PurchaseRefunded => now,
+            BillingEventKind.SubscriptionPastDue => now.AddDays(_options.PastDueGraceDays),
+            _ => BillingLeaseMath.ResolveLeaseEnd(billingEvent.Source, billingEvent.PeriodEnd, now, _options.PastDueGraceDays),
+        };
+        var ends = billingEvent.Kind is BillingEventKind.SubscriptionCanceled or BillingEventKind.PurchaseRefunded;
+        return !ends && leaseEnd is not null && current?.ValidThrough > leaseEnd ? current.ValidThrough : leaseEnd;
     }
 
     /// <summary>

@@ -30,12 +30,13 @@ the child-safety non-negotiable (README section 6) is honored by construction. S
 - [ ] AC-04 (GA4 privacy hardening): Given GA4 is active, then it runs with IP
       anonymization, ad personalization signals OFF, and Google Signals OFF - so no
       cross-site/advertising profile is built on a kid-facing property.
-- [ ] AC-05 (consent-gated): Given analytics is configured, then it defaults to
-      DENIED (Google Consent Mode v2 default) and neither provider sends data until
-      consent is granted. A lightweight, theme-driven banner captures the choice;
-      the choice persists device-local (versioned `localStorage`, mirroring
-      `identity.ts`). A single documented constant (`ANALYTICS_DEFAULT_CONSENT`)
-      lets the operator start GRANTED for a closed friends-and-family test.
+- [ ] AC-05 (consent-gated, opt-in): Given analytics is configured, then neither
+      provider's script is requested until someone taps Allow. A lightweight,
+      theme-driven banner captures the choice with two equally weighted buttons; the
+      choice persists device-local (versioned `localStorage`, mirroring
+      `identity.ts`). Turning it off reloads the page so recording stops at once.
+      `ANALYTICS_DEFAULT_CONSENT` is `denied`; do not flip it without legal advice,
+      because children play this.
 - [ ] AC-06 (route views): Given the SPA changes route (react-router), then a GA4
       page_view is sent with the NORMALIZED route template only (e.g. `/join/ABCD`
       -> `/join`, reusing `errorBeacon.ts`'s `normalizeRoutePath`) so a join code

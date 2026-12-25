@@ -391,6 +391,13 @@ public sealed class Room
     /// </summary>
     public const int MaxPlayers = 6;
 
+    /// <summary>
+    /// Maximum seats when the host's family holds play.largeGroup (the Family Plan). Ten
+    /// is the most that still works: the longest stories have ten blanks, so everyone in
+    /// a full room gets at least one word to carve (see GameHub.StartRound).
+    /// </summary>
+    public const int LargeGroupMaxPlayers = 10;
+
     // Guards the mutable roster AND the current round - SignalR invokes on
     // different connections can touch the same room concurrently.
     private readonly object _gate = new();
@@ -578,6 +585,26 @@ public sealed class Room
     }
 
     /// <summary>
+    /// How many seats THIS room has: <see cref="LargeGroupMaxPlayers"/> when the room was
+    /// created by a family holding play.largeGroup, else <see cref="MaxPlayers"/>. Decided
+    /// by the entitlements captured at creation, so it holds for the room's whole life
+    /// even if the paying host leaves.
+    /// </summary>
+    public int Capacity
+    {
+        get
+        {
+            lock (_gate)
+            {
+                return CapacityLocked;
+            }
+        }
+    }
+
+    private int CapacityLocked =>
+        _entitlements?.IsUnlocked(EntitlementCatalog.PlayLargeGroup) == true ? LargeGroupMaxPlayers : MaxPlayers;
+
+    /// <summary>
     /// ai-cost-gate/02 (AC-01): capture the session's AI entitlements EXACTLY ONCE,
     /// at room-creation. GameHub.CreateRoom calls this immediately after the room is
     /// minted, passing the result of a SINGLE
@@ -693,7 +720,7 @@ public sealed class Room
     /// <summary>
     /// Seats a joiner (session-engine/02), enforcing the two join-policy invariants
     /// TOGETHER under the room lock so a concurrent join-storm can violate neither:
-    ///   - CAPACITY (W2): at most <see cref="MaxPlayers"/> seats (host included). The
+    ///   - CAPACITY (W2): at most <see cref="Capacity"/> seats (host included). The
     ///     count check and the append are atomic under the lock, so two joiners
     ///     racing for the last seat cannot both slip in (the hole the load test
     ///     surfaced when no server cap existed).
@@ -712,7 +739,7 @@ public sealed class Room
     {
         lock (_gate)
         {
-            if (_players.Count >= MaxPlayers)
+            if (_players.Count >= CapacityLocked)
             {
                 return AddPlayerResult.RoomFull;
             }

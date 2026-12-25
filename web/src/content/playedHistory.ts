@@ -56,8 +56,10 @@ const STORAGE_KEY = 'qs.playedTemplates.v1';
  * backstop, not a limit ordinary play should ever reach. Recomputed from the
  * live library length rather than a hardcoded number so it never needs a
  * manual bump when a template is added or removed.
+ *
+ * The extra 200 leaves room for several paid packs, which are not in seedLibrary.
  */
-export const MAX_HISTORY_SIZE = seedLibrary.length;
+export const MAX_HISTORY_SIZE = seedLibrary.length + 200;
 
 /** True when `value` is an array containing only non-empty strings. */
 function isStringArray(value: unknown): value is string[] {

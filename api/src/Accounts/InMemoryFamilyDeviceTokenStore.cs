@@ -69,4 +69,14 @@ public sealed class InMemoryFamilyDeviceTokenStore : IFamilyDeviceTokenStore
         _rows[key] = token;
         return Task.FromResult(true);
     }
+
+    /// <inheritdoc />
+    public Task DeleteAllForAccountAsync(Guid accountId, CancellationToken ct = default)
+    {
+        foreach (var key in _rows.Keys.Where(key => key.AccountId == accountId))
+        {
+            _rows.TryRemove(key, out _);
+        }
+        return Task.CompletedTask;
+    }
 }

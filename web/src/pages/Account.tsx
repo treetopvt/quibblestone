@@ -77,6 +77,8 @@ import {
 } from '../account/signInClient';
 import { fetchEntitlements, type OwnedEntitlement } from '../account/entitlementsClient';
 import { usePurchaserSession } from '../account/PurchaserSession';
+import { DeleteAccountSection } from '../account/DeleteAccountSection';
+import { PlanActions } from '../account/PlanActions';
 import { SeatPresetsManager } from '../account/SeatPresetsManager';
 import {
   fetchLinkedDevices,
@@ -86,6 +88,7 @@ import {
   type LinkedDeviceSummary,
 } from '../account/linkedDevicesClient';
 import { formatRelativeLastSeen } from '../account/relativeLastSeen';
+import { LegalLinks } from '../legal/LegalLinks';
 import { CloudGallery } from './CloudGallery';
 
 export interface AccountProps {
@@ -94,7 +97,7 @@ export interface AccountProps {
 }
 
 /** The screen's phase: the email form, the "check your email" confirmation, or a finished outcome. */
-type Phase = 'form' | 'sent' | SignInOutcome;
+type Phase = 'form' | 'sent' | 'deleted' | SignInOutcome;
 
 interface AccountForm {
   email: string;
@@ -155,8 +158,8 @@ function OutcomePanel({ icon, tint, title, body, children }: OutcomePanelProps) 
 /**
  * The restore/manage list (billing-entitlements/05): fetches the signed-in purchaser's
  * active entitlements with their credential and renders a plain-language list, a
- * friendly empty state (AC-03), or a "sign in again" note (AC-06 / expired). Read-only -
- * no plan management here. Shows what the purchaser OWNS, never a play history (AC-05).
+ * friendly empty state (AC-03), or a "sign in again" note (AC-06 / expired). The
+ * actions (manage, cancel, use here) are ../account/PlanActions. Shows what the purchaser OWNS, never a play history (AC-05).
  */
 function PurchaseList({ credential }: { credential: string }) {
   const [loading, setLoading] = useState(true);
@@ -194,10 +197,13 @@ function PurchaseList({ credential }: { credential: string }) {
   if (entitlements.length === 0) {
     // AC-03: friendly empty state - a tip-only or never-purchased account is not an error.
     return (
-      <Typography sx={{ fontSize: 13.5, fontWeight: 700, color: 'text.secondary', textAlign: 'center' }}>
-        Nothing unlocked yet - and free play is always on. Visit the shop to unlock extras, and
-        anything you buy will show up here, on every device you sign in on.
-      </Typography>
+      <Stack spacing={2} sx={{ width: '100%' }}>
+        <Typography sx={{ fontSize: 13.5, fontWeight: 700, color: 'text.secondary', textAlign: 'center' }}>
+          Nothing unlocked yet - and free play is always on. Visit the shop to unlock extras, and
+          anything you buy will show up here, on every device you sign in on.
+        </Typography>
+        <PlanActions credential={credential} entitlements={entitlements} />
+      </Stack>
     );
   }
 
@@ -225,6 +231,7 @@ function PurchaseList({ credential }: { credential: string }) {
           </Typography>
         </Stack>
       ))}
+      <PlanActions credential={credential} entitlements={entitlements} />
     </Stack>
   );
 }
@@ -589,6 +596,15 @@ export function Account({ onBack }: AccountProps) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [urlToken]);
 
+  // Forget the signed-in account on this device, after a sign-out or a deletion.
+  const leaveAccount = (next: 'form' | 'deleted') => {
+    session.signOut();
+    setCloudGalleryOpen(false);
+    setDevToken(null);
+    setMessage('');
+    setPhase(next);
+  };
+
   // DEV walkability only: follow the echoed token to complete sign-in locally,
   // using the SAME intent the request used ('signup' - the one unified flow).
   const handleContinueWithDevToken = async () => {
@@ -670,6 +686,7 @@ export function Account({ onBack }: AccountProps) {
                 Playing is always free - no account needed
               </Typography>
             </Stack>
+            <LegalLinks />
           </>
         )}
 
@@ -736,20 +753,27 @@ export function Account({ onBack }: AccountProps) {
                   Open my cloud gallery
                 </Button>
               ))}
-            <Button
-              variant="text"
-              onClick={() => {
-                session.signOut();
-                setCloudGalleryOpen(false);
-                setDevToken(null);
-                setMessage('');
-                setPhase('form');
-              }}
-              sx={{ fontWeight: 800, fontSize: 13 }}
-            >
+            <Button variant="text" onClick={() => leaveAccount('form')} sx={{ fontWeight: 800, fontSize: 13 }}>
               Sign out
             </Button>
+            {/* accounts-identity/11: permanent account deletion, last on the page. */}
+            {session.credential && session.email && (
+              <DeleteAccountSection
+                credential={session.credential}
+                email={session.email}
+                onDeleted={() => leaveAccount('deleted')}
+              />
+            )}
           </OutcomePanel>
+        )}
+
+        {phase === 'deleted' && (
+          <OutcomePanel
+            icon="circle-check"
+            tint={theme.palette.teal.main}
+            title="Your account is deleted"
+            body="Everything we kept under it is gone. You can still play any time, no account needed."
+          />
         )}
 
         {(phase === 'no-account' || phase === 'link-invalid' || phase === 'error') && (

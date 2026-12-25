@@ -202,6 +202,8 @@ import {
   loadFamilyDeviceToken,
   saveFamilyDeviceToken,
 } from '../account/familyDeviceToken';
+import { deviceTokenSettled, trackTokenRotation } from '../account/deviceTokenGate';
+import { rememberDeliveredStory } from '../content/storyRegistry';
 import { refreshFamilyDeviceToken } from '../account/deviceRedeemClient';
 
 const HUB_URL = import.meta.env.VITE_SIGNALR_HUB_URL;
@@ -414,6 +416,8 @@ export interface Player {
 export interface RoomState {
   code: string;
   players: Player[];
+  /** How many players this room seats, host included (6, or 10 with the host's family plan). */
+  capacity: number;
 }
 
 /**
@@ -481,8 +485,8 @@ export interface StartRoundResult {
 /**
  * The current round as broadcast by the hub's RoundStarted event
  * (RoundStartedDto). Carries ONLY the selected template's id (the client
- * resolves the full prose/body from its bundled seedLibrary BY ID - the server
- * never ships template content), the mode the HOST chose (group-play/05: one of
+ * resolves the full prose/body from its bundled seedLibrary BY ID; a story that is
+ * not bundled rides along as `story`), the mode the HOST chose (group-play/05: one of
  * the offered ids, resolved through the shared mode registry to render the right
  * surfaces - it was pinned to "classic-blind" through Slice 1), and the 1-based
  * round number. group-play/02 adds a separate per-connection message for each
@@ -500,6 +504,11 @@ export interface RoundInfo {
    * Guardian, and it clears on the next round unless re-awarded.
    */
   crownedNickname: string | null;
+  /**
+   * The story's full text, sent only when it is not in the web bundle (a paid pack).
+   * Handed to the story registry on arrival; screens look it up there by templateId.
+   */
+  story?: unknown;
 }
 
 /**
@@ -950,7 +959,7 @@ export function useGameHub(): UseGameHub {
     // genuinely-dead token) even if the component has since unmounted - both writes go to
     // localStorage + a ref, not React state, so they are safe after unmount. Dropping a
     // successful rotation would lose the only valid copy of the token.
-    void refreshFamilyDeviceToken(token).then((result) => {
+    const rotation = refreshFamilyDeviceToken(token).then((result) => {
       if (result.ok && result.token) {
         familyDeviceTokenRef.current = result.token;
         saveFamilyDeviceToken(result.token);
@@ -960,6 +969,9 @@ export function useGameHub(): UseGameHub {
       }
       // result.ok === false && result.dead === false -> transient: keep the token, retry next launch.
     });
+    // The connection below (and the story-pack read) wait for this, so neither presents a
+    // token the server has just retired.
+    trackTokenRotation(rotation);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   const [status, setStatus] = useState<ConnectionStatus>('connecting');
@@ -1177,6 +1189,7 @@ export function useGameHub(): UseGameHub {
             myNicknameRef.current = hostEntry.nickname;
           }
         }
+        rememberDeliveredStory(result.round?.story);
         setRound(result.round);
         setAssignedBlankIndices(result.yourBlanks ? result.yourBlanks.blankIndices : null);
         setCollectProgress(result.progress);
@@ -1230,7 +1243,10 @@ export function useGameHub(): UseGameHub {
         // forced one. Empty string when neither is present - the server treats an
         // absent/empty token as anonymous, so free play is byte-for-byte unchanged
         // (AC-05 of story 06, AC-06 of story 09).
-        accessTokenFactory: () => purchaserCredentialRef.current ?? familyDeviceTokenRef.current ?? '',
+        accessTokenFactory: async () => {
+          if (!purchaserCredentialRef.current) await deviceTokenSettled();
+          return purchaserCredentialRef.current ?? familyDeviceTokenRef.current ?? '';
+        },
       })
       // Jittered automatic reconnect: the default policy's fixed 0/2/10/30s
       // schedule makes every client stampede the hub in lockstep after a
@@ -1336,6 +1352,7 @@ export function useGameHub(): UseGameHub {
       setCrownedSessionId(info.crownedNickname ?? null);
       setJoinedMidRound(false);
       setRoundNotice(null); // a fresh round clears any prior "someone left" notice.
+      rememberDeliveredStory(info.story);
       setRound(info);
     };
     connection.on('RoundStarted', handleRoundStarted);

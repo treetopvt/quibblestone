@@ -108,6 +108,17 @@ public sealed class InMemoryAccountStore : IAccountStore
         return Task.FromResult(_byId.TryGetValue(accountId, out var account) ? account : null);
     }
 
+    /// <inheritdoc />
+    public Task DeleteAsync(Account account, CancellationToken ct = default)
+    {
+        lock (_createLock)
+        {
+            _idByEmailHash.TryRemove(AccountIdentity.KeyFor(account.Email), out _);
+            _byId.TryRemove(account.Id, out _);
+        }
+        return Task.CompletedTask;
+    }
+
     // Resolve an email-hash index entry to its primary account. Two-step (index ->
     // primary) exactly like the Table store, so a dangling index (id with no primary,
     // never produced by the create path) reads as a clean miss rather than throwing.

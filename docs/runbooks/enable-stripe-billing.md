@@ -9,6 +9,10 @@
 
 # Runbook: Enabling live Stripe billing
 
+> **Selling the Family Plan or a pack? Follow
+> [`paid-plan-go-live.md`](paid-plan-go-live.md).** It is the ordered checklist, with the
+> full list of prices, webhook events and tests. This page explains how the wiring works.
+
 The entire billing seam is **built and shipped** - it just ships **disabled**. With
 no Stripe secret key configured, the API registers the no-op checkout service and
 the webhook returns 503, so the `/support` tip jar shows its warm "not available
@@ -85,7 +89,7 @@ real operator sign-in (the `Operator__AllowedEmails` allowlist below). The old
 gh variable set STRIPE_ENABLED --body true
 gh variable set STRIPE_TEST_TIP_PRICE_ID --body 'price_...'   # the TEST tip price
 gh variable set STRIPE_LIVE_TIP_PRICE_ID --body 'price_...'   # the LIVE tip price
-# optional paywall, per mode: STRIPE_{TEST,LIVE}_FAMILY_PLAN_PRICE_ID / _PACK_SPOOKY_PRICE_ID
+# paid plan, per mode: STRIPE_{TEST,LIVE}_FAMILY_PLAN_YEARLY_PRICE_ID / _FAMILY_PLAN_PRICE_ID (monthly) / _PACK_SPOOKY_PRICE_ID
 ```
 
 You still create the products + a **webhook per mode** in the Stripe dashboard (Parts
@@ -131,8 +135,9 @@ they are inert once the per-mode sections are configured.
    - **URL:** `https://<your-api-host>/api/stripe/webhook`
      (discover the host: `az webapp list -g quibblestone-uat-rg --query "[?tags.app=='quibblestone'].defaultHostName" -o tsv`)
    - **Events to send:** `checkout.session.completed` (required),
-     and - only if you enabled the subscription plan - `invoice.paid`,
-     `customer.subscription.updated`, `customer.subscription.deleted`.
+     and - if you sell the plan or a pack - `checkout.session.async_payment_succeeded`,
+     `invoice.paid`, `customer.subscription.updated`, `customer.subscription.deleted`,
+     `charge.refunded`.
    - After creating it, copy the **Signing secret** (`whsec_...`).
 
    > For the tip alone the webhook is not strictly required (the thank-you page is

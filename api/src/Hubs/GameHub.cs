@@ -59,6 +59,7 @@
 //  shape and add joinRoom / roster-broadcast methods here.
 // ----------------------------------------------------------------------------
 
+using System.Text.Json.Serialization;
 using Microsoft.ApplicationInsights;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.SignalR;
@@ -90,7 +91,8 @@ public sealed record PlayerDto(string Nickname, string Variant, bool IsHost, boo
 /// </summary>
 /// <param name="Code">The short, human-friendly join code (4 chars, unambiguous alphabet).</param>
 /// <param name="Players">The current roster, host first.</param>
-public sealed record RoomStateDto(string Code, IReadOnlyList<PlayerDto> Players);
+/// <param name="Capacity">How many players this room seats, host included: 6, or 10 when the host's family plan opened a bigger room.</param>
+public sealed record RoomStateDto(string Code, IReadOnlyList<PlayerDto> Players, int Capacity);
 
 /// <summary>
 /// The outcome of <see cref="GameHub.JoinRoom"/> (session-engine/02). This is a
@@ -195,10 +197,10 @@ public sealed record StartRoundResultDto(bool Ok, string? Error);
 /// <summary>
 /// Broadcast to the whole room group as "RoundStarted" when the host starts a
 /// round (group-play/01). This is the signal that moves every player from the
-/// lobby into word collection in near-real-time (AC-01, AC-02). It carries only
-/// the template's ID (each client resolves the full prose/body from its bundled
-/// seedLibrary BY ID - the server never ships template content), the mode, and
-/// the round number. group-play/02 adds per-player blank assignments via a
+/// lobby into word collection in near-real-time (AC-01, AC-02). It carries the
+/// template's ID (each client resolves the full prose/body from its bundled
+/// seedLibrary BY ID), the mode, and the round number. A story that is NOT in the
+/// bundle (a paid pack) rides along in full as <c>Story</c>. group-play/02 adds per-player blank assignments via a
 /// SEPARATE, per-connection "YourBlanks" message (see <see cref="YourBlanksDto"/>)
 /// so each client learns only its own prompts.
 /// </summary>
@@ -206,7 +208,13 @@ public sealed record StartRoundResultDto(bool Ok, string? Error);
 /// <param name="Mode">The play mode the HOST chose (group-play/05): one of the offered ids ("classic-blind", "word-bank", "progressive-reveal"). The client resolves it through the shared mode registry to render the right surfaces. Populated for real now - it was pinned to "classic-blind" through Slice 1.</param>
 /// <param name="RoundNumber">1-based round number; group-play/04 increments it on replay (2, 3, ...), and it drives the Round Complete "ROUND N CARVED" badge.</param>
 /// <param name="CrownedNickname">reveal-delight/03 (AC-04): the nickname wearing the Golden Guardian crown for THIS round (the previous round's funniest-word winner), or null when no crown applies. Server-tracked round state; the crown clears on the next round unless re-awarded.</param>
-public sealed record RoundStartedDto(string TemplateId, string Mode, int RoundNumber, string? CrownedNickname);
+/// <param name="Story">The story's full text when only the server holds it (a paid pack story), else null and omitted. The client keeps it so every later lookup by <paramref name="TemplateId"/> finds it.</param>
+public sealed record RoundStartedDto(
+    string TemplateId,
+    string Mode,
+    int RoundNumber,
+    string? CrownedNickname,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] StoryTemplate? Story = null);
 
 /// <summary>
 /// Sent to ONE player as "YourBlanks" right after the round starts
@@ -414,10 +422,8 @@ public sealed class GameHub : Hub
     private readonly TelemetryClient _appInsights;
     private readonly IEntitlementService _entitlements;
     private readonly SeatGraceService _grace;
-    private readonly PurchaserCredentialService _purchaserCredentials;
     private readonly IConnectionEntitlementStore _connectionEntitlements;
-    private readonly FamilyDeviceLinkService _deviceLinks;
-    private readonly IAccountStore _accounts;
+    private readonly FamilyCapabilityResolver _familyCapabilities;
     private readonly ILogger<GameHub> _logger;
 
     public GameHub(
@@ -435,6 +441,7 @@ public sealed class GameHub : Hub
         IConnectionEntitlementStore connectionEntitlements,
         FamilyDeviceLinkService deviceLinks,
         IAccountStore accounts,
+        IAdultSignalResolver adultSignal,
         ILogger<GameHub> logger)
     {
         _rooms = rooms;
@@ -469,25 +476,16 @@ public sealed class GameHub : Hub
         // dropped seat's blanks, so eviction must be pushed even if nobody calls the
         // hub in the meantime (see SeatGraceService's header + feature.md Decisions).
         _grace = grace;
-        // accounts-identity/06 (ADR 0002 Decision F, #210): the ALREADY-REGISTERED
-        // purchaser-credential resolver (accounts-identity/03) - the SAME resolver
-        // billing-entitlements/05's restore endpoint uses, never a second auth check.
-        // OnConnectedAsync calls ResolvePurchaserEmail on the connection's access token
-        // and discards the identity the moment EvaluateForSession consumes it.
-        _purchaserCredentials = purchaserCredentials;
         // accounts-identity/06: the per-connection resolved-CAPABILITY bridge from
         // OnConnectedAsync to a later CreateRoom on the SAME connection (a fresh hub per
         // invocation cannot bridge them with an instance field - see the store's header).
         // Holds ONLY a SessionEntitlements + a reserved bool, never an identity (AC-04).
         _connectionEntitlements = connectionEntitlements;
-        // accounts-identity/09 (#229): the family-device link resolver. OnConnectedAsync
-        // asks it to resolve a presented family-device token to its family + adult-unlock
-        // signal (identity discarded at the boundary, exactly like the purchaser path).
-        _deviceLinks = deviceLinks;
-        // accounts-identity/09: the account store, used ONLY to turn a device-token's
-        // resolved AccountId into the family identity string EvaluateForSession expects
-        // (the account email), consumed for that one call and discarded (AC-03/AC-04).
-        _accounts = accounts;
+        // The shared "credential -> capabilities" rule (purchaser first, then a linked family
+        // device). The story-pack endpoint uses the same class, so solo and group agree. Its
+        // AdultUnlocked answer comes from the injected adult-signal resolver, the ONE definition
+        // that solo play's GET /api/accounts/adult-signal also uses (accounts-identity/10, AC-06).
+        _familyCapabilities = new FamilyCapabilityResolver(purchaserCredentials, deviceLinks, accounts, entitlements, adultSignal);
         _logger = logger;
     }
 
@@ -531,103 +529,16 @@ public sealed class GameHub : Hub
         var token = Context.GetHttpContext()?.Request.Query["access_token"].ToString();
         if (!string.IsNullOrEmpty(token))
         {
-            // Resolve-and-discard (AC-02 / accounts-identity/09 AC-03): the identity string
-            // exists only as a local for the single EvaluateForSession call. A bad / expired
-            // / tampered token resolves to null and falls through to the default-unlocked,
-            // family-safe baseline an anonymous connection gets - never throws (AC-06).
-            //
-            // The web client's accessTokenFactory supplies EITHER a signed-in purchaser
-            // credential OR a stored family-device token in this ONE slot, preferring the
-            // purchaser credential. So we try purchaser first, then a device token:
-            //
-            //   1. PURCHASER credential -> capabilities from the purchaser identity, and
-            //      AdultUnlocked = TRUE unconditionally (adult-by-construction: only an
-            //      adult completes a magic-link sign-in, ADR 0002 Decision A / AC-07a).
-            //   2. Else a FAMILY-DEVICE token (accounts-identity/09) -> capabilities from
-            //      the family's account identity, and AdultUnlocked = that device row's
-            //      IsAdultConfirmedDevice flag (AC-07b: false is the family-safe default).
-            //   3. Else (neither) -> store nothing; CreateRoom falls back to the baseline.
-
-            // 1. Try the purchaser credential.
-            string? purchaserIdentity;
-            try
+            // Resolve-and-discard (AC-02 / AC-04): FamilyCapabilityResolver tries a purchaser
+            // credential, then a linked family device, and hands back ONLY capabilities plus the
+            // adult signal - never an identity, and never a throw for a bad token (AC-06).
+            var resolved = await _familyCapabilities.ResolveAsync(token, Context.ConnectionAborted);
+            if (resolved is { } family)
             {
-                purchaserIdentity = _purchaserCredentials.ResolvePurchaserEmail(token);
+                _connectionEntitlements.Set(Context.ConnectionId, family);
             }
-            catch
-            {
-                // A bad token is an EXPECTED condition (attacker-controllable query input),
-                // not an error - a cheap, message-only Trace line (no exception object). The
-                // catch stays BROAD: AC-06 is absolute, so an unforeseen throw must fall
-                // through to anonymous, never abort the connection.
-                _logger.LogTrace("Ignoring an unresolvable purchaser access token on connect (treating as anonymous).");
-                purchaserIdentity = null;
-            }
-
-            if (!string.IsNullOrEmpty(purchaserIdentity))
-            {
-                var capabilities = await _entitlements.EvaluateForSession(
-                    purchaserIdentity, Context.ConnectionAborted);
-
-                // Store ONLY the capability set + the adult-unlock bool - never the identity
-                // (AC-04 / AC-08). purchaserIdentity goes out of scope here. A signed-in
-                // purchaser is adult-by-construction, so AdultUnlocked = true (AC-07a).
-                _connectionEntitlements.Set(
-                    Context.ConnectionId,
-                    new ResolvedConnectionIdentity(capabilities, AdultUnlocked: true));
-            }
-            else
-            {
-                // 2. Not a purchaser credential - try a family-device token. ResolveAsync
-                //    parses, hash-verifies, and liveness-checks the token, returning the
-                //    family AccountId + the device's adult-unlock signal, or null on any
-                //    miss (unknown / tampered / revoked / expired) - never throws (AC-06).
-                ResolvedDeviceToken? device;
-                try
-                {
-                    device = await _deviceLinks.ResolveAsync(token, Context.ConnectionAborted);
-                }
-                catch
-                {
-                    _logger.LogTrace("Ignoring an unresolvable family-device token on connect (treating as anonymous).");
-                    device = null;
-                }
-
-                if (device is { } resolvedDevice)
-                {
-                    // Turn the resolved AccountId into the family identity string
-                    // EvaluateForSession expects (the account email, what GetByIdentityAsync
-                    // keys on). This identity lives ONLY in the familyIdentity local for the
-                    // single EvaluateForSession call and is never stored (AC-03/AC-04) - the
-                    // SAME resolve-and-discard discipline as the purchaser path.
-                    string? familyIdentity;
-                    try
-                    {
-                        var account = await _accounts.GetByIdAsync(resolvedDevice.AccountId, Context.ConnectionAborted);
-                        familyIdentity = account?.Email;
-                    }
-                    catch
-                    {
-                        // A family whose account row cannot be read resolves to the baseline
-                        // rather than breaking the connection (AC-06).
-                        familyIdentity = null;
-                    }
-
-                    var capabilities = await _entitlements.EvaluateForSession(
-                        familyIdentity, Context.ConnectionAborted);
-
-                    // A family-device token ALWAYS resolves the family's PAID capabilities,
-                    // independent of the adult-unlock signal (AC-03): the two axes are captured
-                    // together but never conflated. AdultUnlocked mirrors the device row's flag
-                    // (false is the family-safe default a freshly linked device carries, AC-07b).
-                    _connectionEntitlements.Set(
-                        Context.ConnectionId,
-                        new ResolvedConnectionIdentity(capabilities, resolvedDevice.IsAdultConfirmedDevice));
-                }
-                // 3. Neither purchaser nor device token: store nothing. CreateRoom's miss
-                //    path evaluates the same default-unlocked baseline (AC-05), and
-                //    AdultUnlocked stays false (family-safe, AC-07).
-            }
+            // Neither kind of credential: store nothing. CreateRoom's miss path evaluates the
+            // free baseline (AC-05) and the room stays family-safe (AC-07).
         }
 
         await base.OnConnectedAsync();
@@ -826,8 +737,8 @@ public sealed class GameHub : Hub
         var chosenVariant = NormalizeVariant(variant);
 
         // 4. Seat the (now-vetted) player under the room lock, which enforces BOTH
-        //    the capacity cap (W2 - family-sized rooms top out at Room.MaxPlayers,
-        //    host included) and case-insensitive name uniqueness (AC-06), atomically
+        //    the capacity cap (W2 - rooms top out at room.Capacity, host included:
+        //    6, or 10 when the host's family plan opened a bigger room) and case-insensitive name uniqueness (AC-06), atomically
         //    so a concurrent join-storm can violate neither.
         var seat = room.AddPlayer(name, chosenVariant, Context.ConnectionId);
         if (seat == AddPlayerResult.RoomFull)
@@ -835,7 +746,7 @@ public sealed class GameHub : Hub
             return new JoinResultDto(
                 false,
                 null,
-                $"This room is full ({Room.MaxPlayers} players). Ask the host to start, or set up your own game.");
+                $"This room is full ({room.Capacity} players). Ask the host to start, or set up your own game.");
         }
         if (seat == AddPlayerResult.NameTaken)
         {
@@ -939,7 +850,7 @@ public sealed class GameHub : Hub
             // broadcast does. CrownedNickname here is already-public, decided round metadata,
             // distinct from the parked LIVE vote/reaction-tally rehydration (which may show
             // reset counters until the next broadcast - see 08's Out of Scope).
-            roundDto = new RoundStartedDto(round.TemplateId, round.Mode, round.RoundNumber, round.CrownedNickname);
+            roundDto = ToRoundStarted(round);
 
             // Note: reclaim.Phase is a point-in-time snapshot captured atomically under the
             // room lock during ReclaimSeat; the projection reads below re-acquire the lock, so
@@ -1251,6 +1162,13 @@ public sealed class GameHub : Hub
                 "No tales are available right now - please try again.");
         }
 
+        //    Stage 1a - PAID PACKS: drop stories from packs this room's session did not
+        //    unlock. The unlocks were captured from the host at CreateRoom, so one buyer
+        //    covers the whole room. Free stories always pass, so this never empties the pool.
+        var openPool = familySafePool
+            .Where(entry => StoryPackAccess.MayPlay(room.Entitlements, entry.PackId))
+            .ToList();
+
         //    Stage 1b - PER-MODE ELIGIBILITY (group-play/05, AC-06): narrow the
         //    family-safe pool to the templates the CHOSEN mode may draw. Word Bank
         //    keeps only templates that carry a curated word bank (so it never picks
@@ -1260,7 +1178,7 @@ public sealed class GameHub : Hub
         //    inlined here. If no template survives (e.g. Word Bank under a family-safe
         //    round with no safe word-bank tale), fail friendly rather than throw -
         //    the web disables an unstartable mode, so this is defensive.
-        var modePool = familySafePool
+        var modePool = openPool
             .Where(entry => GameModeCatalog.IsEligible(entry, resolvedMode))
             .ToList();
         if (modePool.Count == 0)
@@ -1303,6 +1221,14 @@ public sealed class GameHub : Hub
         }
         else
         {
+            //    Stage 1c - BIG ROOMS: past the usual 6 seats, prefer stories with a blank
+            //    for everyone, so nobody sits a round out. If none is long enough, any will do.
+            if (room.PlayerCount > Room.MaxPlayers)
+            {
+                var roomy = modePool.Where(entry => entry.BlankCount >= room.PlayerCount).ToList();
+                modePool = roomy.Count > 0 ? roomy : modePool;
+            }
+
             //    Stage 2 - LENGTH FILTER + empty-pool fallback (AC-06): narrow the
             //    safety+mode pool to the requested length class using the host's
             //    story-length choice (story-selection/02, AC-03). A malformed/unknown
@@ -1351,7 +1277,7 @@ public sealed class GameHub : Hub
         //    server ships only the id + mode + round number.
         await Clients.Group(room.Code).SendAsync(
             "RoundStarted",
-            new RoundStartedDto(round.TemplateId, round.Mode, round.RoundNumber, round.CrownedNickname));
+            ToRoundStarted(round));
 
         // 7. Deal each player ONLY its own blanks (group-play/02, AC-02). This is a
         //    per-connection send (NOT a group broadcast): a player never learns
@@ -2229,6 +2155,11 @@ public sealed class GameHub : Hub
         return lengthPref.ToLowerInvariant();
     }
 
+    // The round as every player sees it, including the full text of a story the web bundle
+    // does not carry. Shared by the broadcast and Rejoin so a returning player gets it too.
+    private RoundStartedDto ToRoundStarted(RoundState round) => new(
+        round.TemplateId, round.Mode, round.RoundNumber, round.CrownedNickname, _catalog.FindServerStory(round.TemplateId));
+
     // Map the in-memory Room to the wire DTO (drops the server-only connectionId AND
     // the server-only reconnect token - session-engine/07 AC-06: the token is NEVER on
     // the roster the whole room receives). The Connected flag DOES ride along (web
@@ -2239,6 +2170,6 @@ public sealed class GameHub : Hub
             .Select(p => new PlayerDto(p.Nickname, p.Variant, p.IsHost, p.Connected))
             .ToArray();
 
-        return new RoomStateDto(room.Code, players);
+        return new RoomStateDto(room.Code, players, room.Capacity);
     }
 }
