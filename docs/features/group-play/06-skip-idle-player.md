@@ -10,7 +10,7 @@ the host skip that story 03 parked. See [feature.md](./feature.md).
 ## Acceptance Criteria
 - [x] AC-01: Given the host's own words are in, when others are still writing, then the
       Waiting screen offers the host a quiet "Skip [name]" for each of them. Nobody else
-      sees it.
+      sees it (story 07 later adds one case: an idle host).
 - [x] AC-02: Given the host taps Skip, then a confirmation explains what will happen
       before anything changes.
 - [x] AC-03: Given a confirmed skip, then only the blanks that player still owes are
@@ -23,8 +23,7 @@ the host skip that story 03 parked. See [feature.md](./feature.md).
 
 ## Out of Scope
 - An automatic timeout or countdown. "The stone waits for everyone" is still the default.
-- Skipping an idle HOST. Host migration already covers a host who disconnects; one who is
-  connected but away still holds the round.
+- Skipping an idle HOST: see story 07.
 
 ## Technical Notes
 - `GameHub.SkipPlayer` -> `Room.SkipPlayer`. Both it and `SubmitWord` finish through

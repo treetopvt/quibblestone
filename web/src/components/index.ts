@@ -22,6 +22,12 @@
 // ----------------------------------------------------------------------------
 
 // App shell: the single AppBar recipe (centered title + 42x42 icon slots).
+export { FriendlyNote } from './FriendlyNote';
+export type { FriendlyNoteProps } from './FriendlyNote';
+
+export { LeaveGameDialog } from './LeaveGameDialog';
+export type { LeaveGameDialogProps } from './LeaveGameDialog';
+
 export { AppBar } from './AppBar';
 export type { AppBarAction, AppBarProps } from './AppBar';
 
@@ -47,7 +53,7 @@ export type { HeroGuardianProps } from '../assets/HeroGuardian';
 export { FamilySafeToggle } from './FamilySafeToggle';
 export type { FamilySafeToggleProps } from './FamilySafeToggle';
 
-// The shared identity controls (build/host-identity): the "Display name" field +
+// The shared identity controls (build/host-identity): the "Your name" field +
 // "Choose your guardian" avatar grid, used by BOTH Join (a joiner names itself)
 // and HostSetup (the host names itself before the room is minted). Controlled /
 // presentational; also the one source of the shared identity constants.
@@ -97,6 +103,11 @@ export type { TaleFeedbackProps } from './TaleFeedback';
 // the real-time reaction surface (SignalR-backed room aggregate in group play).
 export { ReactionRow } from './ReactionRow';
 export type { ReactionRowProps, ReactionType, ReactionCounts } from './ReactionRow';
+
+// The playful end-of-round awards on RoundComplete (reveal-delight/06): one per
+// player, no points or ranking. Renders nothing when the list is empty.
+export { RoundAwards } from './RoundAwards';
+export type { RoundAward, RoundAwardsProps } from './RoundAwards';
 
 // The one-time, opt-in analytics-consent banner (analytics/01, AC-05). Renders
 // nothing unless analytics is configured and nobody has chosen on this device yet,

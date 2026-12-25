@@ -63,11 +63,12 @@ createRoot(rootElement).render(
           <PurchaserSessionProvider>
             <App />
           </PurchaserSessionProvider>
+          {/* analytics/01 (AC-05): the one-time opt-in consent banner. Self-gating (renders
+              nothing unless analytics is configured and nobody has chosen yet). Inside the
+              router because it only asks on the home screen, never over a game's buttons. */}
+          <ConsentBanner />
         </BrowserRouter>
       </ErrorBoundary>
-      {/* analytics/01 (AC-05): the one-time opt-in consent banner. Self-gating (renders
-          nothing unless analytics is configured and nobody has chosen yet). A themed fixed overlay - needs no router. */}
-      <ConsentBanner />
     </ThemeProvider>
   </StrictMode>,
 );

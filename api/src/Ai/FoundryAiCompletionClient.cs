@@ -155,7 +155,7 @@ public sealed class FoundryAiCompletionClient : IAiCompletionClient
             // timer (Gate-1 review S-1). Whichever token fires first cancels the call
             // and the whole thing fails soft.
             using var timeoutCts = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
-            timeoutCts.CancelAfter(TimeSpan.FromSeconds(Math.Max(1, _options.TimeoutSeconds)));
+            timeoutCts.CancelAfter(TimeSpan.FromSeconds(Math.Max(1, request.TimeoutSeconds ?? _options.TimeoutSeconds)));
 
             try
             {

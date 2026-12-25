@@ -195,6 +195,7 @@ import {
 } from '@microsoft/signalr';
 import type { LengthPreference } from '../content/length';
 import type { ReactionCounts, ReactionType } from '../components/ReactionRow';
+import type { RoundAward } from '../components/RoundAwards';
 import { clearReconnectHandle, loadReconnectHandle, saveReconnectHandle } from '../reconnect';
 import { usePurchaserSession } from '../account/PurchaserSession';
 import {
@@ -212,6 +213,9 @@ const HUB_URL = import.meta.env.VITE_SIGNALR_HUB_URL;
 // EPHEMERAL per reveal (Out of Scope: no persistence), so this is both the initial
 // value and what the hook resets to whenever a new round starts / the reveal clears.
 const ZERO_REACTIONS: ReactionCounts = { love: 0, wow: 0, nope: 0 };
+
+/** No awards to show. One shared value, so clearing an already-empty list never re-renders. */
+const NO_AWARDS: RoundAward[] = [];
 
 /**
  * session-engine/13 (AC-03/W1): the exact "unknown or expired room code"
@@ -438,6 +442,14 @@ export interface JoinResult {
    * session-engine/09 saves it via `saveReconnectHandle` alongside `room`.
    */
   reconnectToken: string | null;
+  /**
+   * session-engine/14: a round was already running. With ok:false the crew is still
+   * writing, so wait and retry; with ok:true they are reading the reveal and this
+   * player is seated for the next round.
+   */
+  roundInProgress?: boolean;
+  /** Set on this side only: the server never answered, so trying again may work. */
+  offline?: boolean;
 }
 
 /**
@@ -713,6 +725,10 @@ export interface UseGameHub {
    * this - it bumps local state instead, AC-05).
    */
   react: (type: ReactionType) => void;
+  /** The finished round's playful awards, one per player (reveal-delight/06). Empty until they arrive or when the feature is off. */
+  roundAwards: RoundAward[];
+  /** Asks the server for this round's awards. Safe to call repeatedly: the room shares one result. */
+  requestRoundAwards: () => void;
   /**
    * reveal-delight/03 (AC-04): the nickname wearing the Golden Guardian crown for
    * the CURRENT round (the previous round's funniest-word winner), or null when no
@@ -843,6 +859,8 @@ export interface UseGameHub {
   passHost: (targetNickname: string) => Promise<{ ok: boolean; error: string | null }>;
   /** A friendly notice to show on the lobby when a round was reset (a player left mid-round), or null. */
   roundNotice: string | null;
+  /** session-engine/14: this player was seated during a reveal and plays from the next round. */
+  joinedMidRound: boolean;
   /** Dismiss the round-aborted lobby notice. */
   dismissRoundNotice: () => void;
   /**
@@ -992,6 +1010,10 @@ export function useGameHub(): UseGameHub {
   // BackToLobby / RoundAborted / leave. App threads it to the Guardian-rendering
   // screens so the winner wears the crown.
   const [crownedNickname, setCrownedSessionId] = useState<string | null>(null);
+  // reveal-delight/06: the finished round's playful awards, from "RoundAwards". Empty
+  // until they arrive, and always empty when the server has the feature switched off.
+  // Dropped whenever the reveal they belong to changes or goes away (effect below).
+  const [roundAwards, setRoundAwards] = useState<RoundAward[]>(NO_AWARDS);
   // reveal-delight/03 (AC-02/AC-03): the current reveal's Golden Guardian vote state,
   // fed by the "GoldenGuardianVoteCast" (live "N of M") and "GoldenGuardianResolved"
   // (winner) broadcasts. All ephemeral per reveal: RESET on a fresh RoundStarted /
@@ -1003,6 +1025,9 @@ export function useGameHub(): UseGameHub {
   // left mid-collection (group-play recovery, "RoundAborted"). Cleared when a fresh
   // round starts, on leave, and on manual dismiss.
   const [roundNotice, setRoundNotice] = useState<string | null>(null);
+  // session-engine/14: seated while the others were reading a finished story. Cleared by
+  // the next RoundStarted, by a return to the lobby, and on leaving.
+  const [joinedMidRound, setJoinedMidRound] = useState(false);
   // Whether this client is currently seated in a room, plus that room's code.
   // Kept as refs (not state) so the stable RosterChanged handler and clearRoom
   // read the latest value without re-binding. The handler guards on inRoomRef so
@@ -1092,6 +1117,7 @@ export function useGameHub(): UseGameHub {
     setGoldenGuardianWinningBlankId(null);
     setCrownedSessionId(null);
     setRoundNotice(null);
+    setJoinedMidRound(false);
   }, []);
 
   /**
@@ -1308,7 +1334,7 @@ export function useGameHub(): UseGameHub {
       if (cancelled || !inRoomRef.current || isHostRef.current) return;
       isHostRef.current = true;
       setIsHost(true);
-      setRoundNotice("You're the host now - tap Start game when your crew's ready.");
+      setRoundNotice("You're the host now. Tap Start game when everyone is ready.");
     };
     connection.on('HostGranted', handleHostGranted);
 
@@ -1336,6 +1362,7 @@ export function useGameHub(): UseGameHub {
       setGoldenGuardianResolved(false);
       setGoldenGuardianWinningBlankId(null);
       setCrownedSessionId(info.crownedNickname ?? null);
+      setJoinedMidRound(false);
       setRoundNotice(null); // a fresh round clears any prior "someone left" notice.
       rememberDeliveredStory(info.story);
       setRound(info);
@@ -1418,6 +1445,14 @@ export function useGameHub(): UseGameHub {
     };
     connection.on('GoldenGuardianResolved', handleGoldenGuardianResolved);
 
+    // Round awards (reveal-delight/06): the reply to requestRoundAwards, sent to this
+    // connection only. The server never sends awards for a round that has moved on.
+    const handleRoundAwards = (payload: RoundAward[]) => {
+      if (cancelled || !inRoomRef.current) return;
+      setRoundAwards(payload);
+    };
+    connection.on('RoundAwards', handleRoundAwards);
+
     // Back to lobby (group-play/04, AC-05): the host ended the round, so the hub
     // broadcasts a BARE "BackToLobby" to the whole room group. Every player drops
     // the round/reveal/progress/assignment locally and falls back to the Lobby it
@@ -1432,6 +1467,7 @@ export function useGameHub(): UseGameHub {
       resetGoldenGuardianVote(); // reveal-delight/03: drop the per-reveal vote state on return to lobby (the crown persists, AC-04).
       setCollectProgress(null);
       setAssignedBlankIndices(null);
+      setJoinedMidRound(false);
       setRoundNotice(null); // clear any stale round-aborted notice on a normal return too (Copilot review).
     };
     connection.on('BackToLobby', handleBackToLobby);
@@ -1585,6 +1621,7 @@ export function useGameHub(): UseGameHub {
       connection.off('ReactionCountsChanged', handleReactionCountsChanged);
       connection.off('GoldenGuardianVoteCast', handleGoldenGuardianVoteCast);
       connection.off('GoldenGuardianResolved', handleGoldenGuardianResolved);
+      connection.off('RoundAwards', handleRoundAwards);
       connection.off('BackToLobby', handleBackToLobby);
       connection.off('RoundAborted', handleRoundAborted);
       void connection.stop();
@@ -1681,6 +1718,7 @@ export function useGameHub(): UseGameHub {
           room: null,
           error: "We're not connected yet - give it a moment and try again.",
           reconnectToken: null,
+          offline: true,
         };
       }
       try {
@@ -1694,6 +1732,7 @@ export function useGameHub(): UseGameHub {
           myNicknameRef.current = displayName.trim();
           setRoom(result.room);
           setIsHost(false); // a joiner is never the host (AC-05)
+          setJoinedMidRound(result.roundInProgress ?? false);
           // B4: a fresh successful join supersedes any earlier rejoin-failed notice.
           setRejoinFailedNotice(null);
           // session-engine/09 (AC-01): remember this seat's {code, token} handle
@@ -1710,6 +1749,7 @@ export function useGameHub(): UseGameHub {
           room: null,
           error: "Something went off - give it a moment and try again.",
           reconnectToken: null,
+          offline: true,
         };
       }
     },
@@ -1982,6 +2022,23 @@ export function useGameHub(): UseGameHub {
     void connection.invoke('React', code, type).catch(() => {});
   }, []);
 
+  // reveal-delight/06: awards belong to one exact reveal, so a new round, a remixed word,
+  // or a return to the lobby clears them in one place.
+  useEffect(() => {
+    setRoundAwards(NO_AWARDS);
+  }, [reveal]);
+
+  const requestRoundAwards = useCallback(() => {
+    const connection = connectionRef.current;
+    const code = roomCodeRef.current;
+    if (!connection || connection.state !== HubConnectionState.Connected || !code) {
+      return;
+    }
+    // Fire-and-forget: the answer arrives as "RoundAwards", or never does (feature off,
+    // dropped connection), in which case the recap simply shows no awards.
+    void connection.invoke('RequestRoundAwards', code).catch(() => {});
+  }, []);
+
   const castGoldenGuardianVote = useCallback((blankId: string) => {
     const connection = connectionRef.current;
     const code = roomCodeRef.current;
@@ -2040,6 +2097,8 @@ export function useGameHub(): UseGameHub {
     reveal,
     reactionCounts,
     react,
+    roundAwards,
+    requestRoundAwards,
     crownedNickname,
     goldenGuardianVotedCount,
     goldenGuardianResolved,
@@ -2055,6 +2114,7 @@ export function useGameHub(): UseGameHub {
     backToLobby,
     passHost,
     roundNotice,
+    joinedMidRound,
     dismissRoundNotice,
     clearRoom,
     isRejoining,
