@@ -250,6 +250,12 @@ public sealed class RoundState
     /// </summary>
     public required DateTimeOffset StartedUtc { get; init; }
 
+    /// <summary>
+    /// When the latest word landed (UTC), or when the round opened if none has. This is
+    /// how <see cref="Room.CanSkip"/> tells an idle host from a slow typist (group-play/07).
+    /// </summary>
+    public DateTimeOffset LastWordUtc { get; set; } = DateTimeOffset.UtcNow;
+
     /// <summary>The selected template's id - the key the client resolves full content from (seedLibrary).</summary>
     public required string TemplateId { get; set; }
 
@@ -1714,12 +1720,22 @@ public sealed class Room
     /// </summary>
     private void ResolveGoldenGuardianIfAllVotedLocked()
     {
-        if (_players.Count > 0 &&
-            _players.All(p => _round!.GoldenGuardianVotes.ContainsKey(p.ConnectionId)))
+        var voters = VotersLocked();
+        if (voters.Count > 0 &&
+            voters.All(p => _round!.GoldenGuardianVotes.ContainsKey(p.ConnectionId)))
         {
             ResolveGoldenGuardian();
         }
     }
+
+    /// <summary>
+    /// The present players who took part in this round, and so are looking at its reveal.
+    /// Someone seated DURING the reveal (session-engine/14) waits in the lobby and cannot
+    /// vote, so counting them would leave the vote open forever. Must be called under
+    /// <see cref="_gate"/> with a non-null round.
+    /// </summary>
+    private List<Player> VotersLocked() =>
+        _players.Where(p => _round!.Assignments.Any(a => a.ConnectionId == p.ConnectionId)).ToList();
 
     /// <summary>
     /// True when <paramref name="blankToken"/> names a FILLED blank in the current
@@ -1828,8 +1844,9 @@ public sealed class Room
             return new GoldenGuardianVoteResult(accepted, 0, 0, resolved, null, null);
         }
 
-        var totalVoters = _players.Count;
-        var votedCount = _players.Count(p => _round.GoldenGuardianVotes.ContainsKey(p.ConnectionId));
+        var voters = VotersLocked();
+        var totalVoters = voters.Count;
+        var votedCount = voters.Count(p => _round.GoldenGuardianVotes.ContainsKey(p.ConnectionId));
         string? winnerNickname = null;
         if (_round.GoldenGuardianResolved &&
             _round.GoldenGuardianWinningBlankId is not null &&
@@ -2094,6 +2111,36 @@ public sealed class Room
     }
 
     /// <summary>
+    /// Whether the caller may skip <paramref name="targetNickname"/> right now
+    /// (group-play/07). The host may skip anyone. Everyone else may skip only the HOST,
+    /// only once their own words are all in, and only when nobody has added a word for
+    /// <paramref name="hostIdleFor"/>. Without the second rule a host who puts their
+    /// phone down strands the whole room, because nobody else can move the round on.
+    /// </summary>
+    /// <param name="connectionId">The connection asking to skip.</param>
+    /// <param name="targetNickname">The player to skip (case-insensitive).</param>
+    /// <param name="hostIdleFor">How long the round must have been quiet before the host may be skipped.</param>
+    public bool CanSkip(string connectionId, string targetNickname, TimeSpan hostIdleFor)
+    {
+        lock (_gate)
+        {
+            var caller = _players.FirstOrDefault(p => p.ConnectionId == connectionId);
+            if (caller is null || caller.IsHost)
+            {
+                return caller is not null;
+            }
+
+            var targetIsHost = _players.Any(p =>
+                p.IsHost && string.Equals(p.Nickname, targetNickname, StringComparison.OrdinalIgnoreCase));
+            var own = _round?.Assignments.FirstOrDefault(a => a.ConnectionId == connectionId);
+            return targetIsHost
+                && own is not null
+                && own.BlankIndices.All(_round!.Submissions.ContainsKey)
+                && DateTimeOffset.UtcNow - _round.LastWordUtc >= hostIdleFor;
+        }
+    }
+
+    /// <summary>
     /// Swaps in an updated submission store and advances the round to "reveal" when
     /// every ASSIGNED blank is now filled. The ONE completion rule, shared by
     /// <see cref="RecordSubmission"/> and <see cref="SkipPlayer"/>, so exactly one
@@ -2104,6 +2151,7 @@ public sealed class Room
     {
         _round!.Submissions = next;
         LastActiveUtc = DateTimeOffset.UtcNow;
+        _round.LastWordUtc = LastActiveUtc;
 
         // Advance the phase ATOMICALLY here (under the same lock) so a submission
         // racing this one cannot slip in after completion - the callers' phase guard

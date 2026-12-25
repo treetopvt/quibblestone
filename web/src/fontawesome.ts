@@ -42,7 +42,7 @@ import {
   faShield,
   faUser,
   faArrowRight,
-  // Lobby roster icons (session-engine/03): the "Carvers gathered" count chip
+  // Lobby roster icons (session-engine/03): the "Who's here" count chip
   // (users) and the host-only "Start game" CTA glyph (play).
   faUsers,
   faPlay,

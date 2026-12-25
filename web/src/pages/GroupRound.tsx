@@ -101,9 +101,9 @@ export interface GroupRoundProps {
   submitWord: (blankIndex: number, word: string) => Promise<{ accepted: boolean; message?: string }>;
   /**
    * group-play/06: skip an idle player, sending spark words to fill what they owed.
-   * Supplied to the HOST only; everyone else sees no skip control.
+   * The host may skip anyone; others may skip an idle host (group-play/07).
    */
-  onSkipPlayer?: (nickname: string, sparkWords: string[]) => Promise<{ ok: boolean; error: string | null }>;
+  onSkipPlayer: (nickname: string, sparkWords: string[]) => Promise<{ ok: boolean; error: string | null }>;
   /**
    * reveal-delight/03 (AC-04): the nickname wearing the Golden Guardian crown this
    * round (the previous round's funniest-word winner), or null. Passed straight to
@@ -127,6 +127,9 @@ export interface GroupRoundProps {
    * server-authoritative family-safe would need room-side state (out of scope here).
    */
   familySafe: boolean;
+  /** group-play/07: whether this phone is the host's, and who the host is. */
+  isHost: boolean;
+  hostNickname?: string;
   /** Leave the round and return Home. */
   onLeave: () => void;
 }
@@ -187,6 +190,8 @@ export function GroupRound({
   crownedNickname,
   roomCode,
   familySafe,
+  isHost,
+  hostNickname,
   onLeave,
 }: GroupRoundProps) {
   // Resolve the round's mode (group-play/05) to its registry entry ONCE per mode.
@@ -253,7 +258,9 @@ export function GroupRound({
         progress={collectProgress}
         myWords={myWordsRef.current}
         crownedNickname={crownedNickname}
-        onSkipPlayer={onSkipPlayer && ((nickname) => onSkipPlayer(nickname, pickSparkWords(template)))}
+        isHost={isHost}
+        hostNickname={hostNickname}
+        onSkipPlayer={(nickname) => onSkipPlayer(nickname, pickSparkWords(template))}
         onLeave={onLeave}
       />
     );

@@ -434,6 +434,14 @@ export interface JoinResult {
    * session-engine/09 saves it via `saveReconnectHandle` alongside `room`.
    */
   reconnectToken: string | null;
+  /**
+   * session-engine/14: a round was already running. With ok:false the crew is still
+   * writing, so wait and retry; with ok:true they are reading the reveal and this
+   * player is seated for the next round.
+   */
+  roundInProgress?: boolean;
+  /** Set on this side only: the server never answered, so trying again may work. */
+  offline?: boolean;
 }
 
 /**
@@ -834,6 +842,8 @@ export interface UseGameHub {
   passHost: (targetNickname: string) => Promise<{ ok: boolean; error: string | null }>;
   /** A friendly notice to show on the lobby when a round was reset (a player left mid-round), or null. */
   roundNotice: string | null;
+  /** session-engine/14: this player was seated during a reveal and plays from the next round. */
+  joinedMidRound: boolean;
   /** Dismiss the round-aborted lobby notice. */
   dismissRoundNotice: () => void;
   /**
@@ -991,6 +1001,9 @@ export function useGameHub(): UseGameHub {
   // left mid-collection (group-play recovery, "RoundAborted"). Cleared when a fresh
   // round starts, on leave, and on manual dismiss.
   const [roundNotice, setRoundNotice] = useState<string | null>(null);
+  // session-engine/14: seated while the others were reading a finished story. Cleared by
+  // the next RoundStarted, by a return to the lobby, and on leaving.
+  const [joinedMidRound, setJoinedMidRound] = useState(false);
   // Whether this client is currently seated in a room, plus that room's code.
   // Kept as refs (not state) so the stable RosterChanged handler and clearRoom
   // read the latest value without re-binding. The handler guards on inRoomRef so
@@ -1080,6 +1093,7 @@ export function useGameHub(): UseGameHub {
     setGoldenGuardianWinningBlankId(null);
     setCrownedSessionId(null);
     setRoundNotice(null);
+    setJoinedMidRound(false);
   }, []);
 
   /**
@@ -1292,7 +1306,7 @@ export function useGameHub(): UseGameHub {
       if (cancelled || !inRoomRef.current || isHostRef.current) return;
       isHostRef.current = true;
       setIsHost(true);
-      setRoundNotice("You're the host now - tap Start game when your crew's ready.");
+      setRoundNotice("You're the host now. Tap Start game when everyone is ready.");
     };
     connection.on('HostGranted', handleHostGranted);
 
@@ -1320,6 +1334,7 @@ export function useGameHub(): UseGameHub {
       setGoldenGuardianResolved(false);
       setGoldenGuardianWinningBlankId(null);
       setCrownedSessionId(info.crownedNickname ?? null);
+      setJoinedMidRound(false);
       setRoundNotice(null); // a fresh round clears any prior "someone left" notice.
       setRound(info);
     };
@@ -1415,6 +1430,7 @@ export function useGameHub(): UseGameHub {
       resetGoldenGuardianVote(); // reveal-delight/03: drop the per-reveal vote state on return to lobby (the crown persists, AC-04).
       setCollectProgress(null);
       setAssignedBlankIndices(null);
+      setJoinedMidRound(false);
       setRoundNotice(null); // clear any stale round-aborted notice on a normal return too (Copilot review).
     };
     connection.on('BackToLobby', handleBackToLobby);
@@ -1664,6 +1680,7 @@ export function useGameHub(): UseGameHub {
           room: null,
           error: "We're not connected yet - give it a moment and try again.",
           reconnectToken: null,
+          offline: true,
         };
       }
       try {
@@ -1677,6 +1694,7 @@ export function useGameHub(): UseGameHub {
           myNicknameRef.current = displayName.trim();
           setRoom(result.room);
           setIsHost(false); // a joiner is never the host (AC-05)
+          setJoinedMidRound(result.roundInProgress ?? false);
           // B4: a fresh successful join supersedes any earlier rejoin-failed notice.
           setRejoinFailedNotice(null);
           // session-engine/09 (AC-01): remember this seat's {code, token} handle
@@ -1693,6 +1711,7 @@ export function useGameHub(): UseGameHub {
           room: null,
           error: "Something went off - give it a moment and try again.",
           reconnectToken: null,
+          offline: true,
         };
       }
     },
@@ -2038,6 +2057,7 @@ export function useGameHub(): UseGameHub {
     backToLobby,
     passHost,
     roundNotice,
+    joinedMidRound,
     dismissRoundNotice,
     clearRoom,
     isRejoining,

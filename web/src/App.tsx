@@ -146,7 +146,8 @@ import { publishTale, revokeTale, slugFromTaleUrl, type PublishTalePart } from '
 import { RoundComplete, type RoundCompleteCrewMember } from './pages/RoundComplete';
 import { FAMILY_SAFE_DEFAULT } from './content/familySafe';
 import type { LengthPreference } from './content/length';
-import { DEFAULT_VARIANT, ReactionRow } from './components';
+import { DEFAULT_VARIANT, LeaveGameDialog, ReactionRow } from './components';
+import { countReaders } from './pages/reveal/countReaders';
 import { toGuardianVariant, type GuardianVariant } from './components';
 import type { ReactionCounts, ReactionType } from './components';
 import { loadIdentity, saveIdentity } from './identity';
@@ -252,7 +253,7 @@ function GroupReveal({
   onReact: (type: ReactionType) => void;
   isHost: boolean;
   goldenGuardianVotedCount: number;
-  /** Everyone in the room: the "M" in "N of M voted", correct before the first vote. */
+  /** Everyone reading this reveal: the "M" in "N of M voted", correct before the first vote. */
   presentPlayerCount: number;
   goldenGuardianResolved: boolean;
   goldenGuardianWinningBlankId: string | null;
@@ -602,6 +603,7 @@ export default function App() {
     backToLobby,
     passHost,
     roundNotice,
+    joinedMidRound,
     dismissRoundNotice,
     clearRoom,
     isRejoining,
@@ -635,6 +637,12 @@ export default function App() {
   // server-side (e.g. the other carver left so the room is back to one player - the
   // hub needs at least two). Surfaced on the Round Complete recap so the gold CTA is
   // never a live-but-silent no-op; cleared whenever the recap is left (reveal clears).
+  // session-engine/14: why the last Start tap in the lobby did nothing, if it did.
+  const [startError, setStartError] = useState<string | null>(null);
+
+  // session-engine/14 (AC-05): the X on a live game screen asks before leaving.
+  const [confirmingLeave, setConfirmingLeave] = useState(false);
+
   const [playAgainError, setPlayAgainError] = useState<string | null>(null);
 
   // group-play/04: the host's last family-safe choice, kept sticky so a replay in
@@ -776,7 +784,10 @@ export default function App() {
       setLastFamilySafe(familySafe);
       setLastLengthPref(lengthPref);
       setLastModeId(modeId); // group-play/05 (AC-07): remember the mode for the replay loop.
-      void startRound(familySafe, lengthPref, modeId);
+      setStartError(null);
+      void startRound(familySafe, lengthPref, modeId).then((result) => {
+        if (!result.ok) setStartError(result.error ?? 'That did not start. Please try again.');
+      });
     },
     [startRound],
   );
@@ -973,6 +984,14 @@ export default function App() {
   // on `showRoundComplete` too so a manual hit on /recap during a reveal renders
   // nothing (the state-authoritative effect then routes correctly), avoiding a
   // recap flash before the redirect (Copilot review).
+  const askToLeave = useCallback(() => setConfirmingLeave(true), []);
+
+  // A round that ends, or a room that closes, while the question is open answers it.
+  const canConfirmLeave = room !== null && !reveal;
+  useEffect(() => {
+    if (!canConfirmLeave) setConfirmingLeave(false);
+  }, [canConfirmLeave]);
+
   const recapElement =
     showRoundComplete && reveal && round && room ? (
       (() => {
@@ -1029,6 +1048,7 @@ export default function App() {
     );
 
   return (
+    <>
     <Routes>
       <Route
         path="/"
@@ -1102,7 +1122,9 @@ export default function App() {
               room={room}
               isHost={isHost}
               crownedNickname={crownedNickname}
-              onLeave={handleGoHome}
+              onLeave={askToLeave}
+              joinedMidRound={joinedMidRound}
+              startError={startError}
               onStart={handleStartRound}
               onPlayFavorite={handlePlayFavorite}
               onPassHost={passHost}
@@ -1129,14 +1151,16 @@ export default function App() {
               assignedBlankIndices={assignedBlankIndices}
               collectProgress={collectProgress}
               submitWord={submitWord}
-              onSkipPlayer={isHost ? skipPlayer : undefined}
+              onSkipPlayer={skipPlayer}
+              isHost={isHost}
+              hostNickname={room.players.find((p) => p.isHost)?.nickname}
               crownedNickname={crownedNickname}
               // game-modes/07 AC-03: the AI "Fresh runes" jumble needs the join
               // code (the server resolves it to the room's anonymous InstanceId)
               // and the round's family-safe toggle (sticky in App).
               roomCode={room.code}
               familySafe={lastFamilySafe}
-              onLeave={handleGoHome}
+              onLeave={askToLeave}
             />
           ) : resumePending ? (
             <ResumingLiveScreen onGoHome={handleGoHome} />
@@ -1160,7 +1184,7 @@ export default function App() {
               onReact={handleReact}
               isHost={isHost}
               goldenGuardianVotedCount={goldenGuardianVotedCount}
-              presentPlayerCount={room.players.length}
+              presentPlayerCount={countReaders(room.players, collectProgress)}
               goldenGuardianResolved={goldenGuardianResolved}
               goldenGuardianWinningBlankId={goldenGuardianWinningBlankId}
               onCastGoldenGuardianVote={castGoldenGuardianVote}
@@ -1179,5 +1203,15 @@ export default function App() {
       <Route path="/recap" element={recapElement} />
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
+    <LeaveGameDialog
+      open={confirmingLeave}
+      midRound={round !== null}
+      onStay={() => setConfirmingLeave(false)}
+      onLeave={() => {
+        setConfirmingLeave(false);
+        handleGoHome();
+      }}
+    />
+    </>
   );
 }

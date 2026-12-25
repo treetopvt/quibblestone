@@ -3,8 +3,8 @@
 //  plus the mid-reveal departure refresh of the Golden Guardian vote.
 //
 //  What matters here:
-//    - The skip is HOST-ONLY and server-enforced (the UI hiding a button is not
-//      a guard).
+//    - The server decides who may skip whom (the UI hiding a button is not a
+//      guard): the host anyone, a finished player only an idle host.
 //    - It fills ONLY what the idle player still owes, credits nobody for those
 //      words, and completes the round through the same broadcast as a normal
 //      last submission.
@@ -85,6 +85,42 @@ public class GameHubSkipPlayerTests
         Assert.False(result.Ok);
         Assert.Empty(clients.Methods);
         Assert.Equal("prompting", room.CurrentRound!.Phase);
+    }
+
+    // Maple has finished; Mossy (host) owes blanks 0 + 2.
+    private static (RoomRegistry Registry, Room Room) RoomWaitingOnHost()
+    {
+        var registry = new RoomRegistry();
+        var room = registry.CreateRoom("conn-host", "Mossy", "teal");
+        Assert.True(room.TryAddPlayer("Maple", "gold", "conn-joiner"));
+        Assert.True(room.TryAddPlayer("Fern", "plum", "conn-third"));
+        room.StartRound("wobbly-wizard", "classic-blind", 3);
+        room.RecordSubmission("conn-joiner", 1, "teapot");
+        return (registry, room);
+    }
+
+    [Fact]
+    public async Task A_finished_player_cannot_skip_a_host_who_was_active_a_moment_ago()
+    {
+        var (registry, room) = RoomWaitingOnHost();
+        var (hub, clients) = BuildHub(registry, new BlockingFilter(), "conn-joiner");
+
+        var result = await hub.SkipPlayer(room.Code, "Mossy", Sparks);
+
+        Assert.False(result.Ok);
+        Assert.Empty(clients.Methods);
+    }
+
+    [Fact]
+    public void Once_the_room_is_quiet_a_finished_player_may_skip_the_host_and_nobody_else()
+    {
+        var (_, room) = RoomWaitingOnHost();
+
+        Assert.True(room.CanSkip("conn-joiner", "mossy", TimeSpan.Zero));
+        Assert.False(room.CanSkip("conn-joiner", "Mossy", TimeSpan.FromMinutes(1))); // too soon
+        Assert.False(room.CanSkip("conn-joiner", "Fern", TimeSpan.Zero));            // not the host
+        Assert.False(room.CanSkip("conn-third", "Mossy", TimeSpan.Zero));            // still owes a word
+        Assert.False(room.CanSkip("conn-stranger", "Mossy", TimeSpan.Zero));         // not in the room
     }
 
     [Fact]

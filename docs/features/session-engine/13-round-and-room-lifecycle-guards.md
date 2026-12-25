@@ -53,7 +53,8 @@ the same time as this one.
       room") or "lobby" (no round at all) is UNAFFECTED and still starts a round
       normally - the guard catches ONLY "prompting," never a broader "any round
       exists" condition that would break the existing replay flow.
-- [x] AC-02 (W4 - JoinRoom rejects a join mid-round): Given a room's round is NOT
+- [x] AC-02 (W4 - JoinRoom rejects a join mid-round): **(Changed by
+      [story 14](./14-first-game-without-help.md): the "reveal" phase now accepts a newcomer.)** Given a room's round is NOT
       in the "lobby" phase (`room.CurrentRound is not null` - this covers BOTH
       "prompting" and "reveal"), when a new player calls `JoinRoom`
       (`api/src/Hubs/GameHub.cs`) with that room's code, then the server rejects

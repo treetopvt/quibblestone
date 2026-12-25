@@ -35,7 +35,7 @@ async function hostCreatesRoom(page: Page, name: string): Promise<string> {
   await expect(page.getByRole('button', { name: 'Create a game' })).toBeEnabled();
   await page.getByRole('button', { name: 'Create a game' }).click();
 
-  await page.getByLabel('Display name').fill(name);
+  await page.getByLabel('Your name').fill(name);
   await page.getByRole('button', { name: 'Create game' }).click();
 
   // The unambiguous alphabet excludes O/0/I/1/L (session-engine/01).
@@ -49,7 +49,7 @@ async function joinerJoinsRoom(page: Page, code: string, name: string): Promise<
   await page.goto('/');
   await page.getByRole('button', { name: 'Join a game' }).click();
   await page.getByLabel('Room code').fill(code);
-  await page.getByLabel('Display name').fill(name);
+  await page.getByLabel('Your name').fill(name);
   await page.getByRole('button', { name: new RegExp(`^Join ${code}$`) }).click();
 }
 

@@ -73,6 +73,15 @@ public sealed class SeatGraceService
     /// </summary>
     public const int DefaultGraceWindowSeconds = 180;
 
+    /// <summary>
+    /// How long a room is kept when the LAST connected phone drops (session-engine/14). A host
+    /// who has just sent an invite puts the phone down or goes to call the other person, and
+    /// the normal window would delete the room before the invite is opened. Nobody is left
+    /// waiting on the held seat, so a long hold costs nothing. Kept under the registry's
+    /// 30-minute idle sweep, which stays the upper limit.
+    /// </summary>
+    public static readonly TimeSpan DefaultEmptyRoomWindow = TimeSpan.FromMinutes(25);
+
     /// <summary>The code-default grace window as a TimeSpan (control-plane/03 code default source).</summary>
     public static readonly TimeSpan DefaultGraceWindow = TimeSpan.FromSeconds(DefaultGraceWindowSeconds);
 
@@ -87,6 +96,7 @@ public sealed class SeatGraceService
     // Set ONLY by the test constructor: a fixed window that bypasses the settings read so a
     // spec runs a tiny, deterministic window. Null on the DI path (read live instead).
     private readonly TimeSpan? _fixedGraceWindow;
+    private readonly TimeSpan _emptyRoomWindow;
 
     /// <summary>
     /// The DI constructor: reads the grace window LIVE from <see cref="IRuntimeSettingsService"/>
@@ -107,6 +117,7 @@ public sealed class SeatGraceService
         _logger = logger;
         _settings = settings;
         _fixedGraceWindow = null;
+        _emptyRoomWindow = DefaultEmptyRoomWindow;
     }
 
     /// <summary>
@@ -120,7 +131,8 @@ public sealed class SeatGraceService
         RoomRegistry rooms,
         TelemetryClient appInsights,
         ILogger<SeatGraceService> logger,
-        TimeSpan graceWindow)
+        TimeSpan graceWindow,
+        TimeSpan? emptyRoomWindow = null)
     {
         _hub = hub;
         _rooms = rooms;
@@ -128,6 +140,7 @@ public sealed class SeatGraceService
         _logger = logger;
         _settings = null;
         _fixedGraceWindow = graceWindow;
+        _emptyRoomWindow = emptyRoomWindow ?? graceWindow;
     }
 
     /// <summary>
@@ -159,6 +172,12 @@ public sealed class SeatGraceService
             // reads the new window; a timer already awaiting its Task.Delay captured its own
             // window and keeps running unchanged (no retroactive change to an in-flight timer).
             var graceWindow = await ResolveGraceWindowAsync(handle.Token).ConfigureAwait(false);
+
+            // session-engine/14: nobody else is connected, so keep the room for the invite.
+            if (graceWindow < _emptyRoomWindow && !handle.Room.SnapshotPlayers().Any(p => p.Connected))
+            {
+                graceWindow = _emptyRoomWindow;
+            }
 
             try
             {
