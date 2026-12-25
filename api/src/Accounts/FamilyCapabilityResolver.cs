@@ -85,6 +85,25 @@ public sealed class FamilyCapabilityResolver
             await _adultSignal.ResolveAdultSignalAsync(credential, ct));
     }
 
+    /// <summary>
+    /// The family behind an ADULT credential (its account email), or null when the credential
+    /// is missing, is not an adult's, or its family cannot be read. For counting per-family
+    /// limits only: the caller must use it at once and never store, log or send it.
+    /// </summary>
+    /// <param name="credential">The raw purchaser credential or family-device token, or null.</param>
+    /// <param name="ct">Cancellation for the storage reads.</param>
+    public async Task<string?> ResolveAdultFamilyAsync(string? credential, CancellationToken ct = default)
+    {
+        if (string.IsNullOrEmpty(credential) || !await _adultSignal.ResolveAdultSignalAsync(credential, ct))
+        {
+            return null;
+        }
+
+        return TryResolvePurchaser(credential) is { Length: > 0 } purchaser ? purchaser
+            : await TryResolveDeviceAsync(credential, ct) is { } linked ? await TryReadEmailAsync(linked.AccountId, ct)
+            : null;
+    }
+
     private string? TryResolvePurchaser(string credential)
     {
         try

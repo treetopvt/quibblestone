@@ -68,7 +68,7 @@ import { useEffect, useRef, useState } from 'react';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { alpha, keyframes, useTheme } from '@mui/material/styles';
 import { Box, Button, Stack, Typography } from '@mui/material';
-import { AppBar, BottomActionBar, BottomActionBarSpacer, FavoriteStarButton, Guardian, RoundAwards, TaleFeedback } from '../components';
+import { AppBar, BottomActionBar, BottomActionBarSpacer, FavoriteStarButton, Guardian, ReportStory, RoundAwards, TaleFeedback } from '../components';
 import type { GuardianVariant, RoundAward } from '../components';
 
 /** One crew member's recap tile data (already safety-filtered at join; no PII). */
@@ -105,6 +105,11 @@ export interface RoundCompleteProps {
   templateId: string;
   /** Offer the star that adds this story to the device's favorites. False in a party room (child-safety/03). */
   canFavorite: boolean;
+  /**
+   * Present only for a story made on request (ai-on-demand-generation/01): shows the report
+   * note in place of the star and the thumbs, which mean nothing once the room closes.
+   */
+  onReportStory?: () => Promise<boolean>;
   /** The crew recap, in reveal order (nickname + variant + per-player word count). */
   crew: RoundCompleteCrewMember[];
   /** Total blanks in the template (the "{n} words" pill); the per-player counts sum to this. */
@@ -424,6 +429,7 @@ export function RoundComplete({
   onLeave,
   templateId,
   canFavorite,
+  onReportStory,
   onPassHost,
 }: RoundCompleteProps) {
   const theme = useTheme();
@@ -518,7 +524,7 @@ export function RoundComplete({
           {/* Favorite/star toggle (story-selection/06, AC-01): a private,
               per-device action any player may do - NOT host-gated, unlike the
               Play/Back-to-lobby CTAs below (those move the whole group). */}
-          {canFavorite && (
+          {canFavorite && !onReportStory && (
             <Box sx={{ display: 'flex', justifyContent: 'center', mt: 1 }}>
               <FavoriteStarButton templateId={templateId} title={title} />
             </Box>
@@ -593,7 +599,11 @@ export function RoundComplete({
         {/* Quiet per-tale curation vote (story-selection/05, AC-01): sits below
             the crew row, visually subordinate to the host's CTAs pinned below -
             group play's ONE feedback surface for this round. */}
-        <TaleFeedback templateId={templateId} mode="classic-blind" />
+        {onReportStory ? (
+          <ReportStory onReport={onReportStory} />
+        ) : (
+          <TaleFeedback templateId={templateId} mode="classic-blind" />
+        )}
 
         <BottomActionBarSpacer />
       </Stack>

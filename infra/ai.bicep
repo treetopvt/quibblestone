@@ -76,8 +76,15 @@ param aiDeploymentSku string = 'GlobalStandard'
 @maxValue(500)
 param aiDeploymentCapacity int = 10
 
-@description('Deploy the OPTIONAL Azure AI Content Safety account (ai-cost-gate story 05, second moderation layer). OFF by default to keep the slice footprint minimal; the app blocklist + family-safe gate stays the enforced hard gate regardless.')
+@description('Deploy the OPTIONAL Azure AI Content Safety account. OFF by default. Stories on request (ai-on-demand-generation/01) stay off without it; everything else works the same.')
 param deployContentSafety bool = false
+
+@description('Content Safety tier. F0 is free, stops at its monthly allowance instead of billing, and Azure allows only one per subscription. S0 bills per 1,000 checks.')
+@allowed([
+  'F0'
+  'S0'
+])
+param contentSafetySku string = 'F0'
 
 @description('Monthly Azure Cost Management budget ceiling in USD - the authoritative-but-slow backstop to the app spend breaker (story 04). Defaults to the $20/month constraint (ADR 0001).')
 param monthlyBudgetUsd int = 20
@@ -163,21 +170,33 @@ resource apiFoundryOpenAiUser 'Microsoft.Authorization/roleAssignments@2022-04-0
 }
 
 // --- 2. OPTIONAL Azure AI Content Safety -------------------------------------
-// The config-gated second moderation layer (story 05), OFF by default. When on,
-// its endpoint is output for the app; the key (if key auth is used) is wired to
-// the app's existing Key Vault by a post-deploy step (this AI RG has no vault by
-// design - the slice keeps its footprint to the OpenAI account only).
+// Judges the meaning of typed story ideas and finished stories (api/src/Ai/TextSafety).
+// OFF by default. When on, its endpoint is output for the app, and the app signs in with
+// its managed identity (role below), so no key is stored anywhere.
 resource contentSafety 'Microsoft.CognitiveServices/accounts@2024-10-01' = if (deployContentSafety) {
   name: '${baseName}-safety-${suffix}'
   location: location
   tags: commonTags
   kind: 'ContentSafety'
   sku: {
-    name: 'S0'
+    name: contentSafetySku
   }
   properties: {
     customSubDomainName: '${baseName}-safety-${suffix}'
     publicNetworkAccess: 'Enabled'
+  }
+}
+
+// 2a. Keyless RBAC: API identity -> "Cognitive Services User" on Content Safety. Same
+// cross-subscription pattern as 1b above.
+var cognitiveServicesUserRoleId = 'a97b65f3-24c7-4388-baec-2e87135dc908'
+resource apiContentSafetyUser 'Microsoft.Authorization/roleAssignments@2022-04-01' = if (deployContentSafety) {
+  name: guid(resourceGroup().id, 'content-safety', apiPrincipalId, cognitiveServicesUserRoleId)
+  scope: contentSafety
+  properties: {
+    principalId: apiPrincipalId
+    roleDefinitionId: subscriptionResourceId('Microsoft.Authorization/roleDefinitions', cognitiveServicesUserRoleId)
+    principalType: 'ServicePrincipal'
   }
 }
 

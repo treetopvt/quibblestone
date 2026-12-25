@@ -144,5 +144,7 @@ public class ApprovedStoryLibraryTests
         public Task<StoryCandidate?> GetAsync(string id, CancellationToken cancellationToken = default) => _inner.GetAsync(id, cancellationToken);
 
         public Task SaveAsync(StoryCandidate candidate, CancellationToken cancellationToken = default) => _inner.SaveAsync(candidate, cancellationToken);
+
+        public Task DeleteAsync(string id, CancellationToken cancellationToken = default) => _inner.DeleteAsync(id, cancellationToken);
     }
 }

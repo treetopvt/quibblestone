@@ -81,6 +81,10 @@ public sealed class TableStorageStoryCandidateStore : IStoryCandidateStore
         await _table.UpsertEntityAsync(ToEntity(candidate), TableUpdateMode.Replace, cancellationToken);
     }
 
+    /// <inheritdoc />
+    public async Task DeleteAsync(string id, CancellationToken cancellationToken = default) =>
+        await _table.DeleteEntityAsync(Partition, id, ETag.All, cancellationToken);
+
     /// <summary>Maps a candidate to its row. Public so the round trip is unit-testable without Azure.</summary>
     public static TableEntity ToEntity(StoryCandidate candidate) => new(Partition, candidate.Id)
     {

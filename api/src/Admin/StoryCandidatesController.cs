@@ -10,6 +10,7 @@
 //    POST {id}/approve      -> mark it fit to publish
 //    POST {id}/reject       -> turn it down
 //    POST {id}/withdraw     -> take an approved story out of the game, back to pending
+//    DELETE {id}            -> delete a story a player reported, once it has been read
 //
 //  APPROVAL IS THE ONLY WAY FORWARD: nothing else in the codebase sets Approved. Edits
 //  and approvals re-run the same moderation as generation, so a story cannot be edited
@@ -36,9 +37,6 @@ using QuibbleStone.Api.Entitlements;
 using QuibbleStone.Api.Settings;
 
 namespace QuibbleStone.Api.Admin;
-
-/// <summary>One piece of a story preview: an example word, or the text around it.</summary>
-public sealed record StoryPreviewPartDto(bool IsWord, string Text);
 
 /// <summary>A pending story as the console shows it.</summary>
 /// <param name="Id">The key the review actions target.</param>
@@ -68,6 +66,7 @@ public sealed record ApprovedStoryDto(string Id, string Title, bool FamilySafe);
 /// <param name="Stories">Stories waiting for a decision, newest first.</param>
 /// <param name="InPlay">Whether approved stories are being dealt to players.</param>
 /// <param name="Approved">Approved stories, newest first.</param>
+/// <param name="Reported">On-request stories a player reported, newest first. They can only be read and deleted.</param>
 public sealed record StoryQueueDto(
     bool SwitchedOn,
     bool SafetyReady,
@@ -75,7 +74,8 @@ public sealed record StoryQueueDto(
     StoryBatchProgress? Batch,
     IReadOnlyList<StoryCandidateDto> Stories,
     bool InPlay,
-    IReadOnlyList<ApprovedStoryDto> Approved);
+    IReadOnlyList<ApprovedStoryDto> Approved,
+    IReadOnlyList<StoryCandidateDto> Reported);
 
 /// <summary>Body of POST batches.</summary>
 public sealed record StartStoryBatchRequest(int Count, string? Theme, bool FamilySafe = true);
@@ -127,6 +127,7 @@ public sealed class StoryCandidatesController : ControllerBase
         var aiAvailable = await _systemFlags.IsEffectivelyEnabledAsync(SettingsCatalog.AiEnabled, cancellationToken);
         var approved = await _store.ListAsync(StoryCandidateStatus.Approved, cancellationToken);
         var pending = await _store.ListAsync(StoryCandidateStatus.Pending, cancellationToken);
+        var reported = await _store.ListAsync(StoryCandidateStatus.Reported, cancellationToken);
         return Ok(new StoryQueueDto(
             status.SwitchedOn,
             status.SafetyReady,
@@ -134,7 +135,8 @@ public sealed class StoryCandidatesController : ControllerBase
             _batches.Latest,
             pending.Select(ToDto).OfType<StoryCandidateDto>().ToArray(),
             await IsInPlayAsync(cancellationToken),
-            approved.Select(ToApprovedDto).ToArray()));
+            approved.Select(ToApprovedDto).ToArray(),
+            reported.Select(ToDto).OfType<StoryCandidateDto>().ToArray()));
     }
 
     /// <summary>Starts a batch. Refused while the feature is off or another batch is running.</summary>
@@ -260,6 +262,20 @@ public sealed class StoryCandidatesController : ControllerBase
         return Ok(new StoryActionResult("This story leaves the game within a minute. It is waiting for review again."));
     }
 
+    /// <summary>Deletes a reported story for good, since it may hold a child's first name. Works with every switch off.</summary>
+    [HttpDelete("{id}")]
+    public async Task<IActionResult> DeleteReported(string id, CancellationToken cancellationToken)
+    {
+        if (await _store.GetAsync(id, cancellationToken) is not { Status: StoryCandidateStatus.Reported })
+        {
+            return NotFound(new StoryActionResult("That story is not in the reported list."));
+        }
+
+        await LogAsync("story.delete-reported", id, "deleted", cancellationToken);
+        await _store.DeleteAsync(id, cancellationToken);
+        return Ok(new StoryActionResult("Deleted."));
+    }
+
     private async Task<bool> IsInPlayAsync(CancellationToken cancellationToken) =>
         (await _switch.GetStatusAsync(SettingsCatalog.AiStoriesPlayEnabled, cancellationToken)).Enabled;
 
@@ -310,14 +326,7 @@ public sealed class StoryCandidatesController : ControllerBase
             return null;
         }
 
-        // Rotate through the three example words so neighboring blanks do not all use the first one.
-        var blankIndex = 0;
-        var preview = draft.Body
-            .Select(segment => segment.Blank is { } blank
-                ? new StoryPreviewPartDto(true, blank.SparkWords[blankIndex++ % blank.SparkWords.Count])
-                : new StoryPreviewPartDto(false, segment.Text ?? string.Empty))
-            .ToArray();
         return new StoryCandidateDto(
-            candidate.Id, draft.Title, candidate.FamilySafe, draft.Themes, draft.BlankCount, preview, candidate.Script);
+            candidate.Id, draft.Title, candidate.FamilySafe, draft.Themes, draft.BlankCount, StoryPreview.Parts(draft), candidate.Script);
     }
 }
