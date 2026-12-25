@@ -13,6 +13,8 @@ the privacy policy (`web/src/legal/legalContent.ts`). See [feature.md](./feature
 - [x] AC-02: It deletes stories in an **unclaimed** vault 90 days after they were saved,
       and deleted stories past their 30-day restore window. A story in a **claimed**
       vault is never deleted for its age.
+- [x] AC-02a: A deleted story in a claimed vault stays restorable for 30 days, however old
+      the story is.
 - [x] AC-03: It deletes play and thumbs records after 12 months.
 - [x] AC-04: It never touches purchases, accounts, claims, or the cloud gallery.
 - [x] AC-05: Running it twice, or on two servers at once, is harmless. A row restored

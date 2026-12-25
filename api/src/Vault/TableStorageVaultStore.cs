@@ -180,7 +180,7 @@ public sealed class TableStorageVaultStore : IVaultStore, IExpiringStore
                 //     restore window has ALSO elapsed (AC-03) it is reclaimed, otherwise it
                 //     is kept (omitted, not deleted) so RestoreAsync can still recover it.
                 //     An explicit delete is honored even in a claimed vault.
-                if ((!isClaimed && tale.IsExpired(now)) || tale.IsRestoreWindowElapsed(now))
+                if (tale.IsGone(isClaimed, now))
                 {
                     expired.Add(tale.TaleId);
                     continue;
@@ -230,9 +230,10 @@ public sealed class TableStorageVaultStore : IVaultStore, IExpiringStore
         }
 
         var now = _clock.GetUtcNow();
+        var isClaimed = await ReadClaimEntityAsync(vaultId, ct) is not null;
         // Genuinely gone (TTL-expired or past the restore window): reclaim it and
         // report no soft-delete happened - there is nothing to delete (AC-03).
-        if (tale.IsExpired(now) || tale.IsRestoreWindowElapsed(now))
+        if (tale.IsGone(isClaimed, now))
         {
             await TryDeleteAsync(vaultId, taleId, ct);
             return false;
@@ -266,9 +267,10 @@ public sealed class TableStorageVaultStore : IVaultStore, IExpiringStore
         }
 
         var now = _clock.GetUtcNow();
+        var isClaimed = await ReadClaimEntityAsync(vaultId, ct) is not null;
         // Genuinely gone (TTL-expired or past the restore window): reclaim it and
         // return null - un-deleting a lapsed tale is out of scope (AC-03).
-        if (tale.IsExpired(now) || tale.IsRestoreWindowElapsed(now))
+        if (tale.IsGone(isClaimed, now))
         {
             await TryDeleteAsync(vaultId, taleId, ct);
             return null;

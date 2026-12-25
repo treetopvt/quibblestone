@@ -166,7 +166,7 @@ public sealed class InMemoryVaultStore : IVaultStore, IExpiringStore
         var live = new List<VaultTale>();
         foreach (var (taleId, tale) in partition)
         {
-            if ((!isClaimed && tale.IsExpired(now)) || tale.IsRestoreWindowElapsed(now))
+            if (tale.IsGone(isClaimed, now))
             {
                 partition.TryRemove(taleId, out _);
                 continue;
@@ -195,7 +195,7 @@ public sealed class InMemoryVaultStore : IVaultStore, IExpiringStore
         var now = _clock.GetUtcNow();
         // Genuinely gone (TTL-expired or past the restore window): reclaim it and
         // report no soft-delete happened (nothing to delete, AC-03).
-        if (tale.IsExpired(now) || tale.IsRestoreWindowElapsed(now))
+        if (tale.IsGone(_claims.ContainsKey(vaultId), now))
         {
             partition.TryRemove(taleId, out _);
             return Task.FromResult(false);
@@ -223,7 +223,7 @@ public sealed class InMemoryVaultStore : IVaultStore, IExpiringStore
         var now = _clock.GetUtcNow();
         // Genuinely gone (TTL-expired or past the restore window): reclaim it and
         // return null - un-deleting a lapsed tale is out of scope (AC-03).
-        if (tale.IsExpired(now) || tale.IsRestoreWindowElapsed(now))
+        if (tale.IsGone(_claims.ContainsKey(vaultId), now))
         {
             partition.TryRemove(taleId, out _);
             return Task.FromResult<VaultTale?>(null);
@@ -376,10 +376,9 @@ public sealed class InMemoryVaultStore : IVaultStore, IExpiringStore
             foreach (var row in partition)
             {
                 var pastRestore = row.Value.IsRestoreWindowElapsed(now);
-                var pastTtl = row.Value.IsExpired(now) && !_claims.ContainsKey(vaultId);
 
                 // Removing the PAIR (not the key) keeps a tale that changed since we read it.
-                if ((pastRestore || pastTtl) && partition.TryRemove(row))
+                if (row.Value.IsGone(_claims.ContainsKey(vaultId), now) && partition.TryRemove(row))
                 {
                     _ = pastRestore ? deleted++ : expired++;
                 }

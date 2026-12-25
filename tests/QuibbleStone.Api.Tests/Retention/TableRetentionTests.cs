@@ -82,6 +82,19 @@ public class TableRetentionTests
         Assert.False(await VaultRow(vault, "past-restore"));
     }
 
+    [AzuriteFact]
+    public async Task A_claimed_story_past_ninety_days_can_be_deleted_and_restored()
+    {
+        var (store, vault) = (Vault(), NewId());
+        await store.ClaimAsync(vault, Guid.NewGuid());
+        await store.SaveAsync(new VaultTale(vault, "old", "A tale", [], "Sam", Now.AddDays(-1000)));
+
+        Assert.True(await store.SoftDeleteAsync(vault, "old"));
+        Assert.Empty(await store.ListAsync(vault));
+        Assert.Null((await store.RestoreAsync(vault, "old"))?.DeletedUtc);
+        Assert.Equal("old", Assert.Single(await store.ListAsync(vault)).TaleId);
+    }
+
     // ---- Public links ----------------------------------------------------------
 
     [AzuriteFact]
