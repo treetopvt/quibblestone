@@ -101,6 +101,43 @@ public class SeatGraceServiceTests
     }
 
     [Fact]
+    public async Task The_last_connected_seat_is_held_for_the_longer_empty_room_window()
+    {
+        // session-engine/14: a host who sends an invite and puts the phone down must not
+        // come back to a deleted room, and the invited person must still be able to join.
+        var registry = new RoomRegistry();
+        var room = registry.CreateRoom("conn-host", "Mossy", "teal");
+        var svc = new SeatGraceService(
+            new FakeGameHubContext(), registry, TestTelemetry.NoOp, NullLogger<SeatGraceService>.Instance,
+            TinyWindow, emptyRoomWindow: TimeSpan.FromMilliseconds(600));
+
+        var eviction = svc.ScheduleEviction(registry.BeginGrace("conn-host")!);
+        await Task.Delay(TinyWindow * 5);
+
+        Assert.False(eviction.IsCompleted);
+        Assert.Same(room, registry.TryGet(room.Code));
+
+        // It is still only a hold: the room goes once the longer window passes too.
+        await eviction;
+        Assert.Null(registry.TryGet(room.Code));
+    }
+
+    [Fact]
+    public async Task A_seat_dropped_while_others_are_connected_keeps_the_normal_window()
+    {
+        var registry = new RoomRegistry();
+        var room = registry.CreateRoom("conn-host", "Mossy", "teal");
+        Assert.True(room.TryAddPlayer("Maple", "gold", "conn-joiner"));
+        var svc = new SeatGraceService(
+            new FakeGameHubContext(), registry, TestTelemetry.NoOp, NullLogger<SeatGraceService>.Instance,
+            TinyWindow, emptyRoomWindow: TimeSpan.FromMinutes(5));
+
+        await svc.ScheduleEviction(registry.BeginGrace("conn-joiner")!).WaitAsync(TimeSpan.FromSeconds(5));
+
+        Assert.Equal(1, room.PlayerCount);
+    }
+
+    [Fact]
     public void DefaultGraceWindow_is_three_minutes()
     {
         // B3 (alpha-gate hardening): raised from the original 30-second default, which

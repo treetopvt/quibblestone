@@ -3,9 +3,9 @@
 //
 //  Both the Join screen (a JOINER names themselves before entering a room) and
 //  the HostSetup screen (build/host-identity: the HOST names themselves before
-//  the room is minted) need the exact SAME identity controls: a "Display name"
+//  the room is minted) need the exact SAME identity controls: a "Your name"
 //  outlined field (person icon, live n/14 counter, capped at 14 chars) and a
-//  "Choose your guardian" 3-column, 6-tile single-select avatar grid (gold ring
+//  "Pick a character" 3-column, 6-tile single-select avatar grid (gold ring
 //  + a pop-in gold check on the selected tile). Rather than fork that markup per
 //  screen (a smell - CLAUDE.md section 4 keeps the design one consistent system),
 //  it lives here ONCE and both screens render it.
@@ -82,7 +82,7 @@ export interface PlayerIdentityFieldsProps {
 }
 
 /**
- * The shared display-name field + "Choose your guardian" avatar grid. Fully
+ * The shared display-name field + "Pick a character" avatar grid. Fully
  * controlled: renders `nickname` / `variant` and reports changes up. No form
  * state, no submit, no card chrome - the caller wraps this in its own card.
  */
@@ -99,11 +99,11 @@ export function PlayerIdentityFields({
       <TextField
         value={nickname}
         onChange={(event) => onNicknameChange(event.currentTarget.value.slice(0, MAX_NAME_LENGTH))}
-        label="Display name"
+        label="Your name"
         variant="outlined"
         fullWidth
         slotProps={{
-          htmlInput: { maxLength: MAX_NAME_LENGTH, 'aria-label': 'Display name' },
+          htmlInput: { maxLength: MAX_NAME_LENGTH, 'aria-label': 'Your name', autoComplete: 'given-name' },
           input: {
             startAdornment: (
               <InputAdornment position="start">
@@ -118,19 +118,20 @@ export function PlayerIdentityFields({
         sx={{ '& .MuiFormHelperText-root': { textAlign: 'right', fontWeight: 700 } }}
       />
 
-      {/* Avatar grid (session-engine/05): "Choose your guardian" + a 3-column,
+      {/* Avatar grid (session-engine/05): "Pick a character" + a 3-column,
           6-tile single-select grid. Selected tile gets a gold ring + a pop-in
           gold check badge (AC-02). */}
-      <Typography sx={{ fontSize: 16, fontWeight: 600, mt: 1 }}>Choose your guardian</Typography>
+      <Typography sx={{ fontSize: 18, fontWeight: 600, mt: 1 }}>Pick a character</Typography>
       <Box
         sx={{
           display: 'grid',
           gridTemplateColumns: 'repeat(3, 1fr)',
-          gap: 3.5,
+          // Tight enough for three tiles on a 320px phone.
+          gap: { xs: 2, sm: 3.5 },
           justifyItems: 'center',
         }}
         role="radiogroup"
-        aria-label="Choose your guardian"
+        aria-label="Pick a character"
       >
         {GUARDIAN_VARIANTS.map((v) => {
           const selected = variant === v;
@@ -145,8 +146,9 @@ export function PlayerIdentityFields({
               onClick={() => onVariantChange(v)}
               sx={{
                 position: 'relative',
-                width: TILE_SIZE,
-                height: TILE_SIZE,
+                width: '100%',
+                maxWidth: TILE_SIZE,
+                aspectRatio: '1',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',

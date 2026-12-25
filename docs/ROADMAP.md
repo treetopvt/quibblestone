@@ -128,6 +128,9 @@ of the 2026-07-04 view and predates this update.)
   `group-play/06`): words land one by one with sound, the tale reads aloud in the
   device's own voice, one mute button covers everything, and the host can skip an idle
   player.
+- **A first game without help** (`session-engine/14`, `group-play/07`): invites outlive a
+  sleeping phone, guests see what is happening, latecomers are seated automatically, and an
+  idle host can be skipped.
 
 ## Open / near-done
 

@@ -32,7 +32,8 @@ the child-safety non-negotiable (README section 6) is honored by construction. S
       cross-site/advertising profile is built on a kid-facing property.
 - [ ] AC-05 (consent-gated, opt-in): Given analytics is configured, then neither
       provider's script is requested until someone taps Allow. A lightweight,
-      theme-driven banner captures the choice with two equally weighted buttons; the
+      theme-driven banner, shown only on the home screen so it never covers a game's
+      buttons, captures the choice with two equally weighted buttons; the
       choice persists device-local (versioned `localStorage`, mirroring
       `identity.ts`). Turning it off reloads the page so recording stops at once.
       `ANALYTICS_DEFAULT_CONSENT` is `denied`; do not flip it without legal advice,
