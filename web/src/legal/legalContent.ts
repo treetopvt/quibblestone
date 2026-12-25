@@ -19,6 +19,7 @@
 //    - sign-in and device links: PurchaserCredentialService, FamilyDeviceLinkService
 //    - usage records: ITelemetrySink, UsageTelemetry, infra/main.bicep (30-day logs)
 //    - analytics: web/src/telemetry/analytics.ts
+//    - daily totals of game steps: api/src/StepCounts (analytics/02)
 //    - deletion: AccountDeletionService (accounts-identity/11)
 // ----------------------------------------------------------------------------
 
@@ -67,6 +68,7 @@ export const PRIVACY_POLICY: LegalDocument = {
         'Tapping "Save image" keeps the story on that device. We receive a copy, with its words and nicknames, only if a signed-in grown-up has turned on online saving there.',
         'Random ids that we create for a device. They let us bring back tales saved online, reconnect to a game, limit misuse, and count roughly how many devices play. They are not linked to a name.',
         'Basic usage facts, such as which game mode was played and for how long, and error reports. These leave out nicknames, typed words, and internet addresses.',
+        'Daily totals of how many invites were opened, how many games got to each step, and why joins were turned away. These are only numbers and are not linked to a player, a game, or a device.',
         'An internet address, which our servers need in order to answer a device and to limit misuse.',
       ],
     },
@@ -113,6 +115,7 @@ export const PRIVACY_POLICY: LegalDocument = {
         'A family account and what is in it: until it is deleted.',
         'Usage and error logs: 30 days.',
         'Which stories were played, and thumbs up or down: 12 months.',
+        'Daily totals of game steps: no limit, because they hold nothing about any person.',
         'Payment records: as long as tax and accounting law requires.',
       ],
     },

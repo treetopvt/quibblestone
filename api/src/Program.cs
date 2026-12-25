@@ -48,6 +48,7 @@ using QuibbleStone.Api.Retention;
 using QuibbleStone.Api.Rooms;
 using QuibbleStone.Api.Safety;
 using QuibbleStone.Api.Settings;
+using QuibbleStone.Api.StepCounts;
 using QuibbleStone.Api.Telemetry;
 using QuibbleStone.Api.Vault;
 
@@ -152,6 +153,9 @@ else
             telemetryConnectionString,
             sp.GetRequiredService<ILogger<TableStorageTelemetrySink>>()));
 }
+
+// analytics/02: daily totals of how many games reach each step. Numbers only.
+builder.Services.AddStepCounts(telemetryConnectionString);
 
 // ai-cost-gate/01 (server-side AI proxy): the ONE server-side AI transport,
 // chosen at STARTUP by whether `Ai:Endpoint` is configured - EXACTLY the

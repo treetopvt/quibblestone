@@ -292,6 +292,13 @@ resource storyFeedbackTable 'Microsoft.Storage/storageAccounts/tableServices/tab
   name: 'StoryFeedback'
 }
 
+// analytics/02: daily totals of how many games reach each step (PartitionKey = day,
+// RowKey = step name, one number). The API also creates it on first write.
+resource stepTotalsTable 'Microsoft.Storage/storageAccounts/tableServices/tables@2023-05-01' = {
+  parent: storageTableService
+  name: 'StepTotals'
+}
+
 // keepsake-gallery/04 (shareable tale link, issue #66): the PublishedTales table
 // the API's PublishedTalesController stores each host-published, already-filtered
 // public tale into (PartitionKey = RowKey = an unguessable slug, so the public

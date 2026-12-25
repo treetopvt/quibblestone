@@ -32,6 +32,8 @@
 //  Prose: hyphens / colons / parentheses, never em dashes.
 // ----------------------------------------------------------------------------
 
+import { postAnonymous } from './postAnonymous';
+
 /** The anonymous client-error payload. These three fields are the WHOLE shape -
  *  there is intentionally no field that could carry PII (AC-04). Mirrors the
  *  server's ClientErrorRequest (api/src/Controllers/ClientErrorController.cs). */
@@ -94,40 +96,9 @@ export function buildClientErrorPayload(reason: unknown, pathname: string): Clie
   };
 }
 
-/**
- * Fire-and-forget: sends the payload to the API via navigator.sendBeacon, with a
- * fetch keepalive fallback. Never awaited, never retried, every failure swallowed
- * - a beacon must never surface to a player or wedge the app.
- */
+/** Fire-and-forget. See postAnonymous.ts for why a failure is always swallowed. */
 function sendClientError(payload: ClientErrorPayload): void {
-  const url = `${import.meta.env.VITE_API_BASE_URL}${CLIENT_ERRORS_ENDPOINT}`;
-  const body = JSON.stringify(payload);
-
-  try {
-    // sendBeacon is the ideal transport (survives page unload, no response to
-    // handle). It exists in browsers but not in every test/SSR environment, so
-    // guard it and fall back to fetch keepalive.
-    if (typeof navigator !== 'undefined' && typeof navigator.sendBeacon === 'function') {
-      const blob = new Blob([body], { type: 'application/json' });
-      navigator.sendBeacon(url, blob);
-      return;
-    }
-  } catch {
-    // fall through to fetch below
-  }
-
-  try {
-    void fetch(url, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body,
-      keepalive: true,
-    }).catch(() => {
-      // Best-effort: a down / slow / unreachable endpoint is a no-op here.
-    });
-  } catch {
-    // Swallowed: telemetry must never surface to a player or wedge the app.
-  }
+  postAnonymous(CLIENT_ERRORS_ENDPOINT, payload);
 }
 
 /** Guard so the handlers are installed at most once (main.tsx calls it once, but
