@@ -80,15 +80,22 @@ function asPreviewPart(value: unknown): StoryPreviewPart | null {
   return { isWord: value.isWord, text: value.text };
 }
 
+/** Narrows a whole preview, or null when any part is unreadable. */
+export function asPreview(value: unknown): StoryPreviewPart[] | null {
+  if (!Array.isArray(value)) return null;
+  const parts = value.map(asPreviewPart).filter((part): part is StoryPreviewPart => part !== null);
+  return parts.length === value.length ? parts : null;
+}
+
 /** Narrows one story. A story with any missing field is dropped: it could not be judged fairly. */
 function asStory(value: unknown): StoryCandidate | null {
   if (!isRecord(value)) return null;
   const { id, title, familySafe, themes, blankCount, preview, script } = value;
   if (typeof id !== 'string' || typeof title !== 'string' || typeof script !== 'string') return null;
   if (typeof familySafe !== 'boolean' || typeof blankCount !== 'number') return null;
-  if (!Array.isArray(themes) || !Array.isArray(preview)) return null;
-  const parts = preview.map(asPreviewPart).filter((part): part is StoryPreviewPart => part !== null);
-  if (parts.length !== preview.length) return null;
+  if (!Array.isArray(themes)) return null;
+  const parts = asPreview(preview);
+  if (parts === null) return null;
   return {
     id,
     title,

@@ -163,7 +163,7 @@ GitHub -> Settings -> Environments -> **New environment** `qa`, then add these
 | `STRIPE_ENABLED` | `false` | QA stays minimal - overrides the repo `true` so QA needs no Stripe KV secrets |
 | `EMAIL_ENABLED` | `false` | Same - no magic-link/ACS email footprint in QA |
 | `AI_MONTHLY_BUDGET_USD` | `10` | QA's own AI budget, isolated from beta's $20 |
-| `AI_CONTENT_SAFETY_SKU` | unset, or `F0` | Optional. `F0` creates the free Content Safety resource that stories on request need. It stops at its monthly allowance instead of billing. Azure allows one free resource per subscription, so a second lane in the same subscription needs `S0`, which bills |
+| `AI_CONTENT_SAFETY_SKU` | unset (qa uses `F0` from `deploy-qa.yml`) | Optional. `F0` creates the free Content Safety resource that stories on request need. It stops at its monthly allowance instead of billing. Azure allows one free resource per subscription, so a second lane in the same subscription needs `S0`, which bills |
 | `VITE_GA4_MEASUREMENT_ID` | `" "` (single space) | Disables GA4 on qa (`readId` trims it to empty) so qa test traffic never pollutes analytics |
 | `VITE_CLARITY_PROJECT_ID` | `" "` (single space) | Same - disables Clarity on qa |
 
