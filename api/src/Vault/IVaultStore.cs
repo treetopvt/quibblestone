@@ -136,6 +136,16 @@ public interface IVaultStore
     Task<IReadOnlyList<VaultTale>> ListAsync(string vaultId, CancellationToken ct = default);
 
     /// <summary>
+    /// Lists the live tales in every vault a family account has claimed
+    /// (keepsake-vault/05), so a signed-in adult can read them on a device that never
+    /// held the vault id. Read-only: links no device and changes no claim. The same
+    /// exclusions as <see cref="ListAsync"/> apply.
+    /// </summary>
+    /// <param name="accountId">The account whose claimed vaults are read.</param>
+    /// <param name="ct">Cancellation for the storage work.</param>
+    Task<IReadOnlyList<VaultTale>> ListForAccountAsync(Guid accountId, CancellationToken ct = default);
+
+    /// <summary>
     /// SOFT-deletes one tale in a vault (keepsake-vault/04, AC-01): the tale is
     /// marked deleted (DeletedUtc stamped, server-side) and stops appearing in
     /// <see cref="ListAsync"/> immediately, rather than being removed - so it stays

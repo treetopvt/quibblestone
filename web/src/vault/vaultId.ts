@@ -3,7 +3,7 @@
 //  (keepsake-vault/01, ADR 0003 Decision 2 / "Handles are secrets", issue #196).
 //
 //  The vault id is the device's handle to its anonymous, server-side keepsake
-//  vault: every completed reveal auto-saves under it (see vaultClient.ts), and any
+//  vault: stories saved online are stored under it (see onlineSaving.ts), and any
 //  future vault-aware surface (keepsake-vault/02's gallery) reads it. It is
 //  persisted DURABLY on-device in localStorage under a single key and REUSED for
 //  every future save from that device (AC-01), mirroring the opaque,
@@ -49,7 +49,7 @@ const VAULT_ID_SHAPE = /^[A-Za-z0-9-]+$/;
  * on every vault endpoint. Used to reject a corrupt / weak / truncated stored value
  * (user or devtools tampering) so it is re-minted rather than presented forever - a
  * malformed id would otherwise fail the server floor on every save and silently
- * brick auto-save until storage is cleared.
+ * brick online saving until storage is cleared.
  */
 function isWellFormedVaultId(candidate: string): boolean {
   return (

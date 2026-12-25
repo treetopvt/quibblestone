@@ -146,7 +146,8 @@ public sealed record VaultClaimCodeView(string ClaimCode, DateTimeOffset ClaimCo
 /// </summary>
 /// <param name="Claimed">True when the vault has been claimed into a family account (AC-01).</param>
 /// <param name="Code">The live recovery code view when claimed; null otherwise.</param>
-public sealed record VaultClaimStatusResult(bool Claimed, VaultClaimCodeView? Code);
+/// <param name="ClaimedByYou">True when the caller is signed in to the account that claimed it (keepsake-vault/05).</param>
+public sealed record VaultClaimStatusResult(bool Claimed, VaultClaimCodeView? Code, bool ClaimedByYou = false);
 
 /// <summary>
 /// Request body for POST /api/vault/claim-code/redeem (keepsake-vault/03, AC-02): the
@@ -239,28 +240,35 @@ public sealed class VaultController : ControllerBase
             return BadRequest(new { message = "A valid vault id is required." });
         }
 
-        var tales = await _store.ListAsync(vaultId, cancellationToken);
-        var view = tales
-            .Select(t => new VaultTaleView(
-                t.TaleId,
-                t.Title,
-                t.Parts.Select(p => new VaultTalePartRequest(p.IsWord, p.Text)).ToList(),
-                t.BylineNames,
-                t.CreatedUtc))
-            .ToList();
-
-        return Ok(new VaultListResult(view));
+        return Ok(ToListResult(await _store.ListAsync(vaultId, cancellationToken)));
     }
 
     /// <summary>
-    /// POST /api/vault/tales -> { taleId }. Auto-saves one already-assembled,
-    /// already-filtered completed reveal to the vault (AC-02). The vault id comes
+    /// GET /api/vault/account/tales -> the tales in every vault the signed-in family
+    /// account has claimed (keepsake-vault/05), so online saving is useful on a new
+    /// device. Needs the family credential and no vault id; 401 when not signed in.
+    /// </summary>
+    [HttpGet("account/tales")]
+    [EnableRateLimiting(VaultRateLimit.ReadPolicyName)]
+    public async Task<IActionResult> ListForAccount(CancellationToken cancellationToken)
+    {
+        var account = await FindSignedInAccountAsync(cancellationToken);
+        return account is null
+            ? Unauthorized()
+            : Ok(ToListResult(await _store.ListForAccountAsync(account.Id, cancellationToken)));
+    }
+
+    /// <summary>
+    /// POST /api/vault/tales -> { taleId }. Saves one already-assembled,
+    /// already-filtered completed reveal to a CLAIMED vault (AC-02). A vault no family
+    /// account has claimed takes no new tales and gets 403 (keepsake-vault/05): an adult
+    /// turns online saving on by claiming it. The vault id comes
     /// from the X-Vault-Id HEADER (AC-02); a missing / malformed id is 400 (AC-01).
     /// Re-vets EVERY non-empty part + the byline server-side (AC-04), enforces
     /// length caps, skips empty coral slots, mints a tale id, and SERVER-STAMPS
     /// CreatedUtc (AC-02). A vault at its cap is rejected (AC-07). Rate limited per
-    /// IP (AC-06). The client calls this fire-and-forget, so any non-2xx here simply
-    /// fails silently on the reveal screen (AC-02's never-block posture).
+    /// IP (AC-06). The reveal never waits for this call; a non-2xx only changes the note
+    /// that says where the story was kept.
     /// </summary>
     [HttpPost("tales")]
     [EnableRateLimiting(VaultRateLimit.SavePolicyName)]
@@ -275,6 +283,12 @@ public sealed class VaultController : ControllerBase
         if (request is null)
         {
             return BadRequest(new { message = "A tale to save is required." });
+        }
+
+        if (await _store.GetClaimAsync(vaultId, cancellationToken) is null)
+        {
+            return StatusCode(StatusCodes.Status403Forbidden,
+                new { message = "Online saving is off for this device." });
         }
 
         var title = (request.Title ?? string.Empty).Trim();
@@ -446,13 +460,7 @@ public sealed class VaultController : ControllerBase
         // the canonical account so the claim keys off the STABLE AccountId GUID, never
         // an email (accounts-identity/05). No valid credential / no account -> 401, so
         // an anonymous player can never claim a vault into an account.
-        var email = _credential.ResolvePurchaserEmail(ReadCredential());
-        if (email is null)
-        {
-            return Unauthorized();
-        }
-
-        var account = await _accounts.GetByIdentityAsync(email, cancellationToken);
+        var account = await FindSignedInAccountAsync(cancellationToken);
         if (account is null)
         {
             return Unauthorized();
@@ -482,9 +490,14 @@ public sealed class VaultController : ControllerBase
         }
 
         var claim = await _store.GetClaimAsync(vaultId, cancellationToken);
-        return Ok(claim is null
-            ? new VaultClaimStatusResult(Claimed: false, Code: null)
-            : new VaultClaimStatusResult(Claimed: true, Code: ToCodeView(claim)));
+        if (claim is null)
+        {
+            return Ok(new VaultClaimStatusResult(Claimed: false, Code: null));
+        }
+
+        var account = await FindSignedInAccountAsync(cancellationToken);
+        return Ok(new VaultClaimStatusResult(
+            Claimed: true, Code: ToCodeView(claim), ClaimedByYou: account?.Id == claim.AccountId));
     }
 
     /// <summary>
@@ -562,6 +575,23 @@ public sealed class VaultController : ControllerBase
 
         var outcome = await _store.RedeemClaimCodeAsync(code, callingVaultId, cancellationToken);
         return Ok(new RedeemClaimCodeResult(Redeemed: outcome == VaultRedeemOutcome.Redeemed));
+    }
+
+    private static VaultListResult ToListResult(IReadOnlyList<VaultTale> tales) =>
+        new(tales
+            .Select(t => new VaultTaleView(
+                t.TaleId,
+                t.Title,
+                t.Parts.Select(p => new VaultTalePartRequest(p.IsWord, p.Text)).ToList(),
+                t.BylineNames,
+                t.CreatedUtc))
+            .ToList());
+
+    // The family account behind the request's credential, or null when signed out.
+    private async Task<Account?> FindSignedInAccountAsync(CancellationToken ct)
+    {
+        var email = _credential.ResolvePurchaserEmail(ReadCredential());
+        return email is null ? null : await _accounts.GetByIdentityAsync(email, ct);
     }
 
     // Map a claim to its human-facing code view: the code is GROUPED for display

@@ -1,20 +1,20 @@
 // ----------------------------------------------------------------------------
 //  vaultGallery.test.ts - Vitest spec for the gallery-over-vault merge
 //  (keepsake-vault/02, issue #212). Covers the PURE merge function over two
-//  already-fetched arrays (no IndexedDB, no fetch, no async), plus fetchVaultTales'
+//  already-fetched arrays (no IndexedDB, no fetch, no async), plus fetchOnlineTales'
 //  read-only vault-id gating. The merge is where AC-01..AC-04 live, so it is
 //  exercised directly with hand-built arrays - mirroring talesToEvict's
 //  no-adapter, no-mocks precedent in localGallery.test.ts.
 // ----------------------------------------------------------------------------
 
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { fetchVaultTales, mergeGalleryTales } from './vaultGallery';
+import { fetchOnlineTales, mergeGalleryTales } from './vaultGallery';
 import type { TaleMeta } from '../gallery/localGallery';
 import type { VaultTaleView } from './vaultClient';
 import { VAULT_ID_STORAGE_KEY } from './vaultId';
 
 // A local record and its vault twin carry BYTE-IDENTICAL title/byline/parts
-// (Reveal.tsx hands the same values to saveTale and autoSaveTaleToVault), so
+// (Reveal.tsx hands the same values to saveTale and saveTaleOnline), so
 // these builders keep the two in lock-step for the dedupe-by-content tests.
 const PARTS = [
   { isWord: false, text: 'The ' },
@@ -183,7 +183,7 @@ describe('mergeGalleryTales', () => {
   });
 });
 
-describe('fetchVaultTales', () => {
+describe('fetchOnlineTales', () => {
   afterEach(() => {
     vi.unstubAllGlobals();
   });
@@ -206,7 +206,7 @@ describe('fetchVaultTales', () => {
     vi.stubGlobal('localStorage', fakeLocalStorage());
     const fetchSpy = vi.fn();
     vi.stubGlobal('fetch', fetchSpy);
-    expect(await fetchVaultTales()).toBeNull();
+    expect(await fetchOnlineTales(null)).toBeNull();
     expect(fetchSpy).not.toHaveBeenCalled(); // no mint, no list - read-only
   });
 
@@ -214,7 +214,7 @@ describe('fetchVaultTales', () => {
     const vaultId = '11111111-1111-4111-8111-111111111111';
     vi.stubGlobal('localStorage', fakeLocalStorage({ [VAULT_ID_STORAGE_KEY]: vaultId }));
     vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new Error('offline')));
-    expect(await fetchVaultTales()).toBeNull();
+    expect(await fetchOnlineTales(null)).toBeNull();
   });
 
   it('returns the vault tale list when a stored vault id and a good response are present', async () => {
@@ -227,7 +227,7 @@ describe('fetchVaultTales', () => {
         json: async () => ({ tales: [{ taleId: 'v1', title: 'T', parts: [], bylineNames: '', createdUtc: '2026-07-01T00:00:00Z' }] }),
       }),
     );
-    const result = await fetchVaultTales();
+    const result = await fetchOnlineTales(null);
     expect(result).toHaveLength(1);
     expect(result?.[0].taleId).toBe('v1');
   });

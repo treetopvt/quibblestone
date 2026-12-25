@@ -14,6 +14,7 @@
 //  request. Where each claim comes from:
 //    - public link life: PublishedTalesController.TaleTtlDays (30 days)
 //    - play and thumbs records: TableStorageTelemetrySink.RetentionDays (12 months)
+//    - saved stories: gallery/keepTale.ts (device first) and vault/onlineSaving.ts (the choice)
 //    - online keepsakes: VaultTale.TtlDays (90 days) and RestoreWindowDays (30 days)
 //    - sign-in and device links: PurchaserCredentialService, FamilyDeviceLinkService
 //    - usage records: ITelemetrySink, UsageTelemetry, infra/main.bicep (30-day logs)
@@ -49,6 +50,7 @@ export const PRIVACY_POLICY: LegalDocument = {
         'You can play without an account, an email, or a real name.',
         'We show no ads and we do not sell personal information.',
         'Google Analytics and Microsoft Clarity stay off unless someone allows them on this device.',
+        'Saved stories stay on the device, unless a grown-up chooses to save them online.',
         'A grown-up can delete a family account at any time, from the Account page.',
       ],
     },
@@ -62,7 +64,8 @@ export const PRIVACY_POLICY: LegalDocument = {
         'The nickname and Guardian a player picks. Please use a made-up name.',
         'The words a player types, and the story they make. Everyone in the same game can see them.',
         'Reactions, and thumbs up or down on a story.',
-        'Random ids that we create for a device. They let us bring back saved tales, reconnect to a game, limit misuse, and count roughly how many devices play. They are not linked to a name.',
+        'Tapping "Save image" keeps the story on that device. We receive a copy, with its words and nicknames, only if a signed-in grown-up has turned on online saving there.',
+        'Random ids that we create for a device. They let us bring back tales saved online, reconnect to a game, limit misuse, and count roughly how many devices play. They are not linked to a name.',
         'Basic usage facts, such as which game mode was played and for how long, and error reports. These leave out nicknames, typed words, and internet addresses.',
         'An internet address, which our servers need in order to answer a device and to limit misuse.',
       ],
@@ -103,7 +106,9 @@ export const PRIVACY_POLICY: LegalDocument = {
       bullets: [
         'A game room: until the game ends or everyone leaves.',
         'A public story link: 30 days.',
-        'A story saved online from a device: 90 days, unless a family account claims it.',
+        'A story saved only on a device: until its browser data is cleared, or 100 newer stories have been saved there. We cannot get it back if the device is lost.',
+        'A story saved online to a family account: until the account is deleted.',
+        'A story that was saved online from a device before online saving became a choice: 90 days, unless a family account claims it.',
         'A story you delete from a claimed collection: up to 30 more days, so it can be restored.',
         'A family account and what is in it: until it is deleted.',
         'Usage and error logs: 30 days.',
@@ -123,7 +128,8 @@ export const PRIVACY_POLICY: LegalDocument = {
       bullets: [
         'Turn analytics on or off at the bottom of this page.',
         'Delete a family account from the Account page. That also ends any subscription.',
-        'Remove stories saved on a device from the Our tales page, or clear this site\'s data in the browser.',
+        'Turn online saving off at any time on the "Tales we\'ve carved" page. Stories already online stay until the account is deleted.',
+        'Clear this site\'s data in the browser to remove stories saved on a device.',
         '[LAWYER TO COMPLETE: rights under state law and, if offered there, under UK and EU law.]',
       ],
     },

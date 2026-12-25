@@ -160,6 +160,54 @@ public sealed class ClaimControllerTests
         Assert.NotNull(status.Code);
     }
 
+    // ---- keepsake-vault/05: whose collection is this device linked to? ---------
+
+    [Theory]
+    [InlineData(FamilyEmail, true)]
+    [InlineData("neighbor@example.com", false)]
+    [InlineData(null, false)]
+    public async Task GetClaim_says_whether_the_caller_is_the_family_that_claimed_it(string? caller, bool expected)
+    {
+        var h = NewHarness();
+        await h.Accounts.CreateOrGetAsync(FamilyEmail);
+        await h.Accounts.CreateOrGetAsync("neighbor@example.com");
+        PresentVaultId(h, VaultA);
+        SignIn(h, FamilyEmail);
+        await h.Controller.Claim(CancellationToken.None);
+
+        h.Controller.Request.Headers.Remove("Authorization");
+        if (caller is not null)
+        {
+            SignIn(h, caller);
+        }
+
+        var status = Assert.IsType<VaultClaimStatusResult>(
+            Assert.IsType<OkObjectResult>(await h.Controller.GetClaim(CancellationToken.None)).Value);
+        Assert.Equal(expected, status.ClaimedByYou);
+    }
+
+    [Fact]
+    public async Task A_signed_in_adult_reads_their_own_online_tales_without_a_vault_id()
+    {
+        var h = NewHarness();
+        var family = await h.Accounts.CreateOrGetAsync(FamilyEmail);
+        var neighbor = await h.Accounts.CreateOrGetAsync("neighbor@example.com");
+        await h.Store.ClaimAsync(VaultA, family.Id);
+        await h.Store.ClaimAsync(VaultB, neighbor.Id);
+        foreach (var (vaultId, title) in new[] { (VaultA, "Ours"), (VaultB, "Theirs") })
+        {
+            await h.Store.SaveAsync(new VaultTale(
+                vaultId, title, title, [new VaultTalePart(false, "x")], "Sam", DateTimeOffset.UtcNow));
+        }
+
+        Assert.IsType<UnauthorizedResult>(await h.Controller.ListForAccount(CancellationToken.None));
+
+        SignIn(h, FamilyEmail);
+        var list = Assert.IsType<VaultListResult>(
+            Assert.IsType<OkObjectResult>(await h.Controller.ListForAccount(CancellationToken.None)).Value);
+        Assert.Equal("Ours", Assert.Single(list.Tales).Title);
+    }
+
     // ---- AC-07: regenerate --------------------------------------------------
 
     [Fact]

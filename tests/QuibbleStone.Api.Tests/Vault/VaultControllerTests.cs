@@ -41,12 +41,18 @@ public class VaultControllerTests
     // A well-formed vault id (a UUID shape - 36 chars, passes the AC-01 floor).
     private const string VaultA = "11111111-1111-4111-8111-111111111111";
     private const string VaultB = "22222222-2222-4222-8222-222222222222";
+    private const string UnclaimedVault = "33333333-3333-4333-8333-333333333333";
 
     private sealed record Harness(VaultController Controller, InMemoryVaultStore Store);
 
     private static Harness NewHarness(InMemoryVaultStore? store = null)
     {
         store ??= new InMemoryVaultStore();
+        // Only a claimed vault takes new tales (keepsake-vault/05); the in-memory claim completes at once.
+        foreach (var vaultId in new[] { VaultA, VaultB })
+        {
+            _ = store.ClaimAsync(vaultId, Guid.NewGuid());
+        }
         var credential = new PurchaserCredentialService(new EphemeralDataProtectionProvider());
         var controller = new VaultController(store, Safety, credential, new InMemoryAccountStore(), new ClaimRedemptionCeiling())
         {
@@ -111,6 +117,23 @@ public class VaultControllerTests
         var h = NewHarness();
         var minted = Assert.IsType<MintVaultIdResult>(Assert.IsType<OkObjectResult>(h.Controller.Mint()).Value);
         Assert.True(VaultId.IsWellFormed(minted.VaultId));
+    }
+
+    // ---- keepsake-vault/05: online only once an adult has claimed the vault ----
+
+    [Fact]
+    public async Task An_unclaimed_vault_takes_no_new_tale_and_keeps_the_ones_it_has()
+    {
+        var h = NewHarness();
+        await h.Store.SaveAsync(new VaultTale(
+            UnclaimedVault, "older", "An older tale", [new VaultTalePart(false, "x")], "Sam", DateTimeOffset.UtcNow));
+        PresentVaultId(h, UnclaimedVault);
+
+        var refused = Assert.IsType<ObjectResult>(await h.Controller.Save(CleanTale(), CancellationToken.None));
+
+        Assert.Equal(StatusCodes.Status403Forbidden, refused.StatusCode);
+        var kept = Assert.Single(ListOk(await h.Controller.List(CancellationToken.None)).Tales);
+        Assert.Equal("An older tale", kept.Title);
     }
 
     // ---- AC-05 + AC-02: save -> list round-trip via the header ----------------

@@ -19,7 +19,7 @@
 //  this out explicitly). IndexedDB stores Blobs natively and has a much larger
 //  practical quota.
 //
-//  Cap/eviction (AC-04): a concrete, recorded policy - GALLERY_CAP = 30 saved
+//  Cap/eviction (AC-04): a concrete, recorded policy - GALLERY_CAP = 100 saved
 //  tales, oldest-first eviction once a save would push the count over the cap
 //  (see docs/features/keepsake-gallery/03-tales-weve-carved-history.md's
 //  Technical Notes for the recorded numbers). The eviction DECISION is a PURE
@@ -91,8 +91,7 @@ export interface TalePart {
  *     vaultGallery.ts) can dedupe this local record against its vault
  *     counterpart and never double-list the same tale. Absent = not yet
  *     linked to a vault tale (the merge then falls back to a content signature,
- *     since story 01's fire-and-forget auto-save posts the SAME title/parts/
- *     byline this record holds). An additive stamp, same posture as
+ *     since an online save posts the SAME title/parts/byline this record holds). An additive stamp, same posture as
  *     `cloudTaleId`.
  */
 export interface TaleMeta {
@@ -146,12 +145,11 @@ export interface GalleryAdapter {
 
 // ----------------------------------------------------------------------------
 //  Cap/eviction policy (AC-04) - RECORDED numbers, not left unspecified:
-//  a maximum of 30 saved tales, oldest-first eviction once a save would push
-//  the count over the cap. See the story doc's Technical Notes for the
-//  rationale (a generous number for a "families over months" use case while
-//  keeping device storage bounded).
+//  a maximum of 100 saved tales, oldest-first eviction once a save would push
+//  the count over the cap. Raised from 30 by keepsake-vault/05: this device is
+//  usually the only copy, so an evicted tale is gone. The gallery states the limit.
 // ----------------------------------------------------------------------------
-export const GALLERY_CAP = 30;
+export const GALLERY_CAP = 100;
 
 /**
  * PURE eviction decision (AC-04): given the currently-stored tale metadata and
@@ -313,14 +311,16 @@ function getDefaultAdapter(): GalleryAdapter {
 // ----------------------------------------------------------------------------
 
 /**
- * Saves a newly-rendered tale to the local gallery (AC-01), evicting the
- * oldest tale(s) first if this save would push the count past
- * {@link GALLERY_CAP} (AC-04). Silently swallows any storage failure
+ * Saves a newly-rendered tale to the local gallery (AC-01), then evicts the
+ * oldest tale(s) if that pushed the count past {@link GALLERY_CAP} (AC-04). Saving
+ * comes first so a failed save never costs an older tale. Resolves true once the
+ * tale is stored, and false (never a throw) on any storage failure
  * (IndexedDB unavailable, blocked, quota, private browsing) - a gallery write
  * is a device convenience, never a requirement the caller's own flow (e.g.
  * Reveal's "Save as image" download) depends on to succeed.
  */
-export async function saveTale(input: SaveTaleInput, adapter: GalleryAdapter = getDefaultAdapter()): Promise<void> {
+export async function saveTale(input: SaveTaleInput, adapter: GalleryAdapter = getDefaultAdapter()): Promise<boolean> {
+  let stored = false;
   try {
     const meta: TaleMeta = {
       id: generateTaleId(),
@@ -334,14 +334,15 @@ export async function saveTale(input: SaveTaleInput, adapter: GalleryAdapter = g
       parts: input.parts,
     };
     const existing = await adapter.readAllMeta();
-    const evictIds = talesToEvict(existing, GALLERY_CAP);
-    for (const evictId of evictIds) {
+    await adapter.putTale(meta, input.image);
+    stored = true;
+    for (const evictId of talesToEvict(existing, GALLERY_CAP)) {
       await adapter.deleteTale(evictId);
     }
-    await adapter.putTale(meta, input.image);
   } catch {
-    // Storage unavailable/blocked/quota: no-op, matching favorites.ts's posture.
+    // Storage unavailable/blocked/quota: the caller is told through the result.
   }
+  return stored;
 }
 
 /**

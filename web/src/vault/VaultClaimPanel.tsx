@@ -1,17 +1,11 @@
 // ----------------------------------------------------------------------------
-//  VaultClaimPanel - the Gallery screen's claim + recovery section
+//  VaultClaimPanel - the Gallery screen's recovery-code section
 //  (keepsake-vault/03, "Claim and recovery", issue #230, AC-02 + the story's
 //  Web Technical Note). Factored out of Gallery.tsx to keep that file focused
-//  on the tale list.
+//  on the tale list. Claiming itself happens in OnlineSavingPanel.tsx
+//  (keepsake-vault/05): turning online saving on claims the vault.
 //
-//  Three affordances, gated per the story:
-//    - CLAIM: shown ONLY when signed into a family account (isSignedIn) AND
-//      this device holds a vault id AND that vault is not yet claimed. A big
-//      "Claim this vault" button calls claimVault, then shows the returned
-//      code. This is a family/purchaser-facing surface only (mirrors the
-//      auth-boundary invariant keepsake-gallery/05 established: the child-
-//      facing reveal never touches a family credential) - it is never
-//      rendered for a session with no family credential in scope.
+//  Two affordances, gated per the story:
 //    - CODE DISPLAY: shown to ANY device holding a CLAIMED vault id (signed in
 //      or not) - the live grouped claim code, a plain-English expiry hint, and
 //      a "Regenerate code" (explicit revoke, AC-07) button.
@@ -36,8 +30,8 @@ import { useEffect, useState } from 'react';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { alpha, useTheme } from '@mui/material/styles';
 import { Box, Button, Stack, TextField, Typography } from '@mui/material';
+import { PanelCard } from './PanelCard';
 import {
-  claimVault,
   getVaultClaim,
   redeemClaimCode,
   regenerateClaimCode,
@@ -48,10 +42,6 @@ import {
 export interface VaultClaimPanelProps {
   /** This device's stored vault id, or null when the device holds none (a read-only surface never mints one). */
   vaultId: string | null;
-  /** True when a family account is currently signed in (usePurchaserSession().isSignedIn). */
-  isSignedIn: boolean;
-  /** The signed-in family credential, or null when signed out. Only ever sent by the claim call. */
-  credential: string | null;
   /** Called after a successful code redemption, so the caller can reload the merged tale list. */
   onRecovered: () => void;
 }
@@ -70,30 +60,11 @@ function formatExpiryHint(expiresUtc: string): string {
   }
 }
 
-/** One card wrapper matching Gallery's existing teal-bordered card language. */
-function PanelCard({ children }: { children: React.ReactNode }) {
-  const theme = useTheme();
-  return (
-    <Stack
-      spacing={2}
-      sx={{
-        p: 3,
-        borderRadius: 3,
-        bgcolor: 'background.paper',
-        border: `2px solid ${alpha(theme.palette.teal.main, 0.24)}`,
-      }}
-    >
-      {children}
-    </Stack>
-  );
-}
-
-export function VaultClaimPanel({ vaultId, isSignedIn, credential, onRecovered }: VaultClaimPanelProps) {
+export function VaultClaimPanel({ vaultId, onRecovered }: VaultClaimPanelProps) {
   const theme = useTheme();
   const [status, setStatus] = useState<VaultClaimStatus | null>(null);
-  const [claiming, setClaiming] = useState(false);
   const [regenerating, setRegenerating] = useState(false);
-  const [claimError, setClaimError] = useState<string | null>(null);
+  const [codeError, setCodeError] = useState<string | null>(null);
 
   const [recoveryCode, setRecoveryCode] = useState('');
   const [redeeming, setRedeeming] = useState(false);
@@ -116,33 +87,17 @@ export function VaultClaimPanel({ vaultId, isSignedIn, credential, onRecovered }
     };
   }, [vaultId]);
 
-  const handleClaim = async () => {
-    if (vaultId === null || credential === null || claiming) return;
-    setClaiming(true);
-    setClaimError(null);
-    try {
-      const code = await claimVault(vaultId, credential);
-      if (code === null) {
-        setClaimError("That didn't work - please try again.");
-        return;
-      }
-      setStatus({ claimed: true, code });
-    } finally {
-      setClaiming(false);
-    }
-  };
-
   const handleRegenerate = async () => {
     if (vaultId === null || regenerating) return;
     setRegenerating(true);
-    setClaimError(null);
+    setCodeError(null);
     try {
       const code = await regenerateClaimCode(vaultId);
       if (code === null) {
-        setClaimError("That didn't work - please try again.");
+        setCodeError("That didn't work - please try again.");
         return;
       }
-      setStatus({ claimed: true, code });
+      setStatus((current) => ({ claimed: true, code, claimedByYou: current?.claimedByYou ?? false }));
     } finally {
       setRegenerating(false);
     }
@@ -156,7 +111,7 @@ export function VaultClaimPanel({ vaultId, isSignedIn, credential, onRecovered }
     try {
       const redeemed = await redeemClaimCode(code);
       if (redeemed) {
-        setRedeemMessage('Recovered! Your tales should appear below.');
+        setRedeemMessage('Recovered! Your tales are in the list above.');
         setRecoveryCode('');
         onRecovered();
       } else {
@@ -167,11 +122,6 @@ export function VaultClaimPanel({ vaultId, isSignedIn, credential, onRecovered }
     }
   };
 
-  // Show the claim CTA whenever the vault is not KNOWN to be claimed - including when
-  // the status probe failed (status === null): a network hiccup on getVaultClaim must
-  // not hide the CTA from a signed-in family, since claiming can still succeed (and
-  // re-claiming an already-claimed vault just rotates the code, harmlessly).
-  const showClaimCta = isSignedIn && vaultId !== null && status?.claimed !== true;
   // Guard rather than assert (TS-strict convention): narrow through the claimed flag
   // so `code` is a real VaultClaimCode | null without a non-null `!` or a cast.
   const code: VaultClaimCode | null =
@@ -180,42 +130,8 @@ export function VaultClaimPanel({ vaultId, isSignedIn, credential, onRecovered }
 
   return (
     <Stack spacing={2.5}>
-      {showClaimCta && (
-        <PanelCard>
-          <Stack direction="row" spacing={1.5} alignItems="center">
-            <FontAwesomeIcon icon="key" style={{ width: 18, height: 18, color: theme.palette.primary.main }} />
-            <Typography sx={{ fontWeight: 800, fontSize: 15, color: 'text.primary' }}>
-              Save this vault to your family account
-            </Typography>
-          </Stack>
-          <Typography sx={{ fontSize: 13.5, fontWeight: 600, color: 'text.secondary' }}>
-            Claiming makes every tale in this vault permanent and visible from any device signed into your family
-            account.
-          </Typography>
-          <Button
-            variant="contained"
-            fullWidth
-            disabled={claiming}
-            aria-busy={claiming}
-            onClick={() => void handleClaim()}
-            startIcon={<FontAwesomeIcon icon="key" style={{ width: 18, height: 18 }} />}
-          >
-            {claiming ? 'Claiming...' : 'Claim this vault'}
-          </Button>
-          {claimError && (
-            <Typography role="status" sx={{ fontSize: 12.5, fontWeight: 700, color: 'error.main', textAlign: 'center' }}>
-              {claimError}
-            </Typography>
-          )}
-        </PanelCard>
-      )}
-
       {showCode && code && (
-        <PanelCard>
-          <Stack direction="row" spacing={1.5} alignItems="center">
-            <FontAwesomeIcon icon="key" style={{ width: 18, height: 18, color: theme.palette.primary.main }} />
-            <Typography sx={{ fontWeight: 800, fontSize: 15, color: 'text.primary' }}>Your recovery code</Typography>
-          </Stack>
+        <PanelCard icon="key" title="Your recovery code">
           <Box
             sx={{
               px: 2.5,
@@ -246,21 +162,15 @@ export function VaultClaimPanel({ vaultId, isSignedIn, credential, onRecovered }
           >
             {regenerating ? 'Regenerating...' : 'Regenerate code'}
           </Button>
-          {claimError && (
+          {codeError && (
             <Typography role="status" sx={{ fontSize: 12.5, fontWeight: 700, color: 'error.main', textAlign: 'center' }}>
-              {claimError}
+              {codeError}
             </Typography>
           )}
         </PanelCard>
       )}
 
-      <PanelCard>
-        <Stack direction="row" spacing={1.5} alignItems="center">
-          <FontAwesomeIcon icon="unlock" style={{ width: 18, height: 18, color: theme.palette.primary.main }} />
-          <Typography sx={{ fontWeight: 800, fontSize: 15, color: 'text.primary' }}>
-            Recover tales from another device
-          </Typography>
-        </Stack>
+      <PanelCard icon="unlock" title="Recover tales from another device">
         <Typography sx={{ fontSize: 13.5, fontWeight: 600, color: 'text.secondary' }}>
           Got a recovery code from another device? Enter it here to bring its tales to this one.
         </Typography>

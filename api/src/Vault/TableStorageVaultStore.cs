@@ -517,6 +517,17 @@ public sealed class TableStorageVaultStore : IVaultStore, IExpiringStore
     }
 
     /// <inheritdoc />
+    public async Task<IReadOnlyList<VaultTale>> ListForAccountAsync(Guid accountId, CancellationToken ct = default)
+    {
+        var tales = new List<VaultTale>();
+        foreach (var claim in await ListClaimsAsync(accountId, ct))
+        {
+            tales.AddRange(await ListAsync(claim.VaultId, ct));
+        }
+        return tales;
+    }
+
+    /// <inheritdoc />
     public async Task DeleteAllForAccountAsync(Guid accountId, CancellationToken ct = default)
     {
         foreach (var claim in await ListClaimsAsync(accountId, ct))
@@ -534,7 +545,8 @@ public sealed class TableStorageVaultStore : IVaultStore, IExpiringStore
     }
 
     // Every claim row held by one account. Claims live in their vault's partition, so
-    // this scans the table: acceptable for a rare, user-initiated deletion.
+    // this scans the table: acceptable while only a signed-in adult opening the gallery or
+    // deleting an account causes it. Add an account index before that becomes frequent.
     private async Task<List<VaultClaim>> ListClaimsAsync(Guid accountId, CancellationToken ct)
     {
         var filter = TableClient.CreateQueryFilter($"RowKey eq {ClaimRowKey} and AccountId eq {accountId.ToString()}");

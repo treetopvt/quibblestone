@@ -347,9 +347,23 @@ public sealed class InMemoryVaultStore : IVaultStore, IExpiringStore
     }
 
     /// <inheritdoc />
+    public async Task<IReadOnlyList<VaultTale>> ListForAccountAsync(Guid accountId, CancellationToken ct = default)
+    {
+        var tales = new List<VaultTale>();
+        foreach (var vaultId in VaultIdsClaimedBy(accountId))
+        {
+            tales.AddRange(await ListAsync(vaultId, ct));
+        }
+        return tales;
+    }
+
+    private List<string> VaultIdsClaimedBy(Guid accountId) =>
+        _claims.Values.Where(claim => claim.AccountId == accountId).Select(claim => claim.VaultId).ToList();
+
+    /// <inheritdoc />
     public Task DeleteAllForAccountAsync(Guid accountId, CancellationToken ct = default)
     {
-        foreach (var vaultId in _claims.Values.Where(claim => claim.AccountId == accountId).Select(claim => claim.VaultId).ToList())
+        foreach (var vaultId in VaultIdsClaimedBy(accountId))
         {
             lock (LockFor(vaultId))
             {

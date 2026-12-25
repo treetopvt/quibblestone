@@ -6,7 +6,8 @@
 //  Why this exists: keepsake-gallery/03's gallery read ONLY the device's local
 //  IndexedDB (web/src/gallery/localGallery.ts) - a 30-tale cap with silent
 //  oldest-first eviction and a saveTale() that swallows its own storage
-//  failures. Now that keepsake-vault/01 auto-saves every completed reveal
+//  failures. A device whose stories are also saved online (keepsake-vault/05: an
+//  adult's choice) has a server copy of each completed reveal
 //  server-side (independent of the local write), a locally-evicted or
 //  never-written tale still exists in the vault. This module makes the gallery
 //  read BOTH sources so the vault is the source of truth and the local
@@ -22,14 +23,14 @@
 //  fetch together.
 //
 //  DEDUPE (AC-01): a tale saved on this device lands in BOTH stores (story 01's
-//  auto-save posts the SAME title/parts/byline the local saveTale persists), so
+//  online save posts the SAME title/parts/byline the local saveTale persists), so
 //  the merge must never double-list it. Two dedupe signals, in order:
 //    1. The explicit `vaultTaleId` stamp on a local `TaleMeta` (mirrors
 //       `cloudTaleId`) - a local record whose `vaultTaleId` equals a vault
 //       tale's `taleId` IS that vault tale; the vault copy is dropped.
 //    2. A content signature (title + byline + ordered parts) - the fallback
 //       when no stamp is present yet, which is the common case today because
-//       story 01's fire-and-forget auto-save does not round-trip the minted id
+//       the online save does not round-trip the minted id
 //       back onto the local record. Reveal.tsx hands the SAME title/byline/parts
 //       to both calls, so the two copies start identical; the signature then
 //       NORMALIZES each side the way the vault server does before it stores a
@@ -69,7 +70,7 @@
 // ----------------------------------------------------------------------------
 
 import type { TaleMeta, TalePart } from '../gallery/localGallery';
-import { listVaultTales, type VaultTaleView } from './vaultClient';
+import { listAccountTales, listVaultTales, type VaultTaleView } from './vaultClient';
 import { readStoredVaultId } from './vaultId';
 
 /**
@@ -92,7 +93,7 @@ export interface MergedTale extends TaleMeta {
  * A stable content signature (title + byline + ordered parts) used to dedupe a
  * local record against its vault counterpart when no `vaultTaleId` stamp links
  * them yet. Reveal.tsx hands the SAME title/byline/parts to both the local
- * saveTale and the vault auto-save, so the two copies start identical; this
+ * saveTale and the online save, so the two copies start identical; this
  * function then NORMALIZES each side the way the vault server normalizes a tale
  * before storing it (see api/src/Vault/VaultController.cs Save), so a STORED
  * vault copy still matches its untouched local original:
@@ -195,8 +196,7 @@ export function mergeGalleryTales(
   const merged = localMerged;
   const seenVaultIds = new Set<string>();
   for (const tale of vault) {
-    // Guard against a vault list that repeats a tale id (defensive - the server
-    // should not, but a duplicate would otherwise double-list).
+    // The same tale can arrive through this device's vault and the family account.
     if (seenVaultIds.has(tale.taleId)) continue;
     seenVaultIds.add(tale.taleId);
 
@@ -219,18 +219,20 @@ function sortByRecencyDesc(tales: MergedTale[]): MergedTale[] {
 }
 
 /**
- * Fetches this device's vault tale list for the gallery merge, resolving `null`
- * on ANY reason the vault should not (or cannot) contribute this load (AC-02):
- *   - the device holds no vault id yet (nothing was ever saved server-side, or
- *     storage is cleared) - read-only, so opening the gallery never mints one;
- *   - the vault fetch failed (offline, a network error, a non-OK status, an
- *     unparseable body) - listVaultTales already swallows these to null.
- * A `null` result feeds mergeGalleryTales' offline-degrade path (the gallery
- * shows the local cache alone). Never throws - a vault problem can never block
- * or error the gallery screen.
+ * Fetches the online tales this gallery may show: those in this device's vault, plus,
+ * for a signed-in adult, those in every vault their family account has claimed
+ * (keepsake-vault/05). A tale reached both ways is listed twice; mergeGalleryTales drops
+ * the repeat. Reads only: opening the gallery never creates a vault.
+ *
+ * Resolves `null` when nothing online could be read (no vault and signed out, or every
+ * request failed), which leaves the device's own list on screen (AC-02). Never throws.
  */
-export async function fetchVaultTales(): Promise<VaultTaleView[] | null> {
+export async function fetchOnlineTales(credential: string | null): Promise<VaultTaleView[] | null> {
   const vaultId = readStoredVaultId();
-  if (vaultId === null) return null;
-  return listVaultTales(vaultId);
+  const lists = await Promise.all([
+    vaultId === null ? null : listVaultTales(vaultId),
+    credential === null ? null : listAccountTales(credential),
+  ]);
+  const read = lists.filter((list) => list !== null);
+  return read.length === 0 ? null : read.flat();
 }
