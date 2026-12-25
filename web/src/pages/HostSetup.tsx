@@ -37,6 +37,7 @@ import {
   AppBar,
   BottomActionBar,
   BottomActionBarSpacer,
+  FriendlyNote,
   PresetIdentityFields,
   DEFAULT_VARIANT,
 } from '../components';
@@ -147,22 +148,15 @@ export function HostSetup({
           </Stack>
 
           {/* Inline server-side error (a blocked / empty / too-long name). */}
-          {createError && (
-            <Typography
-              role="alert"
-              sx={{ textAlign: 'center', fontSize: 14, fontWeight: 700, color: 'error.main' }}
-            >
-              {createError}
-            </Typography>
-          )}
+          {createError && <FriendlyNote tone="problem">{createError}</FriendlyNote>}
 
           {/* Reassurance: shield + "100% anonymous - no email, no account". */}
           <Stack direction="row" spacing={1.75} alignItems="center" justifyContent="center">
             <Box sx={{ color: 'teal.main', fontSize: 16, display: 'flex' }}>
               <FontAwesomeIcon icon="shield" />
             </Box>
-            <Typography sx={{ fontSize: 13.5, fontWeight: 700, color: 'text.secondary' }}>
-              100% anonymous - no email, no account
+            <Typography sx={{ fontSize: 15, fontWeight: 700, color: 'text.secondary' }}>
+              No email, no account
             </Typography>
           </Stack>
 

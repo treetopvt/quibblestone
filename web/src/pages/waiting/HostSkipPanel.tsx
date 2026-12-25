@@ -1,12 +1,12 @@
 // ----------------------------------------------------------------------------
-//  HostSkipPanel - lets the host finish the round without an idle player
-//  (group-play/06).
+//  HostSkipPanel - finishes the round without an idle player (group-play/06, 07).
 //
-//  Shown only to the host, on the Waiting screen, once the host's own words are in.
+//  Shown on the Waiting screen: to the host for anyone still writing, and to everyone
+//  else for a host who has gone quiet (./skippablePlayers.ts decides).
 //  Each player still writing gets one quiet "Skip" button. The first tap asks for
 //  confirmation and explains what happens, because hurrying a kid who is still
-//  thinking would be a poor surprise. The server enforces that only the host can do
-//  this; hiding the panel is not the guard.
+//  thinking would be a poor surprise. The server enforces who may skip whom;
+//  hiding the panel is not the guard.
 // ----------------------------------------------------------------------------
 
 import { useState } from 'react';
@@ -43,7 +43,7 @@ export function HostSkipPanel({ waitingOn, onSkip }: HostSkipPanelProps) {
     <Stack spacing={1.5} alignItems="center" sx={{ width: '100%', px: 4, py: 3, borderRadius: '24px', bgcolor: 'card.main' }}>
       {target === null ? (
         <>
-          <Typography sx={{ fontWeight: 700, fontSize: 14, color: 'text.secondary' }}>
+          <Typography sx={{ fontWeight: 700, fontSize: 16, color: 'text.secondary' }}>
             Someone wandered off? You can carry on without them.
           </Typography>
           {waitingOn.map((nickname) => (

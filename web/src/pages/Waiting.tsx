@@ -27,8 +27,9 @@
 //      is a box-shadow/transform keyframe on the BADGE, never opacity on the tile
 //      itself - opacity is the dim state, so animating it would fight the dim).
 //    - NO countdown (a product stance, not a gap - the crew finishes when it
-//      finishes). The HOST alone also gets a quiet "Skip" control for a player who
-//      has wandered off (group-play/06, ./waiting/HostSkipPanel.tsx).
+//      finishes). The host gets a quiet "Skip" control for a player who has wandered
+//      off, and everyone else gets one for an idle host (group-play/06 and 07,
+//      ./waiting/HostSkipPanel.tsx).
 //
 //  Child safety / no PII: this screen shows only already-filtered nicknames +
 //  Guardian variants (filtered at join, README section 6) and this client's OWN
@@ -49,6 +50,8 @@ import { Box, Button, Stack, Typography } from '@mui/material';
 import { AppBar, BottomActionBar, BottomActionBarSpacer, Guardian, HeroGuardian } from '../components';
 import type { GuardianVariant } from '../components';
 import { HostSkipPanel } from './waiting/HostSkipPanel';
+import { skippablePlayers } from './waiting/skippablePlayers';
+import { useQuietFor } from './waiting/useQuietFor';
 import type { CollectProgress } from '../signalr/useGameHub';
 
 /** One of this client's own submitted words, for the read-only "Review my words" view. */
@@ -78,8 +81,12 @@ export interface WaitingProps {
    * The matching player's Guardian in the progress row shows the crown overlay.
    */
   crownedNickname?: string | null;
-  /** group-play/06: skips one idle player. Host only; omit to hide the control. */
-  onSkipPlayer?: (nickname: string) => Promise<{ ok: boolean; error: string | null }>;
+  /** group-play/07: true on the host's own phone, which may skip anyone still writing. */
+  isHost: boolean;
+  /** group-play/07: the host's name. A finished player may skip an idle host. */
+  hostNickname?: string;
+  /** group-play/06: skips one idle player. The server decides who may. */
+  onSkipPlayer: (nickname: string) => Promise<{ ok: boolean; error: string | null }>;
   /** Leave the round and return Home. */
   onLeave: () => void;
 }
@@ -101,6 +108,9 @@ function toGuardianVariant(variant: string): GuardianVariant {
 // dimmed via opacity for the "still writing" state, so animating opacity would
 // fight that. transform-only/box-shadow keeps the dim stable while the badge
 // pulses (docs/design/README.md Implementation Gotchas).
+/** How long without a new word counts as an idle host. Mirrors GameHub.HostIdleBeforeSkip. */
+const HOST_IDLE_MS = 60_000;
+
 const badgePulse = keyframes`
   0%, 100% { box-shadow: 0 0 0 0 var(--qs-badge-glow); transform: scale(1); }
   50% { box-shadow: 0 0 0 5px var(--qs-badge-glow-soft); transform: scale(1.12); }
@@ -166,11 +176,11 @@ function StatusCard({ doneCount, playerCount }: { doneCount: number; playerCount
           <FontAwesomeIcon icon="circle-check" />
         </Box>
         <Typography sx={{ fontFamily: '"Fredoka", sans-serif', fontWeight: 600, fontSize: 19 }}>
-          {doneCount} of {playerCount} quibblers done
+          {doneCount} of {playerCount} players done
         </Typography>
       </Stack>
-      <Typography sx={{ fontFamily: '"Nunito", sans-serif', fontWeight: 700, fontSize: 14, color: 'text.secondary' }}>
-        {stillWriting} still writing
+      <Typography sx={{ fontFamily: '"Nunito", sans-serif', fontWeight: 700, fontSize: 16, color: 'text.secondary' }}>
+        {playerCount > 0 && stillWriting === 0 ? 'Opening the story...' : `${stillWriting} still writing`}
       </Typography>
     </Stack>
   );
@@ -234,7 +244,7 @@ function PlayerTile({ nickname, variant, done, crowned }: { nickname: string; va
           maxWidth: '100%',
           fontFamily: '"Nunito", sans-serif',
           fontWeight: 700,
-          fontSize: 11.5,
+          fontSize: 14,
           textAlign: 'center',
           // Still-writing names read muted; done names use the primary text color.
           color: done ? 'text.primary' : 'text.secondary',
@@ -315,7 +325,8 @@ function ReviewMyWords({ myWords, onBack, onLeave }: { myWords: MyWord[]; onBack
   );
 }
 
-export function Waiting({ progress, myWords, crownedNickname, onSkipPlayer, onLeave }: WaitingProps) {
+export function Waiting({ progress, myWords, crownedNickname, isHost, hostNickname, onSkipPlayer, onLeave }: WaitingProps) {
+  const roomIsQuiet = useQuietFor(progress, HOST_IDLE_MS);
   // Local, client-side toggle for the read-only "Review my words" view (AC-04) -
   // no server round-trip, no routing change; this screen owns it.
   const [reviewing, setReviewing] = useState(false);
@@ -344,7 +355,7 @@ export function Waiting({ progress, myWords, crownedNickname, onSkipPlayer, onLe
         <HeroGuardian width={150} />
 
         <Typography sx={{ fontFamily: '"Fredoka", sans-serif', fontWeight: 600, fontSize: 19 }}>
-          Juggling letters while the others carve...
+          The story appears here when everyone is done
         </Typography>
 
         <StatusCard doneCount={doneCount} playerCount={playerCount} />
@@ -370,12 +381,10 @@ export function Waiting({ progress, myWords, crownedNickname, onSkipPlayer, onLe
           </Stack>
         )}
 
-        {onSkipPlayer && (
-          <HostSkipPanel
-            waitingOn={players.filter((player) => !player.done).map((player) => player.nickname)}
-            onSkip={onSkipPlayer}
-          />
-        )}
+        <HostSkipPanel
+          waitingOn={skippablePlayers(players, { isHost, hostNickname, roomIsQuiet })}
+          onSkip={onSkipPlayer}
+        />
 
         <BottomActionBarSpacer />
       </Stack>
