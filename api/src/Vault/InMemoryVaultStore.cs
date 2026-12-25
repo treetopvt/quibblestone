@@ -49,6 +49,7 @@
 // ----------------------------------------------------------------------------
 
 using System.Collections.Concurrent;
+using QuibbleStone.Api.Retention;
 
 namespace QuibbleStone.Api.Vault;
 
@@ -63,7 +64,7 @@ namespace QuibbleStone.Api.Vault;
 /// (AC-04/AC-06), keyed by opaque random vault ids so vaults are isolated by
 /// construction.
 /// </summary>
-public sealed class InMemoryVaultStore : IVaultStore
+public sealed class InMemoryVaultStore : IVaultStore, IExpiringStore
 {
     // vaultId -> (taleId -> tale). The outer partition is the vault (mirrors the
     // Table PartitionKey), the inner key is the tale id (the RowKey), so a vault's
@@ -364,6 +365,28 @@ public sealed class InMemoryVaultStore : IVaultStore
             }
         }
         return Task.CompletedTask;
+    }
+
+    /// <inheritdoc />
+    public Task<IReadOnlyList<DeletedCount>> DeleteExpiredAsync(DateTimeOffset now, CancellationToken ct = default)
+    {
+        int expired = 0, deleted = 0;
+        foreach (var (vaultId, partition) in _byVault)
+        {
+            foreach (var row in partition)
+            {
+                var pastRestore = row.Value.IsRestoreWindowElapsed(now);
+                var pastTtl = row.Value.IsExpired(now) && !_claims.ContainsKey(vaultId);
+
+                // Removing the PAIR (not the key) keeps a tale that changed since we read it.
+                if ((pastRestore || pastTtl) && partition.TryRemove(row))
+                {
+                    _ = pastRestore ? deleted++ : expired++;
+                }
+            }
+        }
+        return Task.FromResult<IReadOnlyList<DeletedCount>>(
+            [new("saved stories", expired), new("deleted stories past their restore window", deleted)]);
     }
 
     // Increment a claim's failed-attempt count and, at the burn threshold (AC-03.3),
