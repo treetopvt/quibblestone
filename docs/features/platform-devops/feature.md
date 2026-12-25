@@ -28,6 +28,7 @@ README section 7 (Epic Map - Phase 0, Platform & DevOps) and section 9 (IaC -
 | 06 | #189 | Repair the drifted e2e suite and gate it in CI | Complete |
 | 07 | - | QA lane + tag-based promotion to beta | Complete |
 | 08 | #199 | Durable Data Protection key ring + token signing key posture | Complete |
+| 09 | #150 | Daily deletion of expired data | Complete |
 
 > ADR 0003 Decision 4's "second environment" is NOT a separate story: story 07 (the QA lane +
 > tag-promoted beta) already delivers it - it rebadges the existing UAT site as "beta" and stands up

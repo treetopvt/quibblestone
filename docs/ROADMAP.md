@@ -146,7 +146,7 @@ of the 2026-07-04 view and predates this update.)
 | Billing-mode toggle relocation | `billing-entitlements/07` follow-up - **DONE** via `sysadmin-console/04` (#205, 2026-07-09) | moved `/admin/billing-mode` out of the kid bundle into the operator console behind the real Operator policy; the interim `IOperatorGate` shared-secret scheme is deleted |
 | E2E suite repair + CI | `platform-devops/06` (written 2026-07-08) | 3 of 8 Playwright specs fail on stale selectors (mode picker moved into Game settings; Home play-solo pill dropped its "Or " prefix); e2e is not in CI so drift goes unnoticed. The story empirically reproduced all 3 failures and specs the per-spec repair + a readiness-gated CI job (boot API on :5180, gate on `/health`, no `playwright install`) |
 | The admin platform (ADR 0003) | `docs/adr/0003-admin-platform-and-family-accounts.md` + stories in `accounts-identity/05-09`, `keepsake-vault/01-04` (new), `control-plane/01-03` (new), `sysadmin-console/04-07`, `billing-entitlements/08`, `platform-devops/08` (specced 2026-07-08; **Waves 1-4 shipped 2026-07-09 - COMPLETE**) | the future-proof admin capability: stable AccountId spine + free family accounts (kid seat presets, family device link), the server-side keepsake vault (fixes "where are my saved stories"), the runtime control plane (settings + system-scope flags), and the reshaped operator console (one auth, jobs shell, action log, support lookup). **All four waves are merged and green - the admin platform is COMPLETE.** Wave 1 (foundation): AccountId spine (#201), keepsake vault auto-save (#204), runtime settings service (#206), one-console-one-auth (#205), durable key ring (#207). Wave 2 (capabilities + billing): Decision F at CreateRoom (#225), free family account (#220), gallery-over-vault (#222), system-flag scopes (#223), jobs shell + scoped authz (#221), grant metadata + Stripe resync (#226). Wave 3 (family accounts + recovery + the action log): kid seat presets (#236), family device link + teen-plus gate (#241), vault claim/recovery (#240), vault soft-delete/restore (#237), knob migration (#239), operator action log (#238). Wave 4 (the support surface): support lookup + verbs behind the structural cross-plane firewall (#245). Layers 0-3 are complete, so Stripe live is unblocked (a deliberate, separate go-live); the friends-and-family alpha continues on beta. The second environment (ADR Decision 4) is already delivered by the shipped `platform-devops/07` QA lane. Cross-feature build order lives in the ADR |
-| Public-tale TTL sweep | #150 | reap never-read expired tales; low urgency by design |
+| Expired-data sweep | `platform-devops/09` (#150) | **DONE** - a daily job deletes expired public links, expired unclaimed vault tales, and play / thumbs records past 12 months |
 | Group Progressive Story | `game-modes/05` x group | deferred: needs the live cross-player "story so far" broadcast (its own story) |
 | Bicep validation gap | carry-forward | `az bicep build` is not gated in CI (local `ci-check` skill covers it); serve-log client (`serveLog.ts`) still has no Vitest spec |
 
@@ -287,10 +287,10 @@ rotation, unmetered telemetry endpoints; the Google Fonts dependency was removed
 
 ### 3. Spread the word + charge for it (for real)
 - **Provision Table Storage for the public tale page** (it ships disabled behind
-  the connection-string flag) + the TTL sweep (#150); the report/takedown queue
-  is already live.
+  the connection-string flag); the expired-data sweep (#150) and the
+  report/takedown queue are already live.
 - **Paid plan** (`billing-entitlements`, `story-packs/02-03`): the Family Plan is enforced
-  on the server and the Spooky Pack has 12 tales. What is left is the owner's checklist,
+  on the server, and the Spooky and Road Trip packs have 12 tales each. What is left is the owner's checklist,
   [`paid-plan-go-live.md`](runbooks/paid-plan-go-live.md), including a real Stripe
   test-mode pass.
 - **Go live on Stripe**: real keys + price ids via the runbook (the dual-mode

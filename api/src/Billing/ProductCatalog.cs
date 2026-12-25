@@ -114,14 +114,21 @@ public sealed class ProductCatalog : IProductCatalog
             Mode: CheckoutMode.Subscription,
             CapabilityKeys: familyBundle);
 
-        // One concrete example add-on pack (story 04 ships one path, not a storefront).
-        // A new pack is another entry like this + a configured price id.
+        // The add-on packs, each bought once and kept. A new pack is another entry like
+        // these + a configured price id. Without a price id the shop does not list it.
         var spookyPack = new ProductDefinition(
             ProductId: "pack.spooky",
             DisplayName: "Spooky Pack",
             Description: "Twelve silly-spooky tales: nervous ghosts, picky vampires and one very lost mummy. Yours to keep.",
             Mode: CheckoutMode.Payment,
             CapabilityKeys: [EntitlementCatalog.Pack("spooky")]);
+
+        var roadTripPack = new ProductDefinition(
+            ProductId: "pack.road-trip",
+            DisplayName: "Road Trip Pack",
+            Description: "Twelve tales for the car: a GPS with hurt feelings, a troll in the toll booth and whatever lives under the front seat. Yours to keep.",
+            Mode: CheckoutMode.Payment,
+            CapabilityKeys: [EntitlementCatalog.Pack("road-trip")]);
 
         // The goodwill tip (story 02): a one-time payment that grants NOTHING (empty
         // capability list) - entitlement-neutral by design (story 02 AC-02).
@@ -132,12 +139,13 @@ public sealed class ProductCatalog : IProductCatalog
             Mode: CheckoutMode.Payment,
             CapabilityKeys: []);
 
-        _paywall = [familyYearly, familyPlan, spookyPack];
+        _paywall = [familyYearly, familyPlan, spookyPack, roadTripPack];
         _byId = new Dictionary<string, ProductDefinition>(StringComparer.Ordinal)
         {
             [familyYearly.ProductId] = familyYearly,
             [familyPlan.ProductId] = familyPlan,
             [spookyPack.ProductId] = spookyPack,
+            [roadTripPack.ProductId] = roadTripPack,
             [tip.ProductId] = tip,
         };
     }

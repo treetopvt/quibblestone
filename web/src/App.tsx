@@ -123,6 +123,7 @@ import {
 import { loadReconnectHandle } from './reconnect';
 import { findStory } from './content/storyRegistry';
 import { usePackShelf } from './content/usePackShelf';
+import { useExtraStories } from './content/useExtraStories';
 import { usePurchaserSession } from './account/PurchaserSession';
 import { assemble, type SubmittedWord } from './engine/assemble';
 import { getBlanks } from './engine/template';
@@ -624,6 +625,7 @@ export default function App() {
   } = useGameHub();
   const { credential } = usePurchaserSession();
   const packs = usePackShelf(credential);
+  useExtraStories(credential);
 
   const navigate = useNavigate();
   const location = useLocation();

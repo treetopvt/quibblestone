@@ -130,6 +130,9 @@ public static class SettingsCatalog
     /// <summary>Opt-in switch for operator-run AI story batches (ai-content-factory/01). Code default false. Read through AiFeatureSwitch, never directly.</summary>
     public const string AiStoriesEnabled = "ai.stories.enabled";
 
+    /// <summary>Opt-in switch for dealing APPROVED AI stories to players (ai-content-factory/03). Separate from generation, so either can be off alone. Code default false. Read through AiFeatureSwitch, never directly.</summary>
+    public const string AiStoriesPlayEnabled = "ai.stories.play.enabled";
+
     /// <summary>Opt-in switch for the playful end-of-round awards (reveal-delight/06). Code default false. Read through AiFeatureSwitch, never directly.</summary>
     public const string AiAwardsEnabled = "ai.awards.enabled";
 
@@ -303,6 +306,13 @@ public static class SettingsCatalog
             SettingType.Bool,
             CodeDefault: false,
             Description: "Turns on AI story batches in the Content tab (ai-content-factory). Stays effectively off until the safety filter passes its self-check. Generated stories always wait for approval.",
+            RequiresConfirmation: true),
+
+        new SettingDefinition(
+            AiStoriesPlayEnabled,
+            SettingType.Bool,
+            CodeDefault: false,
+            Description: "Puts approved AI stories into the game, in solo and group play (ai-content-factory). Turning it off removes them all within a minute. Stays effectively off until the safety filter passes its self-check.",
             RequiresConfirmation: true),
 
         new SettingDefinition(

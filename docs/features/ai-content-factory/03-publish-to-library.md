@@ -1,6 +1,6 @@
 # Story: Publish to library
 
-**Feature:** AI Content Factory (back office)  ·  **Status:** Not Started  ·  **Issue:** #80
+**Feature:** AI Content Factory (back office)  ·  **Status:** Complete  ·  **Issue:** #80
 
 ## Context
 The last step of the pipeline: an approved candidate becomes a real,
@@ -12,27 +12,49 @@ anything beyond the initial hand-curated pack set. See
 [feature.md](./feature.md) and README section 2.
 
 ## Acceptance Criteria
-- [ ] AC-01: Given a candidate has been explicitly approved (story 02, AC-03),
+- [x] AC-01: Given a candidate has been explicitly approved (story 02, AC-03),
       when publish runs, then it is written into the content library (Table
       Storage) in the same shape as a hand-written seed template - no
       "AI-origin" special case for any downstream consumer.
-- [ ] AC-02: Given a candidate has NOT been approved, then publish never
+- [x] AC-02: Given a candidate has NOT been approved, then publish never
       writes it to the library, even if it passed the automated filter (the
       human approval gate from story 02 is the only path to publish).
-- [ ] AC-03: Given a template is published, then it is immediately readable
+- [x] AC-03: Given a template is published, then it is immediately readable
       by `IContentLibrary` consumers (game-mode template pickers,
       `story-packs`) using the exact same read path as hand-written seed
       content - no separate "AI library" query surface.
-- [ ] AC-04: Given publish is re-run for an already-published candidate, then
+- [x] AC-04: Given publish is re-run for an already-published candidate, then
       it does not create a duplicate entry (idempotent).
-- [ ] AC-05: Given content is mutable (CLAUDE.md preamble: this is a toy, not
+- [x] AC-05: Given content is mutable (CLAUDE.md preamble: this is a toy, not
       a system of record), then a published template can be edited or
       unpublished afterward without special ceremony - publish does not lock
       the record.
-- [ ] AC-06: Given a published template, then it retains its family-safe flag
+- [x] AC-06: Given a published template, then it retains its family-safe flag
       and theme/age tags from vetting (story 02), so the family-safe toggle
       and content selectors work identically for AI-published and
       hand-written content.
+
+## As built (2026-12-25)
+The design below was written before the server could deliver a story to a round. It now
+can (`StoryTemplate`, `TemplateCatalog.FindServerStory`), so there is no second table and
+no `IContentLibrary`:
+
+- **Publishing is approval.** `ApprovedStoryLibrary` keeps an in-memory copy of the
+  candidates with status `Approved`, mapped to `StoryTemplate`. One record per story
+  means nothing can be published twice (AC-04) and pending or rejected ones never load
+  (AC-02).
+- **Group play:** `TemplateCatalog.Entries` includes them, so the age gate, mode, length
+  and freshness stages treat them like any other free story, and the hub sends the text
+  with the round.
+- **Solo play:** `GET /api/stories`, read once by `useExtraStories`. Teen-plus stories
+  are sent only to a caller with the adult signal.
+- **Withdraw** (AC-05) puts an approved story back to pending, where it can be edited and
+  approved again. It works even while every AI switch is off. A round already using the
+  story can finish. A solo device keeps its copy until the app is reloaded.
+- **Switch:** `ai.stories.play.enabled`, default false and separate from generation
+  (`ai.stories.enabled`), so either can be off alone. The safety self-check applies too.
+- **Checked again on load:** a story that a newer, stricter filter blocks is not played.
+- The copy refreshes on approve and withdraw, and every minute.
 
 ## Out of Scope
 - Generation or vetting logic (stories 01 and 02 own those).
@@ -62,17 +84,13 @@ anything beyond the initial hand-curated pack set. See
   interface so `story-packs` has exactly one thing to depend on.
 
 ## Tests
-No test harness is wired up yet for this pipeline's back-office code; note
-the intended tests here so they exist once xUnit/`dotnet test` is available.
-
 | AC | Test |
 |---|---|
-| AC-01 | `api/tests/Content/TableStorageContentLibraryTests.cs` (planned) - publishing an approved candidate produces a library entry matching the `Template`/`Blank` shape |
-| AC-02 | manual: attempt to publish an unapproved/rejected candidate id and confirm no library write occurs |
-| AC-03 | manual: after publish, read the template back via `IContentLibrary` using the same call a game-mode template picker or `story-packs` would use |
-| AC-04 | `api/tests/Content/TableStorageContentLibraryTests.cs` (planned) - publishing the same candidate id twice yields one library entry |
-| AC-05 | manual: edit a published template's data record directly and confirm no locking/versioning error blocks it |
-| AC-06 | manual: confirm a published template's family-safe flag and tags match what story 02 assigned, and that the family-safe toggle (child-safety/02) correctly includes/excludes it |
+| AC-01, AC-06 | `Content/ApprovedStoryLibraryTests.cs` - mapping matches the web shape and keeps the age tier; teen-plus needs the adult signal in solo |
+| AC-02 | `Content/ApprovedStoryLibraryTests.cs` - pending and rejected stories are never playable |
+| AC-03, AC-05 | `Content/StoryFactoryApiTests.cs` - approve, switch on, play in solo and group, withdraw |
+| Failure modes | `Content/ApprovedStoryLibraryTests.cs` - storage outage, stricter filter |
+| Web | `useExtraStories.test.ts`, `storyRegistry.test.ts`, `storyFactoryClient.test.ts` |
 
 ## Dependencies
 - ai-content-factory/02-vetting-queue (approved candidates to publish)

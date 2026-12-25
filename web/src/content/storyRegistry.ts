@@ -1,8 +1,10 @@
 // ----------------------------------------------------------------------------
 //  storyRegistry.ts - every story this device can render, wherever it came from.
 //
-//  Three sources, one lookup:
+//  Four sources, one lookup:
 //    - BUNDLED   : seedLibrary, always there (the free library).
+//    - EXTRA     : free stories the server holds, such as approved AI stories
+//                  (useExtraStories.ts). These join the solo pool for everyone.
 //    - OWNED     : paid pack stories, fetched for a family that unlocked them
 //                  (usePackShelf.ts). These join the pool solo play draws from.
 //    - DELIVERED : a story the hub sent with a round. A guest in a paying host's room gets
@@ -25,13 +27,14 @@ import { seedLibrary } from './seedLibrary';
 const bundled = new Map(seedLibrary.map((story) => [story.id, story]));
 let delivered = new Map<string, Template>();
 let owned: readonly Template[] = [];
+let extra: readonly Template[] = [];
 let playable: readonly Template[] = seedLibrary;
 
 const listeners = new Set<() => void>();
 
 function changed(): void {
   // A new array identity on every change is what lets useSyncExternalStore notice.
-  playable = [...seedLibrary, ...owned];
+  playable = [...seedLibrary, ...extra, ...owned];
   listeners.forEach((listener) => listener());
 }
 
@@ -65,17 +68,23 @@ export function setOwnedStories(stories: readonly Template[]): void {
   changed();
 }
 
-/** Any story this device can render, or undefined. */
-export function findStory(id: string): Template | undefined {
-  return bundled.get(id) ?? owned.find((story) => story.id === id) ?? delivered.get(id);
+/** Replaces the free stories that came from the server rather than the bundle. */
+export function setExtraStories(stories: readonly Template[]): void {
+  extra = stories.filter((story) => !bundled.has(story.id));
+  changed();
 }
 
-/** The stories solo play may draw from: the free library plus owned packs. */
+/** Any story this device can render, or undefined. */
+export function findStory(id: string): Template | undefined {
+  return bundled.get(id) ?? [...extra, ...owned].find((story) => story.id === id) ?? delivered.get(id);
+}
+
+/** The stories solo play may draw from: the free library, extra free stories and owned packs. */
 export function playableStories(): readonly Template[] {
   return playable;
 }
 
-/** The playable stories, re-rendering the caller when owned packs arrive or go. */
+/** The playable stories, re-rendering the caller when stories arrive or go. */
 export function useStoryRegistry(): readonly Template[] {
   return useSyncExternalStore((listener) => {
     listeners.add(listener);
