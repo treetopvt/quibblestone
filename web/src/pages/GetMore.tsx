@@ -89,9 +89,13 @@ export function GetMore({ onBack }: GetMoreProps) {
   const products = shelf?.enabled ? shelf.products : [];
   const yearly = products.find((product) => product.productId === YEARLY_ID);
   const monthly = products.find((product) => product.productId === MONTHLY_ID);
-  const packs = products.filter((product) => product.mode === 'payment');
   const saving = yearlySavingPercent(yearly?.price ?? null, monthly?.price ?? null);
   const hasPlan = unlocks.has(FAMILY_PLAN_KEY);
+  // A pack with no price yet cannot be bought alone, so only a family that has it sees it.
+  const packs = products
+    .filter((product) => product.mode === 'payment')
+    .map((product) => ({ product, owned: hasPlan || unlocks.has(product.productId) }))
+    .filter(({ product, owned }) => product.purchasable || owned);
   const shared = { signedIn: credential !== null, busyProductId, onBuy: (product: BillingProduct) => void handleBuy(product) };
 
   return (
@@ -131,14 +135,14 @@ export function GetMore({ onBack }: GetMoreProps) {
           />
         )}
 
-        {packs.map((pack) => (
+        {packs.map(({ product, owned }) => (
           <OfferCard
-            key={pack.productId}
+            key={product.productId}
             icon="gift"
-            title={pack.displayName}
-            includes={[pack.description]}
-            options={[{ product: pack }]}
-            owned={hasPlan || unlocks.has(pack.productId)}
+            title={product.displayName}
+            includes={[product.description]}
+            options={[{ product }]}
+            owned={owned}
             {...shared}
           />
         ))}

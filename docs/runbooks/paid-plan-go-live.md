@@ -1,5 +1,5 @@
 <!--
-  Runbook: the ordered checklist for selling the Family Plan and the Spooky Pack for real.
+  Runbook: the ordered checklist for selling the Family Plan and the story packs for real.
   The code ships with billing off or in Test. Every step here is the owner's to do.
 
   Prose uses hyphens, colons, parentheses - never em dashes.
@@ -20,9 +20,11 @@ straight into Azure Key Vault.
 | `family-plan-yearly` | Every story pack, 10-player rooms | $29.99 | Recurring, yearly |
 | `family-plan` | The same | $4.99 | Recurring, monthly |
 | `pack.spooky` | Spooky Pack, 12 tales, forever | $2.99 | One-time |
+| `pack.road-trip` | Road Trip Pack, 12 tales, forever | $2.99 (assumed, not yet decided) | One-time |
 | `tip` | Nothing | $3.00 | One-time |
 
-The amount is set only in Stripe. The shop reads it from there.
+The amount is set only in Stripe. The shop reads it from there. A pack with no price id is
+not listed for sale, but the Family Plan still opens it.
 
 ## 1. Before you charge anyone
 
@@ -38,7 +40,7 @@ The amount is set only in Stripe. The shop reads it from there.
 
 ## 2. Stripe, in Test mode
 
-- [ ] Create the four products and prices from the table. Note each `price_...` id.
+- [ ] Create the five products and prices from the table. Note each `price_...` id.
 - [ ] Add a webhook endpoint at `https://<api-host>/api/stripe/webhook` with these events:
   - `checkout.session.completed`
   - `checkout.session.async_payment_succeeded`
@@ -62,6 +64,7 @@ The amount is set only in Stripe. The shop reads it from there.
   - `STRIPE_TEST_FAMILY_PLAN_YEARLY_PRICE_ID`
   - `STRIPE_TEST_FAMILY_PLAN_PRICE_ID`
   - `STRIPE_TEST_PACK_SPOOKY_PRICE_ID`
+  - `STRIPE_TEST_PACK_ROAD_TRIP_PRICE_ID`
 - [ ] Sign-in email works on qa ([`enable-magic-link-email.md`](enable-magic-link-email.md)).
       Buying needs a sign-in.
 - [ ] Deploy qa. This deploy also gives the API its permanent purchase storage
@@ -110,7 +113,7 @@ Stripe, so this pass is the only proof that the real service behaves the same wa
 - [ ] Finish Stripe account activation (business details, bank account, statement name).
 - [ ] Repeat step 2 in Live mode. Products, webhook and portal settings are separate there.
 - [ ] In the beta Key Vault, set `StripeLiveSecretKey` and `StripeLiveWebhookSigningSecret`.
-- [ ] On the beta environment, set `STRIPE_ENABLED` and the four `STRIPE_LIVE_..._PRICE_ID`
+- [ ] On the beta environment, set `STRIPE_ENABLED` and the five `STRIPE_LIVE_..._PRICE_ID`
       variables, including the tip.
 - [ ] Promote the version you tested on qa.
 - [ ] Sign in to the operator console, open Stripe mode, and switch to Live. **Real cards are

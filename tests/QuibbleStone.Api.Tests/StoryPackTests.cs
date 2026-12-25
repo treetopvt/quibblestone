@@ -33,11 +33,18 @@ public class StoryPackTests
 
     // ---- content ----------------------------------------------------------------
 
-    [Fact]
-    public void The_spooky_pack_holds_the_twelve_stories_the_shop_promises()
+    [Theory]
+    [InlineData("spooky")]
+    [InlineData("road-trip")]
+    public void Each_pack_holds_the_twelve_stories_the_shop_promises(string packId)
     {
-        var spooky = Assert.Single(StoryPackLibrary.Packs, p => p.PackId == "spooky");
-        Assert.Equal(12, spooky.Stories.Count);
+        var pack = Assert.Single(StoryPackLibrary.Packs, p => p.PackId == packId);
+        Assert.Equal(12, pack.Stories.Count);
+        Assert.All(pack.Stories, story => Assert.StartsWith(packId + "-", story.Id));
+        // Something for every room: short tales, tales for a 10-player room, and Word Bank.
+        Assert.Contains(pack.Stories, story => story.Blanks.Count <= 6);
+        Assert.Contains(pack.Stories, story => story.Blanks.Count >= 10);
+        Assert.Contains(pack.Stories, story => story.WordBank is { Count: > 0 });
     }
 
     [Fact]
@@ -106,7 +113,10 @@ public class StoryPackTests
 
     // ---- GET /api/packs -----------------------------------------------------------
 
-    private static async Task<PackView> SpookyFor(params EntitlementGrant[]? held)
+    private static async Task<PackView> SpookyFor(params EntitlementGrant[]? held) =>
+        Assert.Single(await ShelfFor(held), p => p.PackId == "spooky");
+
+    private static async Task<IReadOnlyList<PackView>> ShelfFor(params EntitlementGrant[]? held)
     {
         var accounts = new InMemoryAccountStore();
         var grants = new InMemoryEntitlementGrantStore();
@@ -132,7 +142,7 @@ public class StoryPackTests
         var controller = new PacksController(resolver) { ControllerContext = new ControllerContext { HttpContext = http } };
 
         var ok = Assert.IsType<OkObjectResult>((await controller.Get(CancellationToken.None)).Result);
-        return Assert.Single(Assert.IsAssignableFrom<IReadOnlyList<PackView>>(ok.Value), p => p.PackId == "spooky");
+        return Assert.IsAssignableFrom<IReadOnlyList<PackView>>(ok.Value);
     }
 
     [Fact]
@@ -162,5 +172,16 @@ public class StoryPackTests
 
         Assert.True(pack.Owned);
         Assert.Equal(12, pack.Stories!.Count);
+    }
+
+    [Fact]
+    public async Task The_family_plan_opens_every_pack_and_one_pack_opens_only_itself()
+    {
+        var plan = await ShelfFor(new EntitlementGrant(EntitlementCatalog.LibraryFull, null, GrantSource.Subscription));
+        var roadTripOnly = await ShelfFor(new EntitlementGrant("pack.road-trip", null, GrantSource.OneTime));
+
+        Assert.All(plan, pack => Assert.True(pack.Owned));
+        Assert.Equal(["road-trip"], roadTripOnly.Where(pack => pack.Owned).Select(pack => pack.PackId));
+        Assert.All(roadTripOnly.Where(pack => !pack.Owned), pack => Assert.Null(pack.Stories));
     }
 }

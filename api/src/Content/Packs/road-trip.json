@@ -1,0 +1,1771 @@
+{
+  "packId": "road-trip",
+  "title": "Road Trip Pack",
+  "description": "Twelve tales for the car: a GPS with hurt feelings, a troll in the toll booth and whatever lives under the front seat.",
+  "stories": [
+    {
+      "id": "road-trip-gps-feelings",
+      "title": "The GPS Has Feelings Too",
+      "body": [
+        { "type": "text", "text": "\"In " },
+        {
+          "type": "blank",
+          "blank": {
+            "id": "b1",
+            "category": "number",
+            "categoryLabel": "NUMBER",
+            "prompt": "Give me a number",
+            "subHint": "How far away is something?",
+            "sparkWords": ["two and a half", "ninety", "six thousand"]
+          }
+        },
+        { "type": "text", "text": " miles, turn left,\" said the GPS. Dad turned right. The GPS went very quiet. \"" },
+        {
+          "type": "blank",
+          "blank": {
+            "id": "b2",
+            "category": "exclamation",
+            "categoryLabel": "EXCLAMATION",
+            "prompt": "What do you say when nobody listens to you?",
+            "subHint": "A word or two, nice and huffy",
+            "sparkWords": ["Well, excuse me!", "Good grief!", "Hmph!"]
+          }
+        },
+        { "type": "text", "text": "\" it said at last. \"I have guided " },
+        {
+          "type": "blank",
+          "blank": {
+            "id": "b3",
+            "category": "adjective",
+            "categoryLabel": "ADJECTIVE",
+            "prompt": "Give me a describing word for an explorer",
+            "subHint": "Brave, silly or strange",
+            "sparkWords": ["fearless", "sunburned", "wobbly"]
+          }
+        },
+        { "type": "text", "text": " explorers across the desert. I once led a parade of " },
+        {
+          "type": "blank",
+          "blank": {
+            "id": "b4",
+            "category": "plural-noun",
+            "categoryLabel": "PLURAL NOUN",
+            "prompt": "Name some things that would look funny in a parade",
+            "subHint": "More than one",
+            "sparkWords": ["ducklings", "grandmothers", "shopping carts"]
+          }
+        },
+        { "type": "text", "text": " safely to " },
+        {
+          "type": "blank",
+          "blank": {
+            "id": "b5",
+            "category": "place",
+            "categoryLabel": "PLACE",
+            "prompt": "Name somewhere very far away",
+            "subHint": "Real or made up",
+            "sparkWords": ["Antarctica", "the moon", "Pancake City"]
+          }
+        },
+        { "type": "text", "text": ". And you, " },
+        {
+          "type": "blank",
+          "blank": {
+            "id": "b6",
+            "category": "name",
+            "categoryLabel": "NAME",
+            "prompt": "Name a dad, or anyone who hates asking for directions",
+            "subHint": "First name, last name or both",
+            "sparkWords": ["Gary", "Big Steve", "Captain Shortcut"]
+          }
+        },
+        { "type": "text", "text": ", ignored me for a map drawn on a napkin.\" Dad said he was sorry. The GPS sniffed. \"Pull over next to that " },
+        {
+          "type": "blank",
+          "blank": {
+            "id": "b7",
+            "category": "adjective",
+            "categoryLabel": "ADJECTIVE",
+            "prompt": "Give me ANOTHER describing word",
+            "subHint": "This one describes something by the road",
+            "sparkWords": ["lonely", "crooked", "enormous"]
+          }
+        },
+        { "type": "text", "text": " " },
+        {
+          "type": "blank",
+          "blank": {
+            "id": "b8",
+            "category": "noun",
+            "categoryLabel": "NOUN",
+            "prompt": "Name something you might see beside a road",
+            "subHint": "Just one thing",
+            "sparkWords": ["cactus", "mailbox", "billboard"]
+          }
+        },
+        { "type": "text", "text": " and think about what you have done.\" So we did, for " },
+        {
+          "type": "blank",
+          "blank": {
+            "id": "b9",
+            "category": "number",
+            "categoryLabel": "NUMBER",
+            "prompt": "Give me ANOTHER number",
+            "subHint": "How many minutes is too long to wait?",
+            "sparkWords": ["eleven", "three hundred", "fifty-five"]
+          }
+        },
+        { "type": "text", "text": " minutes. Then Dad had to " },
+        {
+          "type": "blank",
+          "blank": {
+            "id": "b10",
+            "category": "verb",
+            "categoryLabel": "VERB",
+            "prompt": "Give me a funny way to say sorry",
+            "subHint": "An action word",
+            "sparkWords": ["bow", "moonwalk", "sing a lullaby"]
+          }
+        },
+        { "type": "text", "text": " until the screen lit up again. \"Recalculating,\" said the GPS, warmly. \"I forgive you. The " },
+        {
+          "type": "blank",
+          "blank": {
+            "id": "b11",
+            "category": "noun",
+            "categoryLabel": "NOUN",
+            "prompt": "Name something packed in the trunk",
+            "subHint": "One thing",
+            "sparkWords": ["suitcase", "tuba", "beach umbrella"]
+          }
+        },
+        { "type": "text", "text": " in the trunk does not.\"" }
+      ],
+      "tags": {
+        "familySafe": true,
+        "ageRating": "all-ages",
+        "themes": [
+          "road-trip",
+          "gps",
+          "family"
+        ]
+      },
+      "wordBank": [
+        { "category": "number", "word": "forty-two" },
+        { "category": "number", "word": "a bazillion" },
+        { "category": "number", "word": "two and a half" },
+        { "category": "number", "word": "eleven" },
+        { "category": "number", "word": "six hundred" },
+        { "category": "number", "word": "ninety-nine" },
+        { "category": "number", "word": "seventeen thousand" },
+        { "category": "exclamation", "word": "Beep beep!" },
+        { "category": "exclamation", "word": "Are we lost?" },
+        { "category": "exclamation", "word": "Holy potholes!" },
+        { "category": "exclamation", "word": "Pull over!" },
+        { "category": "exclamation", "word": "Great googly moogly!" },
+        { "category": "exclamation", "word": "Not again!" },
+        { "category": "exclamation", "word": "Shotgun!" },
+        { "category": "adjective", "word": "bug-splattered" },
+        { "category": "adjective", "word": "suspiciously sticky" },
+        { "category": "adjective", "word": "carsick" },
+        { "category": "adjective", "word": "turbocharged" },
+        { "category": "adjective", "word": "sunburned" },
+        { "category": "adjective", "word": "glittery" },
+        { "category": "adjective", "word": "half-asleep" },
+        { "category": "plural-noun", "word": "cheese puffs" },
+        { "category": "plural-noun", "word": "traffic cones" },
+        { "category": "plural-noun", "word": "lost flip-flops" },
+        { "category": "plural-noun", "word": "juice boxes" },
+        { "category": "plural-noun", "word": "bobbleheads" },
+        { "category": "plural-noun", "word": "rubber chickens" },
+        { "category": "plural-noun", "word": "soggy maps" },
+        { "category": "place", "word": "Lake Wobblebottom" },
+        { "category": "place", "word": "the car wash" },
+        { "category": "place", "word": "Nap Valley" },
+        { "category": "place", "word": "Grandma's driveway" },
+        { "category": "place", "word": "the Museum of Lint" },
+        { "category": "place", "word": "Mount Laundry" },
+        { "category": "place", "word": "the last rest stop" },
+        { "category": "name", "word": "Captain Snackpants" },
+        { "category": "name", "word": "Aunt Gladys" },
+        { "category": "name", "word": "Sir Honks-a-Lot" },
+        { "category": "name", "word": "Pickles" },
+        { "category": "name", "word": "Dave from the ferry" },
+        { "category": "name", "word": "Princess Roadmap" },
+        { "category": "name", "word": "Baby Moose" },
+        { "category": "noun", "word": "steering wheel" },
+        { "category": "noun", "word": "ukulele" },
+        { "category": "noun", "word": "cactus" },
+        { "category": "noun", "word": "roof rack" },
+        { "category": "noun", "word": "snow globe" },
+        { "category": "noun", "word": "inflatable flamingo" },
+        { "category": "noun", "word": "corn dog" },
+        { "category": "verb", "word": "honk" },
+        { "category": "verb", "word": "yodel" },
+        { "category": "verb", "word": "nap" },
+        { "category": "verb", "word": "do the worm" },
+        { "category": "verb", "word": "sing backwards" },
+        { "category": "verb", "word": "moo" },
+        { "category": "verb", "word": "wave at cows" }
+      ]
+    },
+    {
+      "id": "road-trip-back-seat-treaty",
+      "title": "The Great Back Seat Peace Treaty",
+      "body": [
+        { "type": "text", "text": "We, the people of the back seat, promise to keep the peace until we reach " },
+        {
+          "type": "blank",
+          "blank": {
+            "id": "b1",
+            "category": "place",
+            "categoryLabel": "PLACE",
+            "prompt": "Name somewhere a family might drive",
+            "subHint": "Real or made up",
+            "sparkWords": ["Grandma's house", "the beach", "Dinosaur World"]
+          }
+        },
+        { "type": "text", "text": ", or until lunch, whichever comes first. The invisible line down the middle shall be guarded by one " },
+        {
+          "type": "blank",
+          "blank": {
+            "id": "b2",
+            "category": "noun",
+            "categoryLabel": "NOUN",
+            "prompt": "Name something that would make a funny guard",
+            "subHint": "Just one thing",
+            "sparkWords": ["teddy bear", "garden gnome", "banana"]
+          }
+        },
+        { "type": "text", "text": ". No elbows, no knees, and absolutely no " },
+        {
+          "type": "blank",
+          "blank": {
+            "id": "b3",
+            "category": "plural-noun",
+            "categoryLabel": "PLURAL NOUN",
+            "prompt": "Name some things that make a mess",
+            "subHint": "More than one",
+            "sparkWords": ["cracker crumbs", "melted crayons", "wet swimsuits"]
+          }
+        },
+        { "type": "text", "text": " may cross it. Only " },
+        {
+          "type": "blank",
+          "blank": {
+            "id": "b4",
+            "category": "name",
+            "categoryLabel": "NAME",
+            "prompt": "Name somebody noisy",
+            "subHint": "Any name will do",
+            "sparkWords": ["Cousin Loud", "Beatrice", "Little Kevin"]
+          }
+        },
+        { "type": "text", "text": " is allowed to " },
+        {
+          "type": "blank",
+          "blank": {
+            "id": "b5",
+            "category": "verb",
+            "categoryLabel": "VERB",
+            "prompt": "Give me something annoying to do in a car",
+            "subHint": "An action word",
+            "sparkWords": ["whistle", "burp", "kick the seat"]
+          }
+        },
+        { "type": "text", "text": ", and only in tunnels. Anybody who says \"I'm not touching you\" must pay a fine of " },
+        {
+          "type": "blank",
+          "blank": {
+            "id": "b6",
+            "category": "number",
+            "categoryLabel": "NUMBER",
+            "prompt": "Give me a number",
+            "subHint": "How big should a fine be?",
+            "sparkWords": ["seven", "a million", "twenty"]
+          }
+        },
+        { "type": "text", "text": " " },
+        {
+          "type": "blank",
+          "blank": {
+            "id": "b7",
+            "category": "plural-noun",
+            "categoryLabel": "PLURAL NOUN",
+            "prompt": "Name some things kids like to collect",
+            "subHint": "More than one",
+            "sparkWords": ["stickers", "gummy worms", "shiny rocks"]
+          }
+        },
+        { "type": "text", "text": ". The good armrest belongs to whoever smells the least " },
+        {
+          "type": "blank",
+          "blank": {
+            "id": "b8",
+            "category": "adjective",
+            "categoryLabel": "ADJECTIVE",
+            "prompt": "Give me a describing word for a smell",
+            "subHint": "Lovely, awful or odd",
+            "sparkWords": ["cheesy", "swampy", "peculiar"]
+          }
+        },
+        { "type": "text", "text": ". Signed in " },
+        {
+          "type": "blank",
+          "blank": {
+            "id": "b9",
+            "category": "adjective",
+            "categoryLabel": "ADJECTIVE",
+            "prompt": "Give me ANOTHER describing word",
+            "subHint": "This one describes a crayon",
+            "sparkWords": ["purple", "chewed", "glittery"]
+          }
+        },
+        { "type": "text", "text": " crayon, witnessed by the dog, and broken four seconds later when somebody yelled \"" },
+        {
+          "type": "blank",
+          "blank": {
+            "id": "b10",
+            "category": "exclamation",
+            "categoryLabel": "EXCLAMATION",
+            "prompt": "What do you yell when something is not fair?",
+            "subHint": "A word or two, good and loud",
+            "sparkWords": ["Moooom!", "No way!", "I saw that!"]
+          }
+        },
+        { "type": "text", "text": "\" and sat on the " },
+        {
+          "type": "blank",
+          "blank": {
+            "id": "b11",
+            "category": "noun",
+            "categoryLabel": "NOUN",
+            "prompt": "Name something squishy",
+            "subHint": "One thing you should not sit on",
+            "sparkWords": ["birthday cake", "tomato", "pillow"]
+          }
+        },
+        { "type": "text", "text": "." }
+      ],
+      "tags": {
+        "familySafe": true,
+        "ageRating": "all-ages",
+        "themes": [
+          "road-trip",
+          "siblings",
+          "back-seat"
+        ]
+      },
+      "wordBank": [
+        { "category": "place", "word": "Lake Wobblebottom" },
+        { "category": "place", "word": "the car wash" },
+        { "category": "place", "word": "Nap Valley" },
+        { "category": "place", "word": "Grandma's driveway" },
+        { "category": "place", "word": "the Museum of Lint" },
+        { "category": "place", "word": "Mount Laundry" },
+        { "category": "place", "word": "the last rest stop" },
+        { "category": "noun", "word": "steering wheel" },
+        { "category": "noun", "word": "ukulele" },
+        { "category": "noun", "word": "cactus" },
+        { "category": "noun", "word": "roof rack" },
+        { "category": "noun", "word": "snow globe" },
+        { "category": "noun", "word": "inflatable flamingo" },
+        { "category": "noun", "word": "corn dog" },
+        { "category": "plural-noun", "word": "cheese puffs" },
+        { "category": "plural-noun", "word": "traffic cones" },
+        { "category": "plural-noun", "word": "lost flip-flops" },
+        { "category": "plural-noun", "word": "juice boxes" },
+        { "category": "plural-noun", "word": "bobbleheads" },
+        { "category": "plural-noun", "word": "rubber chickens" },
+        { "category": "plural-noun", "word": "soggy maps" },
+        { "category": "name", "word": "Captain Snackpants" },
+        { "category": "name", "word": "Aunt Gladys" },
+        { "category": "name", "word": "Sir Honks-a-Lot" },
+        { "category": "name", "word": "Pickles" },
+        { "category": "name", "word": "Dave from the ferry" },
+        { "category": "name", "word": "Princess Roadmap" },
+        { "category": "name", "word": "Baby Moose" },
+        { "category": "verb", "word": "honk" },
+        { "category": "verb", "word": "yodel" },
+        { "category": "verb", "word": "nap" },
+        { "category": "verb", "word": "do the worm" },
+        { "category": "verb", "word": "sing backwards" },
+        { "category": "verb", "word": "moo" },
+        { "category": "verb", "word": "wave at cows" },
+        { "category": "number", "word": "forty-two" },
+        { "category": "number", "word": "a bazillion" },
+        { "category": "number", "word": "two and a half" },
+        { "category": "number", "word": "eleven" },
+        { "category": "number", "word": "six hundred" },
+        { "category": "number", "word": "ninety-nine" },
+        { "category": "number", "word": "seventeen thousand" },
+        { "category": "adjective", "word": "bug-splattered" },
+        { "category": "adjective", "word": "suspiciously sticky" },
+        { "category": "adjective", "word": "carsick" },
+        { "category": "adjective", "word": "turbocharged" },
+        { "category": "adjective", "word": "sunburned" },
+        { "category": "adjective", "word": "glittery" },
+        { "category": "adjective", "word": "half-asleep" },
+        { "category": "exclamation", "word": "Beep beep!" },
+        { "category": "exclamation", "word": "Are we lost?" },
+        { "category": "exclamation", "word": "Holy potholes!" },
+        { "category": "exclamation", "word": "Pull over!" },
+        { "category": "exclamation", "word": "Great googly moogly!" },
+        { "category": "exclamation", "word": "Not again!" },
+        { "category": "exclamation", "word": "Shotgun!" }
+      ]
+    },
+    {
+      "id": "road-trip-motel-review",
+      "title": "A One-Star Review of the Sleepy Possum Motel",
+      "body": [
+        { "type": "text", "text": "One star. We reached the Sleepy Possum Motel after driving " },
+        {
+          "type": "blank",
+          "blank": {
+            "id": "b1",
+            "category": "number",
+            "categoryLabel": "NUMBER",
+            "prompt": "Give me a number",
+            "subHint": "How many hours is too many?",
+            "sparkWords": ["nine", "four hundred", "twelve and a half"]
+          }
+        },
+        { "type": "text", "text": " hours from " },
+        {
+          "type": "blank",
+          "blank": {
+            "id": "b2",
+            "category": "place",
+            "categoryLabel": "PLACE",
+            "prompt": "Name somewhere a trip might start",
+            "subHint": "A town, a planet, a closet",
+            "sparkWords": ["Cleveland", "the North Pole", "Uncle Ned's basement"]
+          }
+        },
+        { "type": "text", "text": ". The sign promised a heated pool. The pool was a bucket, and somebody named " },
+        {
+          "type": "blank",
+          "blank": {
+            "id": "b3",
+            "category": "name",
+            "categoryLabel": "NAME",
+            "prompt": "Who would you not expect to meet on vacation?",
+            "subHint": "Any name, plain or fancy",
+            "sparkWords": ["Doug", "Lady Marmalade", "the mayor"]
+          }
+        },
+        { "type": "text", "text": " was already in it. Our room smelled strongly of " },
+        {
+          "type": "blank",
+          "blank": {
+            "id": "b4",
+            "category": "plural-noun",
+            "categoryLabel": "PLURAL NOUN",
+            "prompt": "Name some things with a strong smell",
+            "subHint": "More than one",
+            "sparkWords": ["old sneakers", "onions", "wet dogs"]
+          }
+        },
+        { "type": "text", "text": ". My pillow turned out to be somebody's " },
+        {
+          "type": "blank",
+          "blank": {
+            "id": "b5",
+            "category": "noun",
+            "categoryLabel": "NOUN",
+            "prompt": "Name something lumpy",
+            "subHint": "One thing",
+            "sparkWords": ["backpack", "baked potato", "bowling ball"]
+          }
+        },
+        { "type": "text", "text": " in a pillowcase. All night long, the ice machine tried to " },
+        {
+          "type": "blank",
+          "blank": {
+            "id": "b6",
+            "category": "verb",
+            "categoryLabel": "VERB",
+            "prompt": "Give me something that makes a lot of noise",
+            "subHint": "An action word",
+            "sparkWords": ["gargle", "tap-dance", "snore"]
+          }
+        },
+        { "type": "text", "text": ". For breakfast we shared one " },
+        {
+          "type": "blank",
+          "blank": {
+            "id": "b7",
+            "category": "adjective",
+            "categoryLabel": "ADJECTIVE",
+            "prompt": "Give me a describing word for food",
+            "subHint": "Tasty, terrible or puzzling",
+            "sparkWords": ["rubbery", "lukewarm", "heroic"]
+          }
+        },
+        { "type": "text", "text": " waffle and a warm cup of " },
+        {
+          "type": "blank",
+          "blank": {
+            "id": "b8",
+            "category": "plural-noun",
+            "categoryLabel": "PLURAL NOUN",
+            "prompt": "Name some things you should never drink",
+            "subHint": "More than one",
+            "sparkWords": ["pinecones", "paper clips", "gravy packets"]
+          }
+        },
+        { "type": "text", "text": ". \"" },
+        {
+          "type": "blank",
+          "blank": {
+            "id": "b9",
+            "category": "exclamation",
+            "categoryLabel": "EXCLAMATION",
+            "prompt": "What would a surprised grandmother say?",
+            "subHint": "A word or two",
+            "sparkWords": ["Good heavens!", "Mercy me!", "Yowza!"]
+          }
+        },
+        { "type": "text", "text": "\" said my grandmother, and she once went camping with goats. When I complained, the manager handed me one " },
+        {
+          "type": "blank",
+          "blank": {
+            "id": "b10",
+            "category": "adjective",
+            "categoryLabel": "ADJECTIVE",
+            "prompt": "Give me ANOTHER describing word",
+            "subHint": "This one describes a towel",
+            "sparkWords": ["crunchy", "tiny", "see-through"]
+          }
+        },
+        { "type": "text", "text": " towel, folded into a perfect " },
+        {
+          "type": "blank",
+          "blank": {
+            "id": "b11",
+            "category": "noun",
+            "categoryLabel": "NOUN",
+            "prompt": "Name something hard to make out of a towel",
+            "subHint": "One thing, the odder the better",
+            "sparkWords": ["swan", "tractor", "grand piano"]
+          }
+        },
+        { "type": "text", "text": ". That towel gets the star. We have already booked for next summer." }
+      ],
+      "tags": {
+        "familySafe": true,
+        "ageRating": "all-ages",
+        "themes": [
+          "road-trip",
+          "motel",
+          "reviews"
+        ]
+      },
+      "wordBank": [
+        { "category": "number", "word": "forty-two" },
+        { "category": "number", "word": "a bazillion" },
+        { "category": "number", "word": "two and a half" },
+        { "category": "number", "word": "eleven" },
+        { "category": "number", "word": "six hundred" },
+        { "category": "number", "word": "ninety-nine" },
+        { "category": "number", "word": "seventeen thousand" },
+        { "category": "place", "word": "Lake Wobblebottom" },
+        { "category": "place", "word": "the car wash" },
+        { "category": "place", "word": "Nap Valley" },
+        { "category": "place", "word": "Grandma's driveway" },
+        { "category": "place", "word": "the Museum of Lint" },
+        { "category": "place", "word": "Mount Laundry" },
+        { "category": "place", "word": "the last rest stop" },
+        { "category": "name", "word": "Captain Snackpants" },
+        { "category": "name", "word": "Aunt Gladys" },
+        { "category": "name", "word": "Sir Honks-a-Lot" },
+        { "category": "name", "word": "Pickles" },
+        { "category": "name", "word": "Dave from the ferry" },
+        { "category": "name", "word": "Princess Roadmap" },
+        { "category": "name", "word": "Baby Moose" },
+        { "category": "plural-noun", "word": "cheese puffs" },
+        { "category": "plural-noun", "word": "traffic cones" },
+        { "category": "plural-noun", "word": "lost flip-flops" },
+        { "category": "plural-noun", "word": "juice boxes" },
+        { "category": "plural-noun", "word": "bobbleheads" },
+        { "category": "plural-noun", "word": "rubber chickens" },
+        { "category": "plural-noun", "word": "soggy maps" },
+        { "category": "noun", "word": "steering wheel" },
+        { "category": "noun", "word": "ukulele" },
+        { "category": "noun", "word": "cactus" },
+        { "category": "noun", "word": "roof rack" },
+        { "category": "noun", "word": "snow globe" },
+        { "category": "noun", "word": "inflatable flamingo" },
+        { "category": "noun", "word": "corn dog" },
+        { "category": "verb", "word": "honk" },
+        { "category": "verb", "word": "yodel" },
+        { "category": "verb", "word": "nap" },
+        { "category": "verb", "word": "do the worm" },
+        { "category": "verb", "word": "sing backwards" },
+        { "category": "verb", "word": "moo" },
+        { "category": "verb", "word": "wave at cows" },
+        { "category": "adjective", "word": "bug-splattered" },
+        { "category": "adjective", "word": "suspiciously sticky" },
+        { "category": "adjective", "word": "carsick" },
+        { "category": "adjective", "word": "turbocharged" },
+        { "category": "adjective", "word": "sunburned" },
+        { "category": "adjective", "word": "glittery" },
+        { "category": "adjective", "word": "half-asleep" },
+        { "category": "exclamation", "word": "Beep beep!" },
+        { "category": "exclamation", "word": "Are we lost?" },
+        { "category": "exclamation", "word": "Holy potholes!" },
+        { "category": "exclamation", "word": "Pull over!" },
+        { "category": "exclamation", "word": "Great googly moogly!" },
+        { "category": "exclamation", "word": "Not again!" },
+        { "category": "exclamation", "word": "Shotgun!" }
+      ]
+    },
+    {
+      "id": "road-trip-drive-thru",
+      "title": "The Drive-Thru That Got It Wrong",
+      "body": [
+        { "type": "text", "text": "\"Four cheeseburgers, please,\" Mom told the drive-thru speaker. \"Got it,\" it crackled. \"That is " },
+        {
+          "type": "blank",
+          "blank": {
+            "id": "b1",
+            "category": "number",
+            "categoryLabel": "NUMBER",
+            "prompt": "Give me a number",
+            "subHint": "How many is far too many to order?",
+            "sparkWords": ["eighty-one", "a thousand", "fifteen"]
+          }
+        },
+        { "type": "text", "text": " " },
+        {
+          "type": "blank",
+          "blank": {
+            "id": "b2",
+            "category": "plural-noun",
+            "categoryLabel": "PLURAL NOUN",
+            "prompt": "Name some things nobody should put on a bun",
+            "subHint": "More than one",
+            "sparkWords": ["shoelaces", "goldfish crackers", "doorbells"]
+          }
+        },
+        { "type": "text", "text": ". Would you like those " },
+        {
+          "type": "blank",
+          "blank": {
+            "id": "b3",
+            "category": "adjective",
+            "categoryLabel": "ADJECTIVE",
+            "prompt": "Give me a describing word for lunch",
+            "subHint": "How might somebody want their food?",
+            "sparkWords": ["extra bouncy", "frozen", "polite"]
+          }
+        },
+        { "type": "text", "text": "?\" \"No! Cheeseburgers!\" said Mom. \"And one large " },
+        {
+          "type": "blank",
+          "blank": {
+            "id": "b4",
+            "category": "noun",
+            "categoryLabel": "NOUN",
+            "prompt": "Name something you cannot eat",
+            "subHint": "Just one thing",
+            "sparkWords": ["trombone", "ladder", "sock"]
+          }
+        },
+        { "type": "text", "text": ", no pickles,\" said the speaker. In the back seat, " },
+        {
+          "type": "blank",
+          "blank": {
+            "id": "b5",
+            "category": "name",
+            "categoryLabel": "NAME",
+            "prompt": "Name a very hungry person",
+            "subHint": "A real name or a silly one",
+            "sparkWords": ["Uncle Chomp", "Olivia", "Sir Eats-a-Lot"]
+          }
+        },
+        { "type": "text", "text": " hollered, \"" },
+        {
+          "type": "blank",
+          "blank": {
+            "id": "b6",
+            "category": "exclamation",
+            "categoryLabel": "EXCLAMATION",
+            "prompt": "What do you yell when you are starving?",
+            "subHint": "A word or two, extra dramatic",
+            "sparkWords": ["Feed me!", "Oh, the hunger!", "Yoo-hoo!"]
+          }
+        },
+        { "type": "text", "text": "\" \"And a side of that,\" said the speaker. \"Your food is coming fresh from " },
+        {
+          "type": "blank",
+          "blank": {
+            "id": "b7",
+            "category": "place",
+            "categoryLabel": "PLACE",
+            "prompt": "Name a place that would be a strange restaurant",
+            "subHint": "Somewhere real or made up",
+            "sparkWords": ["the bottom of the sea", "Mars", "the county jail"]
+          }
+        },
+        { "type": "text", "text": ". Please pull forward and " },
+        {
+          "type": "blank",
+          "blank": {
+            "id": "b8",
+            "category": "verb",
+            "categoryLabel": "VERB",
+            "prompt": "Give me something silly to do while you wait",
+            "subHint": "An action word",
+            "sparkWords": ["wiggle", "hum", "flap your arms"]
+          }
+        },
+        { "type": "text", "text": ".\" The bag was " },
+        {
+          "type": "blank",
+          "blank": {
+            "id": "b9",
+            "category": "adjective",
+            "categoryLabel": "ADJECTIVE",
+            "prompt": "Give me ANOTHER describing word",
+            "subHint": "This one describes a mystery bag",
+            "sparkWords": ["warm", "wobbly", "fancy"]
+          }
+        },
+        { "type": "text", "text": ", and it was humming. Inside we found four straws, no napkins, and the happiest little " },
+        {
+          "type": "blank",
+          "blank": {
+            "id": "b10",
+            "category": "noun",
+            "categoryLabel": "NOUN",
+            "prompt": "Name an animal",
+            "subHint": "Just one, real or imaginary",
+            "sparkWords": ["hamster", "penguin", "dragon"]
+          }
+        },
+        { "type": "text", "text": " we have ever met. We named it Cheeseburger. It rides up front now." }
+      ],
+      "tags": {
+        "familySafe": true,
+        "ageRating": "all-ages",
+        "themes": [
+          "road-trip",
+          "food",
+          "drive-thru"
+        ]
+      }
+    },
+    {
+      "id": "road-trip-traffic-report",
+      "title": "Traffic Report from the Sky",
+      "body": [
+        { "type": "text", "text": "\"Good morning, drivers! This is " },
+        {
+          "type": "blank",
+          "blank": {
+            "id": "b1",
+            "category": "name",
+            "categoryLabel": "NAME",
+            "prompt": "Name a radio star",
+            "subHint": "A big, important name or a goofy one",
+            "sparkWords": ["Skip Thunder", "Brenda", "Chopper Charlie"]
+          }
+        },
+        { "type": "text", "text": " in the traffic helicopter, and it is looking " },
+        {
+          "type": "blank",
+          "blank": {
+            "id": "b2",
+            "category": "adjective",
+            "categoryLabel": "ADJECTIVE",
+            "prompt": "Give me a describing word for the weather",
+            "subHint": "Sunny, soggy or just strange",
+            "sparkWords": ["drizzly", "lumpy", "magnificent"]
+          }
+        },
+        { "type": "text", "text": " out there. A truck has spilled " },
+        {
+          "type": "blank",
+          "blank": {
+            "id": "b3",
+            "category": "number",
+            "categoryLabel": "NUMBER",
+            "prompt": "Give me a number",
+            "subHint": "The bigger the messier",
+            "sparkWords": ["ten thousand", "thirty-six", "a zillion"]
+          }
+        },
+        { "type": "text", "text": " " },
+        {
+          "type": "blank",
+          "blank": {
+            "id": "b4",
+            "category": "plural-noun",
+            "categoryLabel": "PLURAL NOUN",
+            "prompt": "Name some things that would roll everywhere",
+            "subHint": "More than one",
+            "sparkWords": ["meatballs", "coconuts", "bouncy balls"]
+          }
+        },
+        { "type": "text", "text": " across the highway. Nobody is hurt, but everybody is getting out to " },
+        {
+          "type": "blank",
+          "blank": {
+            "id": "b5",
+            "category": "verb",
+            "categoryLabel": "VERB",
+            "prompt": "Give me something you do at a party",
+            "subHint": "An action word",
+            "sparkWords": ["boogie", "limbo", "eat cake"]
+          }
+        },
+        { "type": "text", "text": ". On the bridge, one lane is closed for a runaway " },
+        {
+          "type": "blank",
+          "blank": {
+            "id": "b6",
+            "category": "noun",
+            "categoryLabel": "NOUN",
+            "prompt": "Name something that should not be running away",
+            "subHint": "One thing",
+            "sparkWords": ["sofa", "turkey", "lawn mower"]
+          }
+        },
+        { "type": "text", "text": ". Police say it is " },
+        {
+          "type": "blank",
+          "blank": {
+            "id": "b7",
+            "category": "adjective",
+            "categoryLabel": "ADJECTIVE",
+            "prompt": "Give me ANOTHER describing word",
+            "subHint": "This one describes a troublemaker",
+            "sparkWords": ["sneaky", "chubby", "very polite"]
+          }
+        },
+        { "type": "text", "text": " and surprisingly good at corners. If you are driving to " },
+        {
+          "type": "blank",
+          "blank": {
+            "id": "b8",
+            "category": "place",
+            "categoryLabel": "PLACE",
+            "prompt": "Name somewhere people go on vacation",
+            "subHint": "Real or made up",
+            "sparkWords": ["Florida", "Waffle Island", "the zoo"]
+          }
+        },
+        { "type": "text", "text": ", please go home and try again on Thursday. Hold on, folks. Something is flying beside me. It looks like a giant " },
+        {
+          "type": "blank",
+          "blank": {
+            "id": "b9",
+            "category": "noun",
+            "categoryLabel": "NOUN",
+            "prompt": "Name something that cannot fly",
+            "subHint": "One thing",
+            "sparkWords": ["refrigerator", "hippo", "canoe"]
+          }
+        },
+        { "type": "text", "text": ". It is waving. It is shouting, '" },
+        {
+          "type": "blank",
+          "blank": {
+            "id": "b10",
+            "category": "exclamation",
+            "categoryLabel": "EXCLAMATION",
+            "prompt": "What would a sandwich thief shout?",
+            "subHint": "A word or two",
+            "sparkWords": ["Yoink!", "Finders keepers!", "Bon appetit!"]
+          }
+        },
+        { "type": "text", "text": "' and now it has my sandwich! Back to you in the studio, where I can see that it has started raining " },
+        {
+          "type": "blank",
+          "blank": {
+            "id": "b11",
+            "category": "plural-noun",
+            "categoryLabel": "PLURAL NOUN",
+            "prompt": "Name some things you would not want to fall from the sky",
+            "subHint": "More than one",
+            "sparkWords": ["pancakes", "umbrellas", "frogs"]
+          }
+        },
+        { "type": "text", "text": ".\"" }
+      ],
+      "tags": {
+        "familySafe": true,
+        "ageRating": "all-ages",
+        "themes": [
+          "road-trip",
+          "radio",
+          "traffic"
+        ]
+      }
+    },
+    {
+      "id": "road-trip-worlds-largest",
+      "title": "The World's Largest Something",
+      "body": [
+        { "type": "text", "text": "The billboards started " },
+        {
+          "type": "blank",
+          "blank": {
+            "id": "b1",
+            "category": "number",
+            "categoryLabel": "NUMBER",
+            "prompt": "Give me a number",
+            "subHint": "How far away is something, in miles?",
+            "sparkWords": ["two hundred", "a million", "seventeen"]
+          }
+        },
+        { "type": "text", "text": " miles before " },
+        {
+          "type": "blank",
+          "blank": {
+            "id": "b2",
+            "category": "place",
+            "categoryLabel": "PLACE",
+            "prompt": "Name a tiny town",
+            "subHint": "Real or made up",
+            "sparkWords": ["Dusty Gulch", "Toad Hollow", "Nowhere, Nebraska"]
+          }
+        },
+        { "type": "text", "text": ". \"Come and see the World's Largest " },
+        {
+          "type": "blank",
+          "blank": {
+            "id": "b3",
+            "category": "noun",
+            "categoryLabel": "NOUN",
+            "prompt": "Name something small and ordinary",
+            "subHint": "One everyday thing",
+            "sparkWords": ["teaspoon", "meatball", "left shoe"]
+          }
+        },
+        { "type": "text", "text": "!\" they begged. \"You will " },
+        {
+          "type": "blank",
+          "blank": {
+            "id": "b4",
+            "category": "verb",
+            "categoryLabel": "VERB",
+            "prompt": "Give me something you do when you are amazed",
+            "subHint": "An action word",
+            "sparkWords": ["gasp", "faint", "applaud"]
+          }
+        },
+        { "type": "text", "text": "! You will weep! Free parking!\" I had never seen Dad look so " },
+        {
+          "type": "blank",
+          "blank": {
+            "id": "b5",
+            "category": "adjective",
+            "categoryLabel": "ADJECTIVE",
+            "prompt": "Give me a describing word for a feeling",
+            "subHint": "How might a grown-up feel?",
+            "sparkWords": ["hopeful", "giddy", "majestic"]
+          }
+        },
+        { "type": "text", "text": ". We paid nine dollars each to a man called " },
+        {
+          "type": "blank",
+          "blank": {
+            "id": "b6",
+            "category": "name",
+            "categoryLabel": "NAME",
+            "prompt": "Name somebody mysterious",
+            "subHint": "Any name you like",
+            "sparkWords": ["Mister Buttons", "Randy", "The Great Zucchini"]
+          }
+        },
+        { "type": "text", "text": ", who wore a necklace made of " },
+        {
+          "type": "blank",
+          "blank": {
+            "id": "b7",
+            "category": "plural-noun",
+            "categoryLabel": "PLURAL NOUN",
+            "prompt": "Name some things you could string on a necklace",
+            "subHint": "More than one",
+            "sparkWords": ["bottle caps", "walnuts", "tiny spoons"]
+          }
+        },
+        { "type": "text", "text": ", and we followed him behind a shed. There it stood. It was about as big as my " },
+        {
+          "type": "blank",
+          "blank": {
+            "id": "b8",
+            "category": "noun",
+            "categoryLabel": "NOUN",
+            "prompt": "Name something you own",
+            "subHint": "One thing",
+            "sparkWords": ["lunch box", "bicycle", "hairbrush"]
+          }
+        },
+        { "type": "text", "text": ". \"" },
+        {
+          "type": "blank",
+          "blank": {
+            "id": "b9",
+            "category": "exclamation",
+            "categoryLabel": "EXCLAMATION",
+            "prompt": "What do you whisper when something is beautiful?",
+            "subHint": "A word or two",
+            "sparkWords": ["Oh my stars!", "Wowee!", "So shiny!"]
+          }
+        },
+        { "type": "text", "text": "\" whispered Dad, and he wiped away a tear. We took eighty-one photos. We bought " },
+        {
+          "type": "blank",
+          "blank": {
+            "id": "b10",
+            "category": "adjective",
+            "categoryLabel": "ADJECTIVE",
+            "prompt": "Give me ANOTHER describing word",
+            "subHint": "This one describes a T-shirt",
+            "sparkWords": ["itchy", "matching", "neon"]
+          }
+        },
+        { "type": "text", "text": " T-shirts. On the way home we are stopping to see it again." }
+      ],
+      "tags": {
+        "familySafe": true,
+        "ageRating": "all-ages",
+        "themes": [
+          "road-trip",
+          "roadside-attractions",
+          "family"
+        ]
+      },
+      "wordBank": [
+        { "category": "number", "word": "forty-two" },
+        { "category": "number", "word": "a bazillion" },
+        { "category": "number", "word": "two and a half" },
+        { "category": "number", "word": "eleven" },
+        { "category": "number", "word": "six hundred" },
+        { "category": "number", "word": "ninety-nine" },
+        { "category": "number", "word": "seventeen thousand" },
+        { "category": "place", "word": "Lake Wobblebottom" },
+        { "category": "place", "word": "the car wash" },
+        { "category": "place", "word": "Nap Valley" },
+        { "category": "place", "word": "Grandma's driveway" },
+        { "category": "place", "word": "the Museum of Lint" },
+        { "category": "place", "word": "Mount Laundry" },
+        { "category": "place", "word": "the last rest stop" },
+        { "category": "noun", "word": "steering wheel" },
+        { "category": "noun", "word": "ukulele" },
+        { "category": "noun", "word": "cactus" },
+        { "category": "noun", "word": "roof rack" },
+        { "category": "noun", "word": "snow globe" },
+        { "category": "noun", "word": "inflatable flamingo" },
+        { "category": "noun", "word": "corn dog" },
+        { "category": "verb", "word": "honk" },
+        { "category": "verb", "word": "yodel" },
+        { "category": "verb", "word": "nap" },
+        { "category": "verb", "word": "do the worm" },
+        { "category": "verb", "word": "sing backwards" },
+        { "category": "verb", "word": "moo" },
+        { "category": "verb", "word": "wave at cows" },
+        { "category": "adjective", "word": "bug-splattered" },
+        { "category": "adjective", "word": "suspiciously sticky" },
+        { "category": "adjective", "word": "carsick" },
+        { "category": "adjective", "word": "turbocharged" },
+        { "category": "adjective", "word": "sunburned" },
+        { "category": "adjective", "word": "glittery" },
+        { "category": "adjective", "word": "half-asleep" },
+        { "category": "name", "word": "Captain Snackpants" },
+        { "category": "name", "word": "Aunt Gladys" },
+        { "category": "name", "word": "Sir Honks-a-Lot" },
+        { "category": "name", "word": "Pickles" },
+        { "category": "name", "word": "Dave from the ferry" },
+        { "category": "name", "word": "Princess Roadmap" },
+        { "category": "name", "word": "Baby Moose" },
+        { "category": "plural-noun", "word": "cheese puffs" },
+        { "category": "plural-noun", "word": "traffic cones" },
+        { "category": "plural-noun", "word": "lost flip-flops" },
+        { "category": "plural-noun", "word": "juice boxes" },
+        { "category": "plural-noun", "word": "bobbleheads" },
+        { "category": "plural-noun", "word": "rubber chickens" },
+        { "category": "plural-noun", "word": "soggy maps" },
+        { "category": "exclamation", "word": "Beep beep!" },
+        { "category": "exclamation", "word": "Are we lost?" },
+        { "category": "exclamation", "word": "Holy potholes!" },
+        { "category": "exclamation", "word": "Pull over!" },
+        { "category": "exclamation", "word": "Great googly moogly!" },
+        { "category": "exclamation", "word": "Not again!" },
+        { "category": "exclamation", "word": "Shotgun!" }
+      ]
+    },
+    {
+      "id": "road-trip-toll-troll",
+      "title": "The Troll in the Toll Booth",
+      "body": [
+        { "type": "text", "text": "There is a troll in the toll booth on the road to " },
+        {
+          "type": "blank",
+          "blank": {
+            "id": "b1",
+            "category": "place",
+            "categoryLabel": "PLACE",
+            "prompt": "Name somewhere worth a long drive",
+            "subHint": "Real or made up",
+            "sparkWords": ["Candy Canyon", "Texas", "the dentist"]
+          }
+        },
+        { "type": "text", "text": ". His name is " },
+        {
+          "type": "blank",
+          "blank": {
+            "id": "b2",
+            "category": "name",
+            "categoryLabel": "NAME",
+            "prompt": "Name a troll",
+            "subHint": "Something grumbly or something sweet",
+            "sparkWords": ["Grumbleguts", "Theodore", "Bert"]
+          }
+        },
+        { "type": "text", "text": ", and he takes his job very seriously. \"That will be " },
+        {
+          "type": "blank",
+          "blank": {
+            "id": "b3",
+            "category": "number",
+            "categoryLabel": "NUMBER",
+            "prompt": "Give me a number",
+            "subHint": "What is a strange price?",
+            "sparkWords": ["sixteen", "nine and three quarters", "a billion"]
+          }
+        },
+        { "type": "text", "text": " " },
+        {
+          "type": "blank",
+          "blank": {
+            "id": "b4",
+            "category": "plural-noun",
+            "categoryLabel": "PLURAL NOUN",
+            "prompt": "Name something a troll might want",
+            "subHint": "More than one",
+            "sparkWords": ["turnips", "buttons", "toenail clippers"]
+          }
+        },
+        { "type": "text", "text": ",\" he said, holding out one " },
+        {
+          "type": "blank",
+          "blank": {
+            "id": "b5",
+            "category": "adjective",
+            "categoryLabel": "ADJECTIVE",
+            "prompt": "Give me a describing word for a hand",
+            "subHint": "How might it look or feel?",
+            "sparkWords": ["mossy", "gigantic", "well-moisturized"]
+          }
+        },
+        { "type": "text", "text": " hand. Mom only had quarters. \"" },
+        {
+          "type": "blank",
+          "blank": {
+            "id": "b6",
+            "category": "exclamation",
+            "categoryLabel": "EXCLAMATION",
+            "prompt": "What does a grumpy monster roar?",
+            "subHint": "A word or two, nice and growly",
+            "sparkWords": ["Grrrumph!", "Thundering toadstools!", "Bah!"]
+          }
+        },
+        { "type": "text", "text": "\" roared the troll. \"Quarters give me hiccups!\" So we paid another way. Grandpa had to " },
+        {
+          "type": "blank",
+          "blank": {
+            "id": "b7",
+            "category": "verb",
+            "categoryLabel": "VERB",
+            "prompt": "Give me something a grandpa could do for a crowd",
+            "subHint": "An action word",
+            "sparkWords": ["tap-dance", "whistle", "flex"]
+          }
+        },
+        { "type": "text", "text": ", and Dad handed over his favorite " },
+        {
+          "type": "blank",
+          "blank": {
+            "id": "b8",
+            "category": "noun",
+            "categoryLabel": "NOUN",
+            "prompt": "Name something a dad would never give away",
+            "subHint": "One thing",
+            "sparkWords": ["fishing hat", "lawn chair", "coffee mug"]
+          }
+        },
+        { "type": "text", "text": ". The troll stamped our ticket, gave everybody a free " },
+        {
+          "type": "blank",
+          "blank": {
+            "id": "b9",
+            "category": "noun",
+            "categoryLabel": "NOUN",
+            "prompt": "Name something you might win at a fair",
+            "subHint": "One thing",
+            "sparkWords": ["goldfish", "balloon", "ham"]
+          }
+        },
+        { "type": "text", "text": ", and opened the gate. \"The lady at the next bridge is a dragon,\" he said, blushing right up to his ears. \"Tell her I looked " },
+        {
+          "type": "blank",
+          "blank": {
+            "id": "b10",
+            "category": "adjective",
+            "categoryLabel": "ADJECTIVE",
+            "prompt": "Give me ANOTHER describing word",
+            "subHint": "This one describes somebody dressed up",
+            "sparkWords": ["dashing", "fluffy", "expensive"]
+          }
+        },
+        { "type": "text", "text": " today.\"" }
+      ],
+      "tags": {
+        "familySafe": true,
+        "ageRating": "all-ages",
+        "themes": [
+          "road-trip",
+          "trolls",
+          "bridges"
+        ]
+      }
+    },
+    {
+      "id": "road-trip-license-plates",
+      "title": "The License Plate Game Goes Too Far",
+      "body": [
+        { "type": "text", "text": "It began as a friendly game: spot a license plate from far away, win a point. By lunchtime " },
+        {
+          "type": "blank",
+          "blank": {
+            "id": "b1",
+            "category": "name",
+            "categoryLabel": "NAME",
+            "prompt": "Name somebody who always has to win",
+            "subHint": "Any name you like",
+            "sparkWords": ["Grandma", "Turbo Tina", "Leonard"]
+          }
+        },
+        { "type": "text", "text": " had " },
+        {
+          "type": "blank",
+          "blank": {
+            "id": "b2",
+            "category": "number",
+            "categoryLabel": "NUMBER",
+            "prompt": "Give me a number",
+            "subHint": "What is a ridiculous score?",
+            "sparkWords": ["sixty-two", "four million", "one and a half"]
+          }
+        },
+        { "type": "text", "text": " points and a very " },
+        {
+          "type": "blank",
+          "blank": {
+            "id": "b3",
+            "category": "adjective",
+            "categoryLabel": "ADJECTIVE",
+            "prompt": "Give me a describing word for a bad mood or a good one",
+            "subHint": "How might a show-off act?",
+            "sparkWords": ["smug", "sweaty", "royal"]
+          }
+        },
+        { "type": "text", "text": " attitude. Then a purple van pulled up beside us, all the way from " },
+        {
+          "type": "blank",
+          "blank": {
+            "id": "b4",
+            "category": "place",
+            "categoryLabel": "PLACE",
+            "prompt": "Name the farthest place you can think of",
+            "subHint": "Real or made up",
+            "sparkWords": ["Jupiter", "Australia", "the end of the rainbow"]
+          }
+        },
+        { "type": "text", "text": ". \"" },
+        {
+          "type": "blank",
+          "blank": {
+            "id": "b5",
+            "category": "exclamation",
+            "categoryLabel": "EXCLAMATION",
+            "prompt": "What do you scream when you win?",
+            "subHint": "A word or two, as loud as you like",
+            "sparkWords": ["Bingo!", "Ka-ching!", "Victory!"]
+          }
+        },
+        { "type": "text", "text": "\" we all screamed. The sticker on its bumper said \"Honk if you love " },
+        {
+          "type": "blank",
+          "blank": {
+            "id": "b6",
+            "category": "plural-noun",
+            "categoryLabel": "PLURAL NOUN",
+            "prompt": "Name some things people love too much",
+            "subHint": "More than one",
+            "sparkWords": ["weenie dogs", "tacos", "spreadsheets"]
+          }
+        },
+        { "type": "text", "text": ",\" so Dad honked. The van honked back. At the next red light, the driver rolled down her window and handed us a trophy with a tiny golden " },
+        {
+          "type": "blank",
+          "blank": {
+            "id": "b7",
+            "category": "noun",
+            "categoryLabel": "NOUN",
+            "prompt": "Name something you would not expect on a trophy",
+            "subHint": "One thing",
+            "sparkWords": ["toilet brush", "pigeon", "pretzel"]
+          }
+        },
+        { "type": "text", "text": " on top. \"We have been playing too,\" she said, \"and your car was worth the most. Nobody else has their " },
+        {
+          "type": "blank",
+          "blank": {
+            "id": "b8",
+            "category": "adjective",
+            "categoryLabel": "ADJECTIVE",
+            "prompt": "Give me ANOTHER describing word",
+            "subHint": "This one describes something tied to a car",
+            "sparkWords": ["floppy", "priceless", "squeaky"]
+          }
+        },
+        { "type": "text", "text": " " },
+        {
+          "type": "blank",
+          "blank": {
+            "id": "b9",
+            "category": "noun",
+            "categoryLabel": "NOUN",
+            "prompt": "Name something too big for a car",
+            "subHint": "One thing",
+            "sparkWords": ["bathtub", "canoe", "giraffe"]
+          }
+        },
+        { "type": "text", "text": " tied to the roof and a grandpa who can " },
+        {
+          "type": "blank",
+          "blank": {
+            "id": "b10",
+            "category": "verb",
+            "categoryLabel": "VERB",
+            "prompt": "Give me something hard to do sitting down",
+            "subHint": "An action word",
+            "sparkWords": ["hula", "juggle", "do push-ups"]
+          }
+        },
+        { "type": "text", "text": " at sixty miles an hour.\"" }
+      ],
+      "tags": {
+        "familySafe": true,
+        "ageRating": "all-ages",
+        "themes": [
+          "road-trip",
+          "car-games",
+          "family"
+        ]
+      }
+    },
+    {
+      "id": "road-trip-postcard",
+      "title": "A Postcard from the Back Seat",
+      "body": [
+        { "type": "text", "text": "Dear " },
+        {
+          "type": "blank",
+          "blank": {
+            "id": "b1",
+            "category": "name",
+            "categoryLabel": "NAME",
+            "prompt": "Name somebody who stayed home",
+            "subHint": "A friend, a pet, a teacher",
+            "sparkWords": ["Grandpa Joe", "Muffin", "Mrs. Peabody"]
+          }
+        },
+        { "type": "text", "text": ", Greetings from " },
+        {
+          "type": "blank",
+          "blank": {
+            "id": "b2",
+            "category": "place",
+            "categoryLabel": "PLACE",
+            "prompt": "Name a vacation spot",
+            "subHint": "Real or made up",
+            "sparkWords": ["the Grand Canyon", "Soggy Springs", "a parking lot"]
+          }
+        },
+        { "type": "text", "text": "! The weather is " },
+        {
+          "type": "blank",
+          "blank": {
+            "id": "b3",
+            "category": "adjective",
+            "categoryLabel": "ADJECTIVE",
+            "prompt": "Give me a describing word",
+            "subHint": "Something sticky, sunny or strange",
+            "sparkWords": ["sticky", "damp", "dreadful"]
+          }
+        },
+        { "type": "text", "text": ", and so is my brother. Yesterday we passed " },
+        {
+          "type": "blank",
+          "blank": {
+            "id": "b4",
+            "category": "number",
+            "categoryLabel": "NUMBER",
+            "prompt": "Give me a number",
+            "subHint": "How many cows can you count?",
+            "sparkWords": ["fifty", "nine thousand", "three"]
+          }
+        },
+        { "type": "text", "text": " cows, and Dad said \"moo\" to every single one. I bought you a beautiful souvenir " },
+        {
+          "type": "blank",
+          "blank": {
+            "id": "b5",
+            "category": "noun",
+            "categoryLabel": "NOUN",
+            "prompt": "Name something from a gift shop",
+            "subHint": "One thing",
+            "sparkWords": ["snow globe", "spoon", "seashell"]
+          }
+        },
+        { "type": "text", "text": ", but I sat on it. Please feed my fish, and do not let him " },
+        {
+          "type": "blank",
+          "blank": {
+            "id": "b6",
+            "category": "verb",
+            "categoryLabel": "VERB",
+            "prompt": "Give me something a fish should not do",
+            "subHint": "An action word",
+            "sparkWords": ["throw a party", "drive", "stay up late"]
+          }
+        },
+        { "type": "text", "text": " while I am gone. Love, me." }
+      ],
+      "tags": {
+        "familySafe": true,
+        "ageRating": "all-ages",
+        "themes": [
+          "road-trip",
+          "postcards",
+          "vacation"
+        ]
+      },
+      "wordBank": [
+        { "category": "name", "word": "Captain Snackpants" },
+        { "category": "name", "word": "Aunt Gladys" },
+        { "category": "name", "word": "Sir Honks-a-Lot" },
+        { "category": "name", "word": "Pickles" },
+        { "category": "name", "word": "Dave from the ferry" },
+        { "category": "name", "word": "Princess Roadmap" },
+        { "category": "name", "word": "Baby Moose" },
+        { "category": "place", "word": "Lake Wobblebottom" },
+        { "category": "place", "word": "the car wash" },
+        { "category": "place", "word": "Nap Valley" },
+        { "category": "place", "word": "Grandma's driveway" },
+        { "category": "place", "word": "the Museum of Lint" },
+        { "category": "place", "word": "Mount Laundry" },
+        { "category": "place", "word": "the last rest stop" },
+        { "category": "adjective", "word": "bug-splattered" },
+        { "category": "adjective", "word": "suspiciously sticky" },
+        { "category": "adjective", "word": "carsick" },
+        { "category": "adjective", "word": "turbocharged" },
+        { "category": "adjective", "word": "sunburned" },
+        { "category": "adjective", "word": "glittery" },
+        { "category": "adjective", "word": "half-asleep" },
+        { "category": "number", "word": "forty-two" },
+        { "category": "number", "word": "a bazillion" },
+        { "category": "number", "word": "two and a half" },
+        { "category": "number", "word": "eleven" },
+        { "category": "number", "word": "six hundred" },
+        { "category": "number", "word": "ninety-nine" },
+        { "category": "number", "word": "seventeen thousand" },
+        { "category": "noun", "word": "steering wheel" },
+        { "category": "noun", "word": "ukulele" },
+        { "category": "noun", "word": "cactus" },
+        { "category": "noun", "word": "roof rack" },
+        { "category": "noun", "word": "snow globe" },
+        { "category": "noun", "word": "inflatable flamingo" },
+        { "category": "noun", "word": "corn dog" },
+        { "category": "verb", "word": "honk" },
+        { "category": "verb", "word": "yodel" },
+        { "category": "verb", "word": "nap" },
+        { "category": "verb", "word": "do the worm" },
+        { "category": "verb", "word": "sing backwards" },
+        { "category": "verb", "word": "moo" },
+        { "category": "verb", "word": "wave at cows" }
+      ]
+    },
+    {
+      "id": "road-trip-dog-diary",
+      "title": "What the Dog Thinks Is Happening",
+      "body": [
+        { "type": "text", "text": "They said the word \"car,\" so we are obviously moving to " },
+        {
+          "type": "blank",
+          "blank": {
+            "id": "b1",
+            "category": "place",
+            "categoryLabel": "PLACE",
+            "prompt": "Name a place a dog would love",
+            "subHint": "Real or made up",
+            "sparkWords": ["Bacon Beach", "the park", "Squirrel City"]
+          }
+        },
+        { "type": "text", "text": " forever. My head is out the window. I can smell rain, " },
+        {
+          "type": "blank",
+          "blank": {
+            "id": "b2",
+            "category": "plural-noun",
+            "categoryLabel": "PLURAL NOUN",
+            "prompt": "Name some things with an interesting smell",
+            "subHint": "More than one",
+            "sparkWords": ["hot dogs", "gym socks", "pigeons"]
+          }
+        },
+        { "type": "text", "text": ", and one very " },
+        {
+          "type": "blank",
+          "blank": {
+            "id": "b3",
+            "category": "adjective",
+            "categoryLabel": "ADJECTIVE",
+            "prompt": "Give me a describing word for a squirrel",
+            "subHint": "How does this squirrel look or feel?",
+            "sparkWords": ["nervous", "handsome", "juicy"]
+          }
+        },
+        { "type": "text", "text": " squirrel. The humans never let me drive, even though I can " },
+        {
+          "type": "blank",
+          "blank": {
+            "id": "b4",
+            "category": "verb",
+            "categoryLabel": "VERB",
+            "prompt": "Give me a trick for a clever dog",
+            "subHint": "An action word",
+            "sparkWords": ["sit", "shake hands", "roll over"]
+          }
+        },
+        { "type": "text", "text": ". Wait. We are slowing down. I know this parking lot. \"" },
+        {
+          "type": "blank",
+          "blank": {
+            "id": "b5",
+            "category": "exclamation",
+            "categoryLabel": "EXCLAMATION",
+            "prompt": "What would a shocked dog say?",
+            "subHint": "A word or two",
+            "sparkWords": ["Woof!", "Betrayal!", "Oh, biscuits!"]
+          }
+        },
+        { "type": "text", "text": "\" I howl, but it is too late. It is the vet. I fell for the old " },
+        {
+          "type": "blank",
+          "blank": {
+            "id": "b6",
+            "category": "noun",
+            "categoryLabel": "NOUN",
+            "prompt": "Name something a dog would chase",
+            "subHint": "One thing",
+            "sparkWords": ["tennis ball", "cheese", "garbage truck"]
+          }
+        },
+        { "type": "text", "text": " trick again." }
+      ],
+      "tags": {
+        "familySafe": true,
+        "ageRating": "all-ages",
+        "themes": [
+          "road-trip",
+          "dogs",
+          "pets"
+        ]
+      }
+    },
+    {
+      "id": "road-trip-under-the-seat",
+      "title": "The Thing Under the Front Seat",
+      "body": [
+        { "type": "text", "text": "Nobody remembers what fell under the front seat last summer. It was " },
+        {
+          "type": "blank",
+          "blank": {
+            "id": "b1",
+            "category": "adjective",
+            "categoryLabel": "ADJECTIVE",
+            "prompt": "Give me a describing word for old food",
+            "subHint": "Pick something a little bit gross",
+            "sparkWords": ["crumbly", "fuzzy", "moist"]
+          }
+        },
+        { "type": "text", "text": " back then. It is bigger now. When the car is quiet, we can hear it " },
+        {
+          "type": "blank",
+          "blank": {
+            "id": "b2",
+            "category": "verb",
+            "categoryLabel": "VERB",
+            "prompt": "Give me a sound or a noise to make",
+            "subHint": "An action word",
+            "sparkWords": ["burp", "hum", "giggle"]
+          }
+        },
+        { "type": "text", "text": ". So far it has eaten " },
+        {
+          "type": "blank",
+          "blank": {
+            "id": "b3",
+            "category": "number",
+            "categoryLabel": "NUMBER",
+            "prompt": "Give me a number",
+            "subHint": "How many french fries is a lot?",
+            "sparkWords": ["forty", "eight hundred", "two dozen"]
+          }
+        },
+        { "type": "text", "text": " french fries, one flip-flop and a perfectly good " },
+        {
+          "type": "blank",
+          "blank": {
+            "id": "b4",
+            "category": "noun",
+            "categoryLabel": "NOUN",
+            "prompt": "Name something you lost once",
+            "subHint": "One thing",
+            "sparkWords": ["mitten", "phone charger", "library book"]
+          }
+        },
+        { "type": "text", "text": ". Every weekend " },
+        {
+          "type": "blank",
+          "blank": {
+            "id": "b5",
+            "category": "name",
+            "categoryLabel": "NAME",
+            "prompt": "Name the bravest person you know",
+            "subHint": "Any name at all",
+            "sparkWords": ["Aunt Rosa", "Maximilian", "Doctor Broom"]
+          }
+        },
+        { "type": "text", "text": " says it is time to vacuum. The rest of us just drop in a few " },
+        {
+          "type": "blank",
+          "blank": {
+            "id": "b6",
+            "category": "plural-noun",
+            "categoryLabel": "PLURAL NOUN",
+            "prompt": "Name some snacks",
+            "subHint": "More than one",
+            "sparkWords": ["raisins", "pretzels", "cheese cubes"]
+          }
+        },
+        { "type": "text", "text": " and wish it good night." }
+      ],
+      "tags": {
+        "familySafe": true,
+        "ageRating": "all-ages",
+        "themes": [
+          "road-trip",
+          "snacks",
+          "mystery"
+        ]
+      }
+    },
+    {
+      "id": "road-trip-are-we-there-yet",
+      "title": "Are We There Yet?",
+      "body": [
+        { "type": "text", "text": "\"Are we there yet?\" asked " },
+        {
+          "type": "blank",
+          "blank": {
+            "id": "b1",
+            "category": "name",
+            "categoryLabel": "NAME",
+            "prompt": "Name somebody with no patience",
+            "subHint": "Any name you like",
+            "sparkWords": ["Wendell", "Baby Jo", "Your Majesty"]
+          }
+        },
+        { "type": "text", "text": ". \"We are still in the driveway,\" said Mom. \"How much longer?\" \"About " },
+        {
+          "type": "blank",
+          "blank": {
+            "id": "b2",
+            "category": "number",
+            "categoryLabel": "NUMBER",
+            "prompt": "Give me a number",
+            "subHint": "Big, small or silly",
+            "sparkWords": ["twelve", "five million", "two and a half"]
+          }
+        },
+        { "type": "text", "text": " " },
+        {
+          "type": "blank",
+          "blank": {
+            "id": "b3",
+            "category": "plural-noun",
+            "categoryLabel": "PLURAL NOUN",
+            "prompt": "Name some things you could count",
+            "subHint": "More than one",
+            "sparkWords": ["naps", "sandwiches", "hiccups"]
+          }
+        },
+        { "type": "text", "text": ".\" \"What if I " },
+        {
+          "type": "blank",
+          "blank": {
+            "id": "b4",
+            "category": "verb",
+            "categoryLabel": "VERB",
+            "prompt": "Give me something noisy you could do in a car",
+            "subHint": "An action word",
+            "sparkWords": ["sing", "quack", "play the drums"]
+          }
+        },
+        { "type": "text", "text": " the whole way?\" \"Then it will take twice as long.\" Everything was quiet for almost a minute. Then Dad hit the brakes. \"" },
+        {
+          "type": "blank",
+          "blank": {
+            "id": "b5",
+            "category": "exclamation",
+            "categoryLabel": "EXCLAMATION",
+            "prompt": "What do you say when you forget something important?",
+            "subHint": "A word or two",
+            "sparkWords": ["Uh-oh!", "Oh, fiddlesticks!", "Whoops!"]
+          }
+        },
+        { "type": "text", "text": "\" he said. \"I left the " },
+        {
+          "type": "blank",
+          "blank": {
+            "id": "b6",
+            "category": "noun",
+            "categoryLabel": "NOUN",
+            "prompt": "Name something you would hate to forget",
+            "subHint": "One thing",
+            "sparkWords": ["lasagna", "picnic basket", "front door key"]
+          }
+        },
+        { "type": "text", "text": " on the roof.\"" }
+      ],
+      "tags": {
+        "familySafe": true,
+        "ageRating": "all-ages",
+        "themes": [
+          "road-trip",
+          "family",
+          "car-games"
+        ]
+      }
+    }
+  ]
+}
