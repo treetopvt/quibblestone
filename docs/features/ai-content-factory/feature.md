@@ -25,8 +25,8 @@ out later.
 <!-- Status: Not Started | In Progress | Complete | Blocked | Dropped -->
 | Story | Issue | Title | Status |
 |---|---|---|---|
-| 01 | #78 | Batch generation job | Not Started |
-| 02 | #79 | Vetting / moderation queue | Not Started |
+| 01 | #78 | Batch generation job | Complete |
+| 02 | #79 | Vetting / moderation queue | Complete |
 | 03 | #80 | Publish to library | Not Started |
 
 ## Dependencies
@@ -113,3 +113,17 @@ from whatever this factory publishes.
 - 2026-07-07: Correction to the first entry above: the three stories did not
   stay at Issue "TBD" - issues #78/#79/#80 were filed 2026-07-01 (see the
   Stories table).
+- 2026-12-24: Stories 01 and 02 built, both behind the `ai.stories.enabled` runtime
+  setting (code default false).
+  - **The setting is not enough by itself.** `AiFeatureSwitch` also requires the child
+    safety filter to pass `AiSafetySelfCheck`, a short list of phrases it must block.
+    There is no override.
+  - **One line-based format** (`StoryScript`) is generated, moderated, edited and stored,
+    so the cost gate's existing line-by-line moderation covers every part of a story. If
+    any line is dropped, the whole story is discarded.
+  - **The age tier comes from the batch**, never from the model, and cannot be changed in
+    review. This stands in for story 02's separate classification step.
+  - **Approved stories are not dealt to players yet.** That is story 03. Until then they
+    wait in `IStoryCandidateStore` with status `Approved`.
+  - Estimated cost: about $0.003 a story at the configured gpt-5-mini rates (roughly 800
+    tokens in, 1,400 out). An estimate: no live call has been measured.

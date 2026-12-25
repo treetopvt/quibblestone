@@ -104,6 +104,11 @@ export type { TaleFeedbackProps } from './TaleFeedback';
 export { ReactionRow } from './ReactionRow';
 export type { ReactionRowProps, ReactionType, ReactionCounts } from './ReactionRow';
 
+// The playful end-of-round awards on RoundComplete (reveal-delight/06): one per
+// player, no points or ranking. Renders nothing when the list is empty.
+export { RoundAwards } from './RoundAwards';
+export type { RoundAward, RoundAwardsProps } from './RoundAwards';
+
 // The one-time, opt-in analytics-consent banner (analytics/01, AC-05). Renders
 // nothing unless analytics is configured and nobody has chosen on this device yet,
 // so main.tsx can mount it unconditionally.
