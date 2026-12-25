@@ -48,7 +48,10 @@ public sealed class FamilySafeContentSelector
     ///
     /// - <paramref name="familySafeOn"/> = true  -> only entries with
     ///   <see cref="TemplateCatalogEntry.FamilySafe"/> == true (AC-04).
-    /// - <paramref name="familySafeOn"/> = false -> every entry, unfiltered.
+    /// - <paramref name="familySafeOn"/> = false -> every entry except adults-only party stories.
+    ///
+    /// Adults-only entries never come out of this method, whatever the toggle says. Only
+    /// <see cref="SelectForRoom"/> with a party room returns them.
     ///
     /// Never mutates the input; returns a fresh list the caller owns. This is the
     /// exact behavior of the web's selectTemplates gate, expressed server-side and
@@ -63,9 +66,25 @@ public sealed class FamilySafeContentSelector
     {
         if (!familySafeOn)
         {
-            return catalog.ToArray();
+            return catalog.Where(entry => !entry.AdultsOnly).ToArray();
         }
 
-        return catalog.Where(entry => entry.FamilySafe).ToArray();
+        return catalog.Where(entry => entry.FamilySafe && !entry.AdultsOnly).ToArray();
     }
+
+    /// <summary>
+    /// The selection rule for a room (child-safety/03): an adults-only party room draws ONLY
+    /// party stories, and every other room can never draw one. What kind of room it is was
+    /// fixed when the room was created, so no round setting can move a story across.
+    /// </summary>
+    /// <param name="catalog">The server's template catalog.</param>
+    /// <param name="adultsOnlyRoom">Whether the room was opened as an adults-only party room.</param>
+    /// <param name="familySafeOn">The effective family-safe toggle; ignored in a party room.</param>
+    public IReadOnlyList<TemplateCatalogEntry> SelectForRoom(
+        IReadOnlyList<TemplateCatalogEntry> catalog,
+        bool adultsOnlyRoom,
+        bool familySafeOn) =>
+        adultsOnlyRoom
+            ? catalog.Where(entry => entry.AdultsOnly).ToArray()
+            : SelectAllowed(catalog, familySafeOn);
 }

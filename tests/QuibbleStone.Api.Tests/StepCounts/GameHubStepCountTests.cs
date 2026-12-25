@@ -12,6 +12,8 @@ using Microsoft.AspNetCore.Http.Features;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.SignalR;
 using Microsoft.Extensions.DependencyInjection;
+using QuibbleStone.Api.Accounts;
+using QuibbleStone.Api.Entitlements;
 using QuibbleStone.Api.Hubs;
 using QuibbleStone.Api.Rooms;
 using QuibbleStone.Api.StepCounts;
@@ -117,6 +119,26 @@ public sealed class GameHubStepCountTests : IDisposable
         }
 
         Assert.Equal(1, (await TotalsAsync())[StepNames.RefusedRoundRunning]);
+    }
+
+    [Fact]
+    public async Task An_adults_only_room_counts_the_question_and_a_refused_family_device()
+    {
+        var code = _app.Services.GetRequiredService<RoomRegistry>()
+            .CreateRoom("host", "Mossy", "teal", adultsOnly: true).Code;
+        _app.Services.GetRequiredService<IConnectionEntitlementStore>()
+            .Set("kid-tablet", new ResolvedConnectionIdentity(new SessionEntitlements([]), AdultUnlocked: false));
+
+        await As("guest").JoinRoom(code, "Maple", "gold");
+        await As("guest").JoinPartyRoom(code, "Maple", "gold", null);
+        await As("kid-tablet").JoinPartyRoom(code, "Fern", "gold", null);
+
+        AssertTotals(
+            await TotalsAsync(),
+            (StepNames.AskedAge, 1),
+            (StepNames.RefusedFamilyDevice, 1),
+            (StepNames.PlayerJoined, 1),
+            (StepNames.CrewJoined, 1));
     }
 
     [Fact]

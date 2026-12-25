@@ -43,6 +43,8 @@ import {
 } from '../components';
 import type { GuardianVariant } from '../components';
 import type { CreateRoomResult } from '../signalr/useGameHub';
+import { PartyRoomOption } from '../party/PartyRoomOption';
+import { usePartyHosting } from '../party/usePartyHosting';
 
 export interface HostSetupProps {
   /**
@@ -51,7 +53,7 @@ export interface HostSetupProps {
    * is set); on failure the returned error is shown inline and the host stays here
    * (mirrors Join's onJoin, AC-03).
    */
-  onCreate: (displayName: string, variant: string) => Promise<CreateRoomResult>;
+  onCreate: (displayName: string, variant: string, adultsOnly: boolean) => Promise<CreateRoomResult>;
   /** Return to Home (the app-bar back action). */
   onBack: () => void;
   /** True until the real-time connection is ready - the CTA needs the hub to act. */
@@ -87,6 +89,10 @@ export function HostSetup({
   // too-long name). Cleared whenever a new submit starts.
   const [createError, setCreateError] = useState<string | null>(null);
 
+  // An adults-only party room (child-safety/03). Off every time this screen opens.
+  const [adultsOnly, setAdultsOnly] = useState(false);
+  const partyHosting = usePartyHosting();
+
   const displayName = watch('displayName');
   const canSubmit = !disabled && !formState.isSubmitting && displayName.trim().length > 0;
 
@@ -94,7 +100,7 @@ export function HostSetup({
     setCreateError(null);
     // The chosen Guardian variant travels with the name; the server independently
     // normalizes it to a known variant and safety-filters the name either way.
-    const result = await onCreate(values.displayName, values.selectedVariant);
+    const result = await onCreate(values.displayName, values.selectedVariant, adultsOnly);
     if (!result.ok) {
       setCreateError(result.error ?? 'That did not work - please try again.');
     }
@@ -147,18 +153,22 @@ export function HostSetup({
             />
           </Stack>
 
+          <PartyRoomOption hosting={partyHosting} checked={adultsOnly} onChange={setAdultsOnly} />
+
           {/* Inline server-side error (a blocked / empty / too-long name). */}
           {createError && <FriendlyNote tone="problem">{createError}</FriendlyNote>}
 
-          {/* Reassurance: shield + "100% anonymous - no email, no account". */}
-          <Stack direction="row" spacing={1.75} alignItems="center" justifyContent="center">
-            <Box sx={{ color: 'teal.main', fontSize: 16, display: 'flex' }}>
-              <FontAwesomeIcon icon="shield" />
-            </Box>
-            <Typography sx={{ fontSize: 15, fontWeight: 700, color: 'text.secondary' }}>
-              No email, no account
-            </Typography>
-          </Stack>
+          {/* Reassurance: shield + "100% anonymous - no email, no account". Not for a party room, whose host signed in. */}
+          {!adultsOnly && (
+            <Stack direction="row" spacing={1.75} alignItems="center" justifyContent="center">
+              <Box sx={{ color: 'teal.main', fontSize: 16, display: 'flex' }}>
+                <FontAwesomeIcon icon="shield" />
+              </Box>
+              <Typography sx={{ fontSize: 15, fontWeight: 700, color: 'text.secondary' }}>
+                No email, no account
+              </Typography>
+            </Stack>
+          )}
 
           {/* Reserve room so the pinned CTA never covers the reassurance line. */}
           <BottomActionBarSpacer />
@@ -173,7 +183,7 @@ export function HostSetup({
             disabled={!canSubmit}
             endIcon={<FontAwesomeIcon icon="arrow-right" />}
           >
-            Create game
+            {adultsOnly ? 'Create party room' : 'Create game'}
           </Button>
         </BottomActionBar>
       </Box>

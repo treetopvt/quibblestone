@@ -103,6 +103,8 @@ export interface RoundCompleteProps {
    * never asked about twice.
    */
   templateId: string;
+  /** Offer the star that adds this story to the device's favorites. False in a party room (child-safety/03). */
+  canFavorite: boolean;
   /** The crew recap, in reveal order (nickname + variant + per-player word count). */
   crew: RoundCompleteCrewMember[];
   /** Total blanks in the template (the "{n} words" pill); the per-player counts sum to this. */
@@ -421,6 +423,7 @@ export function RoundComplete({
   onBackToLobby,
   onLeave,
   templateId,
+  canFavorite,
   onPassHost,
 }: RoundCompleteProps) {
   const theme = useTheme();
@@ -515,9 +518,11 @@ export function RoundComplete({
           {/* Favorite/star toggle (story-selection/06, AC-01): a private,
               per-device action any player may do - NOT host-gated, unlike the
               Play/Back-to-lobby CTAs below (those move the whole group). */}
-          <Box sx={{ display: 'flex', justifyContent: 'center', mt: 1 }}>
-            <FavoriteStarButton templateId={templateId} title={title} />
-          </Box>
+          {canFavorite && (
+            <Box sx={{ display: 'flex', justifyContent: 'center', mt: 1 }}>
+              <FavoriteStarButton templateId={templateId} title={title} />
+            </Box>
+          )}
           <Stack direction="row" justifyContent="center" spacing={1.25} sx={{ mt: 1.5 }}>
             <StatPill icon="pen-nib" label={wordsLabel} />
             <StatPill icon="users" label={carversLabel} />

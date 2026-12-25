@@ -522,9 +522,9 @@ function ReconnectingChip() {
  * dashed-circle + "+" glyph + "invite" caption visual (design-system/05) is
  * unchanged; only behavior was added.
  */
-function InviteSlot({ code }: { code: string }) {
+function InviteSlot({ code, adultsOnly }: { code: string; adultsOnly: boolean }) {
   const theme = useTheme();
-  const { canShare, copied, copy, share } = useRoomInvite(code);
+  const { canShare, copied, copy, share } = useRoomInvite(code, adultsOnly);
 
   const handleTap = () => {
     // Share-first when available (AC-01), Copy-fallback otherwise (AC-02) -
@@ -741,7 +741,8 @@ export function Lobby({
   // rarely and only via direct user taps.
   const roomIsFull = players.length >= room.capacity;
   const lengthLabel = lengthPref === 'quick' ? 'Quick tale' : 'Full tale';
-  const settingsSummary = `${lengthLabel} - ${mode.config.label} - Family-safe ${familySafe ? 'on' : 'off'}`;
+  const audienceLabel = room.adultsOnly ? 'Adults only' : `Family-safe ${familySafe ? 'on' : 'off'}`;
+  const settingsSummary = `${lengthLabel} - ${mode.config.label} - ${audienceLabel}`;
 
   return (
     <Box
@@ -757,7 +758,7 @@ export function Lobby({
       }}
     >
       <AppBar
-        title="Waiting room"
+        title={room.adultsOnly ? 'Party room' : 'Waiting room'}
         leftAction={{ icon: 'xmark', label: 'Leave room', onClick: onLeave }}
       />
 
@@ -815,9 +816,16 @@ export function Lobby({
           </Box>
         )}
 
+        {room.adultsOnly && (
+          <Stack direction="row" spacing={2} alignItems="center" justifyContent="center" sx={{ color: 'coral.main' }}>
+            <FontAwesomeIcon icon="champagne-glasses" />
+            <Typography sx={{ fontWeight: 800, fontSize: 16 }}>Adults only. Expect mild swearing.</Typography>
+          </Stack>
+        )}
+
         {/* What to do now: the host invites, a guest waits (session-engine/14). */}
         {isHost ? (
-          <InvitePanel code={room.code} alone={alone} />
+          <InvitePanel code={room.code} adultsOnly={room.adultsOnly} alone={alone} />
         ) : (
           <WaitingForHost host={players.find((p) => p.isHost)} joinedMidRound={joinedMidRound} />
         )}
@@ -893,7 +901,7 @@ export function Lobby({
                 }
               />
             ))}
-            {!roomIsFull && <InviteSlot code={room.code} />}
+            {!roomIsFull && <InviteSlot code={room.code} adultsOnly={room.adultsOnly} />}
           </Stack>
           {/* The one upgrade moment in a live room: only the host sees it, only once a free
               room is full, and it asks for nothing now. The plan applies to the next room. */}
@@ -1088,7 +1096,9 @@ export function Lobby({
         <GameSettingsSheet open={settingsSheetOpen} onClose={() => setSettingsSheetOpen(false)}>
           {/* Safe by default (AC-04); its value + the length + mode travel out
               through onStart -> the hub's startRound (server-authoritative). */}
-          <FamilySafeToggle checked={familySafe} onChange={handleFamilySafeChange} />
+          {/* A party room is adults only for good, and deals only party stories, so neither
+              this switch nor packs and favorites below apply to it (child-safety/03). */}
+          {!room.adultsOnly && <FamilySafeToggle checked={familySafe} onChange={handleFamilySafeChange} />}
           <StoryLengthChoice value={lengthPref} onChange={setLengthPref} />
           {/* The host chooses the mode for the WHOLE room from the SHARED registry
               (the same cards Solo uses). Disabled cards + the family-safe fallback
@@ -1100,7 +1110,7 @@ export function Lobby({
             familySafe={familySafe}
             label="Choose a mode"
           />
-          <PackShelfNote packs={packs} />
+          {!room.adultsOnly && <PackShelfNote packs={packs} />}
 
           {/* Host-only "Play a favorite" inline picker (story-selection/06,
               AC-03), moved into the sheet from its old inline spot on the main
@@ -1108,7 +1118,7 @@ export function Lobby({
               screen uses (no second list implementation), so the host can
               start a round on one of their own favorited templates without
               leaving the lobby. */}
-          <Box>
+          {!room.adultsOnly && <Box>
             <Button
               variant="outlined"
               fullWidth
@@ -1140,7 +1150,7 @@ export function Lobby({
                 <FavoritesList onPick={(entry) => void handlePickFavoriteForRound(entry)} />
               </Box>
             )}
-          </Box>
+          </Box>}
         </GameSettingsSheet>
       )}
     </Box>

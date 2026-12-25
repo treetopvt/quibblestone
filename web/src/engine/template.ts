@@ -93,7 +93,7 @@ export interface TemplateTags {
   /** Whether this template is appropriate for the family-safe toggle (child-safety/02 reads this). */
   familySafe: boolean;
   /** Coarse age-appropriateness signal; "all-ages" is the default, safest choice for hand-authored Slice 1 content. */
-  ageRating: 'all-ages' | 'kids' | 'teen-plus';
+  ageRating: 'all-ages' | 'kids' | 'teen-plus' | 'adults-only';
   /** Free-form theme/discovery tags, e.g. ["animals", "space", "road-trip"]. Not used for safety gating. */
   themes: readonly string[];
 }

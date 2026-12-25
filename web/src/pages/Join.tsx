@@ -32,6 +32,7 @@ import {
 import type { GuardianVariant } from '../components';
 import type { JoinResult } from '../signalr/useGameHub';
 import { useInviteSteps } from '../telemetry/inviteSteps';
+import { AgeCheckDialog } from '../party/AgeCheckDialog';
 import { RoomCodeField } from './join/RoomCodeField';
 import { CODE_LENGTH, parseRoomCode } from './join/roomCode';
 import { useJoinWhenReady } from './join/useJoinWhenReady';
@@ -43,7 +44,7 @@ export interface JoinProps {
    * app flips to the lobby (the hook's room is set); on failure the returned
    * error is shown inline and the player stays here (AC-03, AC-04, AC-06).
    */
-  onJoin: (code: string, displayName: string, variant: string) => Promise<JoinResult>;
+  onJoin: (code: string, displayName: string, variant: string, saysAdult?: boolean) => Promise<JoinResult>;
   /** Return to Home (the app-bar back action). */
   onBack: () => void;
   /** True until the real-time connection is ready - the CTA needs the hub to act. */
@@ -91,7 +92,8 @@ export function Join({
   const [showInvite, setShowInvite] = useState(isInvited);
 
   const countedJoin = useInviteSteps(isInvited ? invitedCode : null, onJoin);
-  const { waiting, error, join, stopWaiting } = useJoinWhenReady(countedJoin);
+  const { waiting, error, join, stopWaiting, needsAgeCheck, passAgeCheck, closeAgeCheck } =
+    useJoinWhenReady(countedJoin);
 
   const code = watch('code');
   const hasName = watch('displayName').trim().length > 0;
@@ -203,6 +205,11 @@ export function Join({
             </Button>
           </BottomActionBar>
         </Box>
+      )}
+
+      {/* An adults-only party room asks before it lets anyone in (child-safety/03). */}
+      {needsAgeCheck && (
+        <AgeCheckDialog confirmLabel="Join the party" onConfirm={passAgeCheck} onClose={closeAgeCheck} />
       )}
     </Box>
   );

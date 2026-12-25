@@ -34,6 +34,10 @@ public static class StepNames
     public const string RefusedNameTaken = "refused-name-taken";
     public const string RefusedNameBlocked = "refused-name-blocked";
     public const string RefusedNameLength = "refused-name-length";
+    public const string RefusedFamilyDevice = "refused-family-device";
+
+    /// <summary>An adults-only room asked for the age question. Not the answer, which never reaches us.</summary>
+    public const string AskedAge = "asked-age";
 
     /// <summary>The only steps a browser may report. Anything else it sends is dropped.</summary>
     public static readonly IReadOnlySet<string> FromBrowser =

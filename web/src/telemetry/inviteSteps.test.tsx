@@ -47,6 +47,13 @@ describe('useInviteSteps', () => {
     expect(bodies).toHaveLength(1);
   });
 
+  it('passes the grown-ups answer through to the real join', async () => {
+    const onJoin = vi.fn().mockResolvedValue(ok);
+    const { result } = renderHook(() => useInviteSteps('GGGG', onJoin));
+    await result.current('GGGG', 'Maple', 'teal', true);
+    expect(onJoin).toHaveBeenCalledWith('GGGG', 'Maple', 'teal', true);
+  });
+
   it('reports nothing for someone who typed a code', async () => {
     const { result } = renderHook(() => useInviteSteps(null, vi.fn().mockResolvedValue(ok)));
     await result.current('CCCC', 'Maple', 'teal');

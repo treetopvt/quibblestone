@@ -51,6 +51,33 @@ public interface IContentSafetyFilter
     /// </param>
     /// <returns>A <see cref="ContentSafetyResult"/> describing the verdict.</returns>
     ValueTask<ContentSafetyResult> CheckAsync(string? candidate, CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Vets text for a specific audience. Only a word typed into an adults-only party room
+    /// uses <see cref="SafetyAudience.AdultParty"/>; every other surface (names, saved and
+    /// shared tales, AI output) keeps the everyone check above. An implementation that does
+    /// not know about audiences falls back to the stricter everyone check.
+    /// </summary>
+    /// <param name="candidate">The raw player-submitted text.</param>
+    /// <param name="audience">Who will see it.</param>
+    /// <param name="cancellationToken">Cancellation for the check.</param>
+    ValueTask<ContentSafetyResult> CheckAsync(
+        string? candidate, SafetyAudience audience, CancellationToken cancellationToken = default) =>
+        CheckAsync(candidate, cancellationToken);
+}
+
+/// <summary>Who will see a piece of text, which decides how strict the filter is.</summary>
+public enum SafetyAudience
+{
+    /// <summary>Anyone, children included. The default.</summary>
+    Everyone = 0,
+
+    /// <summary>
+    /// The players of an adults-only party room. Mild swearing and innuendo pass. Slurs,
+    /// explicit sexual terms, self-harm and contact details stay blocked, and any mention
+    /// of a child is blocked as well.
+    /// </summary>
+    AdultParty = 1,
 }
 
 /// <summary>

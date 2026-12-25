@@ -1,0 +1,1809 @@
+[
+  {
+    "id": "party-plumber",
+    "title": "The Plumber Makes a House Call",
+    "body": [
+      { "type": "text", "text": "My pipes had been " },
+      {
+        "type": "blank",
+        "blank": {
+          "id": "b1",
+          "category": "adjective",
+          "categoryLabel": "ADJECTIVE",
+          "prompt": "Give me a describing word",
+          "subHint": "The state of the plumbing",
+          "sparkWords": ["gurgling", "neglected", "backed-up"]
+        }
+      },
+      { "type": "text", "text": " for weeks, so I finally called a professional. " },
+      {
+        "type": "blank",
+        "blank": {
+          "id": "b2",
+          "category": "name",
+          "categoryLabel": "NAME",
+          "prompt": "Give me a plumber's name",
+          "subHint": "The kind you would see on the side of a van",
+          "sparkWords": ["Big Rodney", "Dirk Wrench", "Sheila"]
+        }
+      },
+      { "type": "text", "text": " arrived in extremely tight " },
+      {
+        "type": "blank",
+        "blank": {
+          "id": "b3",
+          "category": "plural-noun",
+          "categoryLabel": "PLURAL NOUN",
+          "prompt": "Give me some clothing, more than one",
+          "subHint": "What the plumber was barely wearing",
+          "sparkWords": ["overalls", "leg warmers", "cargo shorts"]
+        }
+      },
+      { "type": "text", "text": " and asked, \"So where does it hurt?\" I pointed at the " },
+      {
+        "type": "blank",
+        "blank": {
+          "id": "b4",
+          "category": "noun",
+          "categoryLabel": "NOUN",
+          "prompt": "Name something in a kitchen",
+          "subHint": "The thing that needed attention",
+          "sparkWords": ["garbage disposal", "butter dish", "faucet"]
+        }
+      },
+      { "type": "text", "text": ". \"Oh, damn,\" the plumber whispered. \"I have only seen one this " },
+      {
+        "type": "blank",
+        "blank": {
+          "id": "b5",
+          "category": "adjective",
+          "categoryLabel": "ADJECTIVE",
+          "prompt": "Give me ANOTHER describing word",
+          "subHint": "How the damage looked up close",
+          "sparkWords": ["moist", "stubborn", "majestic"]
+        }
+      },
+      { "type": "text", "text": " before, and it took " },
+      {
+        "type": "blank",
+        "blank": {
+          "id": "b6",
+          "category": "number",
+          "categoryLabel": "NUMBER",
+          "prompt": "Give me a number",
+          "subHint": "How many people it took to fix",
+          "sparkWords": ["2", "11", "an entire village of 40"]
+        }
+      },
+      { "type": "text", "text": " of us to get it loose.\" Then, without breaking eye contact, they pulled out an enormous " },
+      {
+        "type": "blank",
+        "blank": {
+          "id": "b7",
+          "category": "noun",
+          "categoryLabel": "NOUN",
+          "prompt": "Name a tool or a gadget",
+          "subHint": "It came out of the tool bag",
+          "sparkWords": ["monkey wrench", "spatula", "leaf blower"]
+        }
+      },
+      { "type": "text", "text": " and began to " },
+      {
+        "type": "blank",
+        "blank": {
+          "id": "b8",
+          "category": "verb",
+          "categoryLabel": "VERB",
+          "prompt": "Give me an action word",
+          "subHint": "What a professional does to a pipe",
+          "sparkWords": ["jiggle", "tighten", "caress"]
+        }
+      },
+      { "type": "text", "text": " it. For the next hour, all the neighbors heard was \"" },
+      {
+        "type": "blank",
+        "blank": {
+          "id": "b9",
+          "category": "exclamation",
+          "categoryLabel": "EXCLAMATION",
+          "prompt": "What do you shout when something finally works?",
+          "subHint": "Loud enough for next door",
+          "sparkWords": ["Hallelujah!", "There she goes!", "Mind the tiles!"]
+        }
+      },
+      { "type": "text", "text": "\" The sink still leaks. I have booked another visit for " },
+      {
+        "type": "blank",
+        "blank": {
+          "id": "b10",
+          "category": "noun",
+          "categoryLabel": "NOUN",
+          "prompt": "Name a day, a holiday or an event",
+          "subHint": "When the plumber comes back",
+          "sparkWords": ["Tuesday", "Valentine's Day", "the solstice"]
+        }
+      },
+      { "type": "text", "text": "." }
+    ],
+    "tags": {
+      "familySafe": false,
+      "ageRating": "adults-only",
+      "themes": ["romance", "home"]
+    },
+    "wordBank": [
+      { "category": "adjective", "word": "gurgling" },
+      { "category": "adjective", "word": "moist" },
+      { "category": "adjective", "word": "stubborn" },
+      { "category": "adjective", "word": "throbbing" },
+      { "category": "adjective", "word": "well-oiled" },
+      { "category": "adjective", "word": "rusty" },
+      { "category": "name", "word": "Big Rodney" },
+      { "category": "name", "word": "Dirk Wrench" },
+      { "category": "name", "word": "Sheila" },
+      { "category": "name", "word": "Captain Caulk" },
+      { "category": "plural-noun", "word": "overalls" },
+      { "category": "plural-noun", "word": "leg warmers" },
+      { "category": "plural-noun", "word": "cargo shorts" },
+      { "category": "plural-noun", "word": "rubber gloves" },
+      { "category": "noun", "word": "faucet" },
+      { "category": "noun", "word": "butter dish" },
+      { "category": "noun", "word": "monkey wrench" },
+      { "category": "noun", "word": "leaf blower" },
+      { "category": "noun", "word": "Tuesday" },
+      { "category": "noun", "word": "Valentine's Day" },
+      { "category": "number", "word": "2" },
+      { "category": "number", "word": "11" },
+      { "category": "number", "word": "40" },
+      { "category": "number", "word": "69" },
+      { "category": "verb", "word": "jiggle" },
+      { "category": "verb", "word": "tighten" },
+      { "category": "verb", "word": "caress" },
+      { "category": "verb", "word": "plunge" },
+      { "category": "exclamation", "word": "Hallelujah!" },
+      { "category": "exclamation", "word": "There she goes!" },
+      { "category": "exclamation", "word": "Mind the tiles!" },
+      { "category": "exclamation", "word": "Oh, crap!" }
+    ]
+  },
+  {
+    "id": "party-walk-of-shame",
+    "title": "The Walk of Shame",
+    "body": [
+      { "type": "text", "text": "It is 7 a.m. I am walking home in last night's " },
+      {
+        "type": "blank",
+        "blank": {
+          "id": "b1",
+          "category": "noun",
+          "categoryLabel": "NOUN",
+          "prompt": "Name something you wear",
+          "subHint": "It looked better in the dark",
+          "sparkWords": ["sequin jumpsuit", "toga", "bathrobe"]
+        }
+      },
+      { "type": "text", "text": ", carrying one shoe and a " },
+      {
+        "type": "blank",
+        "blank": {
+          "id": "b2",
+          "category": "adjective",
+          "categoryLabel": "ADJECTIVE",
+          "prompt": "Give me a describing word",
+          "subHint": "Describes the thing you are carrying",
+          "sparkWords": ["half-eaten", "suspicious", "warm"]
+        }
+      },
+      { "type": "text", "text": " " },
+      {
+        "type": "blank",
+        "blank": {
+          "id": "b3",
+          "category": "noun",
+          "categoryLabel": "NOUN",
+          "prompt": "Name something you would find at a party",
+          "subHint": "You have no idea whose it is",
+          "sparkWords": ["disco ball", "cheese platter", "karaoke trophy"]
+        }
+      },
+      { "type": "text", "text": ". A jogger slows down, looks me over and says, \"" },
+      {
+        "type": "blank",
+        "blank": {
+          "id": "b4",
+          "category": "exclamation",
+          "categoryLabel": "EXCLAMATION",
+          "prompt": "What would you say to someone who clearly had a big night?",
+          "subHint": "From a total stranger",
+          "sparkWords": ["Good for you!", "Hell yeah!", "Oh, honey."]
+        }
+      },
+      { "type": "text", "text": "\" I have no regrets. I do have a phone number on my arm, though, and it belongs to " },
+      {
+        "type": "blank",
+        "blank": {
+          "id": "b5",
+          "category": "name",
+          "categoryLabel": "NAME",
+          "prompt": "Give me a name",
+          "subHint": "The mystery person from last night",
+          "sparkWords": ["Bartender Greg", "Someone's boss", "Lola"]
+        }
+      },
+      { "type": "text", "text": "." }
+    ],
+    "tags": {
+      "familySafe": false,
+      "ageRating": "adults-only",
+      "themes": ["nightlife", "quick"]
+    },
+    "wordBank": [
+      { "category": "noun", "word": "sequin jumpsuit" },
+      { "category": "noun", "word": "toga" },
+      { "category": "noun", "word": "bathrobe" },
+      { "category": "noun", "word": "disco ball" },
+      { "category": "noun", "word": "cheese platter" },
+      { "category": "noun", "word": "traffic cone" },
+      { "category": "adjective", "word": "half-eaten" },
+      { "category": "adjective", "word": "suspicious" },
+      { "category": "adjective", "word": "warm" },
+      { "category": "adjective", "word": "sticky" },
+      { "category": "adjective", "word": "borrowed" },
+      { "category": "exclamation", "word": "Good for you!" },
+      { "category": "exclamation", "word": "Hell yeah!" },
+      { "category": "exclamation", "word": "Oh, honey." },
+      { "category": "exclamation", "word": "Damn!" },
+      { "category": "name", "word": "Bartender Greg" },
+      { "category": "name", "word": "My dentist" },
+      { "category": "name", "word": "Lola" },
+      { "category": "name", "word": "The entire band" }
+    ]
+  },
+  {
+    "id": "party-hoa-hot-tub",
+    "title": "A Notice About the Hot Tub",
+    "body": [
+      { "type": "text", "text": "Dear residents. It has come to our attention that the community hot tub is being used for " },
+      {
+        "type": "blank",
+        "blank": {
+          "id": "b1",
+          "category": "verb",
+          "categoryLabel": "VERB",
+          "prompt": "Give me an activity, ending in -ing if you like",
+          "subHint": "What people are doing in there",
+          "sparkWords": ["canoodling", "making soup", "speed dating"]
+        }
+      },
+      { "type": "text", "text": ". On Friday night, " },
+      {
+        "type": "blank",
+        "blank": {
+          "id": "b2",
+          "category": "name",
+          "categoryLabel": "NAME",
+          "prompt": "Give me a neighbor's name",
+          "subHint": "The one with the loud wind chimes",
+          "sparkWords": ["Doreen from 4B", "Mr. Pemberton", "Chad"]
+        }
+      },
+      { "type": "text", "text": " was seen there wearing nothing but a " },
+      {
+        "type": "blank",
+        "blank": {
+          "id": "b3",
+          "category": "adjective",
+          "categoryLabel": "ADJECTIVE",
+          "prompt": "Give me a describing word",
+          "subHint": "Describes the only thing being worn",
+          "sparkWords": ["jaunty", "see-through", "festive"]
+        }
+      },
+      { "type": "text", "text": " " },
+      {
+        "type": "blank",
+        "blank": {
+          "id": "b4",
+          "category": "noun",
+          "categoryLabel": "NOUN",
+          "prompt": "Name something you put on your head",
+          "subHint": "The only thing being worn",
+          "sparkWords": ["shower cap", "sombrero", "lampshade"]
+        }
+      },
+      { "type": "text", "text": ", surrounded by " },
+      {
+        "type": "blank",
+        "blank": {
+          "id": "b5",
+          "category": "number",
+          "categoryLabel": "NUMBER",
+          "prompt": "Give me a number",
+          "subHint": "How many people were in the tub",
+          "sparkWords": ["3", "14", "far too many"]
+        }
+      },
+      { "type": "text", "text": " close friends. Swimwear is not optional. Neither is " },
+      {
+        "type": "blank",
+        "blank": {
+          "id": "b6",
+          "category": "noun",
+          "categoryLabel": "NOUN",
+          "prompt": "Name something people often forget",
+          "subHint": "A new hot tub rule",
+          "sparkWords": ["sunscreen", "a towel", "shame"]
+        }
+      },
+      { "type": "text", "text": ". We also remind you that the jets are for " },
+      {
+        "type": "blank",
+        "blank": {
+          "id": "b7",
+          "category": "plural-noun",
+          "categoryLabel": "PLURAL NOUN",
+          "prompt": "Name some body parts",
+          "subHint": "What the jets are officially for",
+          "sparkWords": ["sore shoulders", "feet", "lower backs"]
+        }
+      },
+      { "type": "text", "text": " ONLY, and that shouting \"" },
+      {
+        "type": "blank",
+        "blank": {
+          "id": "b8",
+          "category": "exclamation",
+          "categoryLabel": "EXCLAMATION",
+          "prompt": "What do you shout when you slide into hot water?",
+          "subHint": "It was heard three streets away",
+          "sparkWords": ["Oh, mama!", "Cannonball!", "Sweet mercy!"]
+        }
+      },
+      { "type": "text", "text": "\" after 10 p.m. violates section 6. The filter has been cleaned. We found " },
+      {
+        "type": "blank",
+        "blank": {
+          "id": "b9",
+          "category": "plural-noun",
+          "categoryLabel": "PLURAL NOUN",
+          "prompt": "Name some small objects, more than one",
+          "subHint": "What was in the filter",
+          "sparkWords": ["earrings", "olives", "business cards"]
+        }
+      },
+      { "type": "text", "text": ". We are not angry, just " },
+      {
+        "type": "blank",
+        "blank": {
+          "id": "b10",
+          "category": "adjective",
+          "categoryLabel": "ADJECTIVE",
+          "prompt": "Give me a feeling word",
+          "subHint": "How the committee really feels",
+          "sparkWords": ["disappointed", "curious", "jealous"]
+        }
+      },
+      { "type": "text", "text": ". Next meeting: " },
+      {
+        "type": "blank",
+        "blank": {
+          "id": "b11",
+          "category": "place",
+          "categoryLabel": "PLACE",
+          "prompt": "Name a place",
+          "subHint": "Where the residents will gather",
+          "sparkWords": ["the clubhouse", "the hot tub", "Doreen's garage"]
+        }
+      },
+      { "type": "text", "text": "." }
+    ],
+    "tags": {
+      "familySafe": false,
+      "ageRating": "adults-only",
+      "themes": ["neighbors", "letters"]
+    }
+  },
+  {
+    "id": "party-spicy-book-club",
+    "title": "The Duke's Enormous Secret",
+    "body": [
+      { "type": "text", "text": "This month the book club read \"The Duke's Enormous Secret.\" In chapter one, the duke strides into " },
+      {
+        "type": "blank",
+        "blank": {
+          "id": "b1",
+          "category": "place",
+          "categoryLabel": "PLACE",
+          "prompt": "Name a place",
+          "subHint": "Where the romance begins",
+          "sparkWords": ["the stables", "a drafty castle", "the gift shop"]
+        }
+      },
+      { "type": "text", "text": ", his " },
+      {
+        "type": "blank",
+        "blank": {
+          "id": "b2",
+          "category": "adjective",
+          "categoryLabel": "ADJECTIVE",
+          "prompt": "Give me a describing word",
+          "subHint": "Describes the duke's chest",
+          "sparkWords": ["heaving", "oiled", "surprisingly hairy"]
+        }
+      },
+      { "type": "text", "text": " chest gleaming like a " },
+      {
+        "type": "blank",
+        "blank": {
+          "id": "b3",
+          "category": "noun",
+          "categoryLabel": "NOUN",
+          "prompt": "Name something shiny",
+          "subHint": "What his chest looks like",
+          "sparkWords": ["glazed ham", "new toaster", "bowling ball"]
+        }
+      },
+      { "type": "text", "text": ". \"I have waited " },
+      {
+        "type": "blank",
+        "blank": {
+          "id": "b4",
+          "category": "number",
+          "categoryLabel": "NUMBER",
+          "prompt": "Give me a number",
+          "subHint": "How many years he has waited",
+          "sparkWords": ["7", "100", "2 and a half"]
+        }
+      },
+      { "type": "text", "text": " years to show you my " },
+      {
+        "type": "blank",
+        "blank": {
+          "id": "b5",
+          "category": "noun",
+          "categoryLabel": "NOUN",
+          "prompt": "Name something you would keep hidden",
+          "subHint": "The duke's enormous secret",
+          "sparkWords": ["stamp collection", "sword", "wine cellar"]
+        }
+      },
+      { "type": "text", "text": ",\" he growls. Lady " },
+      {
+        "type": "blank",
+        "blank": {
+          "id": "b6",
+          "category": "name",
+          "categoryLabel": "NAME",
+          "prompt": "Give me a fancy name",
+          "subHint": "Our heroine",
+          "sparkWords": ["Penelope", "Bosomworth", "Gwendolyn"]
+        }
+      },
+      { "type": "text", "text": " drops her " },
+      {
+        "type": "blank",
+        "blank": {
+          "id": "b7",
+          "category": "plural-noun",
+          "categoryLabel": "PLURAL NOUN",
+          "prompt": "Name some things you could drop, more than one",
+          "subHint": "What slips from her hands",
+          "sparkWords": ["opera glasses", "petticoats", "biscuits"]
+        }
+      },
+      { "type": "text", "text": ". \"" },
+      {
+        "type": "blank",
+        "blank": {
+          "id": "b8",
+          "category": "exclamation",
+          "categoryLabel": "EXCLAMATION",
+          "prompt": "What would you gasp if you were very impressed?",
+          "subHint": "She says it breathlessly",
+          "sparkWords": ["Good heavens!", "Is that legal?", "Damn, Duke!"]
+        }
+      },
+      { "type": "text", "text": "\" she gasps. Then he takes her firmly by the " },
+      {
+        "type": "blank",
+        "blank": {
+          "id": "b9",
+          "category": "noun",
+          "categoryLabel": "NOUN",
+          "prompt": "Name a body part",
+          "subHint": "Where he takes hold of her",
+          "sparkWords": ["elbow", "earlobe", "waist"]
+        }
+      },
+      { "type": "text", "text": " and they " },
+      {
+        "type": "blank",
+        "blank": {
+          "id": "b10",
+          "category": "verb",
+          "categoryLabel": "VERB",
+          "prompt": "Give me an action word",
+          "subHint": "What they do until sunrise",
+          "sparkWords": ["waltz", "wrestle", "argue"]
+        }
+      },
+      { "type": "text", "text": " until dawn. Four stars. We had to open a window and a third bottle of " },
+      {
+        "type": "blank",
+        "blank": {
+          "id": "b11",
+          "category": "noun",
+          "categoryLabel": "NOUN",
+          "prompt": "Name a drink",
+          "subHint": "What the book club was drinking",
+          "sparkWords": ["merlot", "gin", "cough syrup"]
+        }
+      },
+      { "type": "text", "text": "." }
+    ],
+    "tags": {
+      "familySafe": false,
+      "ageRating": "adults-only",
+      "themes": ["romance", "books"]
+    },
+    "wordBank": [
+      { "category": "place", "word": "the stables" },
+      { "category": "place", "word": "a drafty castle" },
+      { "category": "place", "word": "the gift shop" },
+      { "category": "place", "word": "the pantry" },
+      { "category": "adjective", "word": "heaving" },
+      { "category": "adjective", "word": "oiled" },
+      { "category": "adjective", "word": "smoldering" },
+      { "category": "adjective", "word": "surprisingly hairy" },
+      { "category": "noun", "word": "glazed ham" },
+      { "category": "noun", "word": "sword" },
+      { "category": "noun", "word": "wine cellar" },
+      { "category": "noun", "word": "elbow" },
+      { "category": "noun", "word": "earlobe" },
+      { "category": "noun", "word": "merlot" },
+      { "category": "noun", "word": "gin" },
+      { "category": "noun", "word": "riding crop" },
+      { "category": "number", "word": "7" },
+      { "category": "number", "word": "100" },
+      { "category": "number", "word": "69" },
+      { "category": "name", "word": "Penelope" },
+      { "category": "name", "word": "Bosomworth" },
+      { "category": "name", "word": "Gwendolyn" },
+      { "category": "plural-noun", "word": "petticoats" },
+      { "category": "plural-noun", "word": "opera glasses" },
+      { "category": "plural-noun", "word": "biscuits" },
+      { "category": "exclamation", "word": "Good heavens!" },
+      { "category": "exclamation", "word": "Is that legal?" },
+      { "category": "exclamation", "word": "Damn, Duke!" },
+      { "category": "verb", "word": "waltz" },
+      { "category": "verb", "word": "wrestle" },
+      { "category": "verb", "word": "smolder" }
+    ]
+  },
+  {
+    "id": "party-couples-massage",
+    "title": "The Couples Massage",
+    "body": [
+      { "type": "text", "text": "For our anniversary we booked a couples massage at " },
+      {
+        "type": "blank",
+        "blank": {
+          "id": "b1",
+          "category": "place",
+          "categoryLabel": "PLACE",
+          "prompt": "Name a place",
+          "subHint": "Where the spa turned out to be",
+          "sparkWords": ["a strip mall", "the airport", "my cousin's garage"]
+        }
+      },
+      { "type": "text", "text": ". The room smelled of " },
+      {
+        "type": "blank",
+        "blank": {
+          "id": "b2",
+          "category": "noun",
+          "categoryLabel": "NOUN",
+          "prompt": "Name something with a strong smell",
+          "subHint": "It was supposed to be lavender",
+          "sparkWords": ["lavender", "fried chicken", "regret"]
+        }
+      },
+      { "type": "text", "text": ". My masseur, " },
+      {
+        "type": "blank",
+        "blank": {
+          "id": "b3",
+          "category": "name",
+          "categoryLabel": "NAME",
+          "prompt": "Give me a name",
+          "subHint": "Hands like oven mitts",
+          "sparkWords": ["Sven", "Tiny", "Magnus"]
+        }
+      },
+      { "type": "text", "text": ", warmed up the oil and asked how much pressure I like. I panicked and said, \"" },
+      {
+        "type": "blank",
+        "blank": {
+          "id": "b4",
+          "category": "exclamation",
+          "categoryLabel": "EXCLAMATION",
+          "prompt": "What do you blurt out under pressure?",
+          "subHint": "Too loud for a spa",
+          "sparkWords": ["Harder!", "Surprise me!", "Yes, chef!"]
+        }
+      },
+      { "type": "text", "text": "\" He found a knot in my " },
+      {
+        "type": "blank",
+        "blank": {
+          "id": "b5",
+          "category": "noun",
+          "categoryLabel": "NOUN",
+          "prompt": "Name a body part",
+          "subHint": "Where the knot was",
+          "sparkWords": ["lower back", "left cheek", "ego"]
+        }
+      },
+      { "type": "text", "text": " so " },
+      {
+        "type": "blank",
+        "blank": {
+          "id": "b6",
+          "category": "adjective",
+          "categoryLabel": "ADJECTIVE",
+          "prompt": "Give me a describing word",
+          "subHint": "Describes the knot",
+          "sparkWords": ["stubborn", "legendary", "tender"]
+        }
+      },
+      { "type": "text", "text": " that he called in his manager." }
+    ],
+    "tags": {
+      "familySafe": false,
+      "ageRating": "adults-only",
+      "themes": ["spa", "quick"]
+    }
+  },
+  {
+    "id": "party-safe-word",
+    "title": "We Need a Safe Word",
+    "body": [
+      { "type": "text", "text": "The magazine said every couple needs a safe word, so we picked \"" },
+      {
+        "type": "blank",
+        "blank": {
+          "id": "b1",
+          "category": "noun",
+          "categoryLabel": "NOUN",
+          "prompt": "Name a random object",
+          "subHint": "The official safe word",
+          "sparkWords": ["pineapple", "spreadsheet", "walrus"]
+        }
+      },
+      { "type": "text", "text": ".\" It seemed perfect, until date night at " },
+      {
+        "type": "blank",
+        "blank": {
+          "id": "b2",
+          "category": "place",
+          "categoryLabel": "PLACE",
+          "prompt": "Name a place",
+          "subHint": "Where date night happened",
+          "sparkWords": ["a furniture store", "my mother's condo", "the casino buffet"]
+        }
+      },
+      { "type": "text", "text": ". I was wearing my " },
+      {
+        "type": "blank",
+        "blank": {
+          "id": "b3",
+          "category": "adjective",
+          "categoryLabel": "ADJECTIVE",
+          "prompt": "Give me a describing word",
+          "subHint": "Describes your most daring outfit",
+          "sparkWords": ["scandalous", "itchy", "leather"]
+        }
+      },
+      { "type": "text", "text": " " },
+      {
+        "type": "blank",
+        "blank": {
+          "id": "b4",
+          "category": "noun",
+          "categoryLabel": "NOUN",
+          "prompt": "Name something you wear",
+          "subHint": "Your most daring outfit",
+          "sparkWords": ["cape", "girdle", "cowboy hat"]
+        }
+      },
+      { "type": "text", "text": ", things were heating up, and somebody dropped a " },
+      {
+        "type": "blank",
+        "blank": {
+          "id": "b5",
+          "category": "noun",
+          "categoryLabel": "NOUN",
+          "prompt": "Name something heavy",
+          "subHint": "It landed on a toe",
+          "sparkWords": ["waffle iron", "trombone", "Dutch oven"]
+        }
+      },
+      { "type": "text", "text": ". Forgetting everything, I screamed \"" },
+      {
+        "type": "blank",
+        "blank": {
+          "id": "b6",
+          "category": "exclamation",
+          "categoryLabel": "EXCLAMATION",
+          "prompt": "What do you yell when you stub your toe?",
+          "subHint": "Definitely not the safe word",
+          "sparkWords": ["Son of a biscuit!", "Holy crap!", "My good foot!"]
+        }
+      },
+      { "type": "text", "text": "\" The waiter still brings us extra napkins." }
+    ],
+    "tags": {
+      "familySafe": false,
+      "ageRating": "adults-only",
+      "themes": ["romance", "quick"]
+    }
+  },
+  {
+    "id": "party-office-retreat",
+    "title": "Skinny-Dipping at the Office Retreat",
+    "body": [
+      { "type": "text", "text": "The invitation said \"team building at " },
+      {
+        "type": "blank",
+        "blank": {
+          "id": "b1",
+          "category": "place",
+          "categoryLabel": "PLACE",
+          "prompt": "Name a place",
+          "subHint": "Where the retreat was held",
+          "sparkWords": ["the lake", "a budget lodge", "Kevin's timeshare"]
+        }
+      },
+      { "type": "text", "text": ".\" By midnight, " },
+      {
+        "type": "blank",
+        "blank": {
+          "id": "b2",
+          "category": "name",
+          "categoryLabel": "NAME",
+          "prompt": "Give me a coworker's name",
+          "subHint": "The one from accounting",
+          "sparkWords": ["Linda", "Kevin", "Nigel"]
+        }
+      },
+      { "type": "text", "text": " had finished " },
+      {
+        "type": "blank",
+        "blank": {
+          "id": "b3",
+          "category": "number",
+          "categoryLabel": "NUMBER",
+          "prompt": "Give me a number",
+          "subHint": "How many drinks that was",
+          "sparkWords": ["4", "9", "12"]
+        }
+      },
+      { "type": "text", "text": " margaritas and announced, \"Last one in the water is a " },
+      {
+        "type": "blank",
+        "blank": {
+          "id": "b4",
+          "category": "noun",
+          "categoryLabel": "NOUN",
+          "prompt": "Name something nobody wants to be",
+          "subHint": "The insult of the night",
+          "sparkWords": ["wet blanket", "fax machine", "middle manager"]
+        }
+      },
+      { "type": "text", "text": "!\" Off came the " },
+      {
+        "type": "blank",
+        "blank": {
+          "id": "b5",
+          "category": "plural-noun",
+          "categoryLabel": "PLURAL NOUN",
+          "prompt": "Name some clothing, more than one",
+          "subHint": "What everyone took off",
+          "sparkWords": ["khakis", "lanyards", "sensible shoes"]
+        }
+      },
+      { "type": "text", "text": ". The whole sales team was in the lake, wearing only their " },
+      {
+        "type": "blank",
+        "blank": {
+          "id": "b6",
+          "category": "adjective",
+          "categoryLabel": "ADJECTIVE",
+          "prompt": "Give me a describing word",
+          "subHint": "Describes the look on their faces",
+          "sparkWords": ["smug", "goose-bumped", "professional"]
+        }
+      },
+      { "type": "text", "text": " smiles. Then the CEO's flashlight came on. \"" },
+      {
+        "type": "blank",
+        "blank": {
+          "id": "b7",
+          "category": "exclamation",
+          "categoryLabel": "EXCLAMATION",
+          "prompt": "What does a boss shout when they catch you?",
+          "subHint": "The CEO, holding a flashlight",
+          "sparkWords": ["What the hell?", "My office, now!", "Is it cold?"]
+        }
+      },
+      { "type": "text", "text": "\" Nobody moved. Someone tried to hide behind a " },
+      {
+        "type": "blank",
+        "blank": {
+          "id": "b8",
+          "category": "noun",
+          "categoryLabel": "NOUN",
+          "prompt": "Name something small",
+          "subHint": "It did not cover much",
+          "sparkWords": ["lily pad", "clipboard", "rubber duck"]
+        }
+      },
+      { "type": "text", "text": ". On Monday we each received a towel and a " },
+      {
+        "type": "blank",
+        "blank": {
+          "id": "b9",
+          "category": "adjective",
+          "categoryLabel": "ADJECTIVE",
+          "prompt": "Give me ANOTHER describing word",
+          "subHint": "Describes the email from HR",
+          "sparkWords": ["stern", "laminated", "oddly flirty"]
+        }
+      },
+      { "type": "text", "text": " email from HR." }
+    ],
+    "tags": {
+      "familySafe": false,
+      "ageRating": "adults-only",
+      "themes": ["office", "outdoors"]
+    },
+    "wordBank": [
+      { "category": "place", "word": "the lake" },
+      { "category": "place", "word": "a budget lodge" },
+      { "category": "place", "word": "Kevin's timeshare" },
+      { "category": "name", "word": "Linda from accounting" },
+      { "category": "name", "word": "Kevin" },
+      { "category": "name", "word": "The Regional Manager" },
+      { "category": "number", "word": "4" },
+      { "category": "number", "word": "9" },
+      { "category": "number", "word": "12" },
+      { "category": "number", "word": "69" },
+      { "category": "noun", "word": "wet blanket" },
+      { "category": "noun", "word": "fax machine" },
+      { "category": "noun", "word": "lily pad" },
+      { "category": "noun", "word": "clipboard" },
+      { "category": "noun", "word": "rubber duck" },
+      { "category": "plural-noun", "word": "khakis" },
+      { "category": "plural-noun", "word": "lanyards" },
+      { "category": "plural-noun", "word": "sensible shoes" },
+      { "category": "plural-noun", "word": "Spanx" },
+      { "category": "adjective", "word": "smug" },
+      { "category": "adjective", "word": "goose-bumped" },
+      { "category": "adjective", "word": "professional" },
+      { "category": "adjective", "word": "stern" },
+      { "category": "adjective", "word": "oddly flirty" },
+      { "category": "exclamation", "word": "What the hell?" },
+      { "category": "exclamation", "word": "My office, now!" },
+      { "category": "exclamation", "word": "Is it cold?" }
+    ]
+  },
+  {
+    "id": "party-best-man",
+    "title": "The Best Man Has Had a Few",
+    "body": [
+      { "type": "text", "text": "Good evening. For those who do not know me, I am " },
+      {
+        "type": "blank",
+        "blank": {
+          "id": "b1",
+          "category": "name",
+          "categoryLabel": "NAME",
+          "prompt": "Give me a name",
+          "subHint": "The best man, swaying slightly",
+          "sparkWords": ["Uncle Randy", "DJ Kyle", "Big Steve"]
+        }
+      },
+      { "type": "text", "text": ", and I have had " },
+      {
+        "type": "blank",
+        "blank": {
+          "id": "b2",
+          "category": "number",
+          "categoryLabel": "NUMBER",
+          "prompt": "Give me a number",
+          "subHint": "How many glasses of champagne",
+          "sparkWords": ["3", "8", "22"]
+        }
+      },
+      { "type": "text", "text": " glasses of champagne. I have known the groom since we were both arrested in " },
+      {
+        "type": "blank",
+        "blank": {
+          "id": "b3",
+          "category": "place",
+          "categoryLabel": "PLACE",
+          "prompt": "Name a place",
+          "subHint": "Where it all went wrong",
+          "sparkWords": ["Reno", "a garden center", "international waters"]
+        }
+      },
+      { "type": "text", "text": " for public " },
+      {
+        "type": "blank",
+        "blank": {
+          "id": "b4",
+          "category": "verb",
+          "categoryLabel": "VERB",
+          "prompt": "Give me an action word ending in -ing",
+          "subHint": "What they were arrested for",
+          "sparkWords": ["streaking", "yodeling", "canoodling"]
+        }
+      },
+      { "type": "text", "text": ". He told me he would never settle down. Then he met someone with a " },
+      {
+        "type": "blank",
+        "blank": {
+          "id": "b5",
+          "category": "adjective",
+          "categoryLabel": "ADJECTIVE",
+          "prompt": "Give me a describing word",
+          "subHint": "Describes the lucky spouse",
+          "sparkWords": ["filthy", "contagious", "magnificent"]
+        }
+      },
+      { "type": "text", "text": " laugh and an even better " },
+      {
+        "type": "blank",
+        "blank": {
+          "id": "b6",
+          "category": "noun",
+          "categoryLabel": "NOUN",
+          "prompt": "Name something you admire about a person",
+          "subHint": "What really sealed the deal",
+          "sparkWords": ["credit score", "backside", "casserole"]
+        }
+      },
+      { "type": "text", "text": ". On their first date he spilled " },
+      {
+        "type": "blank",
+        "blank": {
+          "id": "b7",
+          "category": "noun",
+          "categoryLabel": "NOUN",
+          "prompt": "Name something messy",
+          "subHint": "It went everywhere",
+          "sparkWords": ["gravy", "red wine", "hot fudge"]
+        }
+      },
+      { "type": "text", "text": " down his pants, and she said, \"" },
+      {
+        "type": "blank",
+        "blank": {
+          "id": "b8",
+          "category": "exclamation",
+          "categoryLabel": "EXCLAMATION",
+          "prompt": "What would you say to rescue a disaster of a date?",
+          "subHint": "The moment he fell in love",
+          "sparkWords": ["Allow me!", "Leave it on!", "Well, damn!"]
+        }
+      },
+      { "type": "text", "text": "\" That is love, folks. My advice for tonight: stay hydrated, stretch your " },
+      {
+        "type": "blank",
+        "blank": {
+          "id": "b9",
+          "category": "plural-noun",
+          "categoryLabel": "PLURAL NOUN",
+          "prompt": "Name some body parts",
+          "subHint": "Important on a wedding night",
+          "sparkWords": ["hamstrings", "hips", "thumbs"]
+        }
+      },
+      { "type": "text", "text": ", and never go to bed " },
+      {
+        "type": "blank",
+        "blank": {
+          "id": "b10",
+          "category": "adjective",
+          "categoryLabel": "ADJECTIVE",
+          "prompt": "Give me ANOTHER describing word",
+          "subHint": "How you should never go to bed",
+          "sparkWords": ["angry", "sober", "in socks"]
+        }
+      },
+      { "type": "text", "text": ". Please raise your " },
+      {
+        "type": "blank",
+        "blank": {
+          "id": "b11",
+          "category": "plural-noun",
+          "categoryLabel": "PLURAL NOUN",
+          "prompt": "Name some things you can lift, more than one",
+          "subHint": "What the guests are raising",
+          "sparkWords": ["glasses", "eyebrows", "hemlines"]
+        }
+      },
+      { "type": "text", "text": " to the happy couple, and somebody please help me find my " },
+      {
+        "type": "blank",
+        "blank": {
+          "id": "b12",
+          "category": "noun",
+          "categoryLabel": "NOUN",
+          "prompt": "Name something you could lose at a wedding",
+          "subHint": "Last seen near the buffet",
+          "sparkWords": ["trousers", "dignity", "other shoe"]
+        }
+      },
+      { "type": "text", "text": "." }
+    ],
+    "tags": {
+      "familySafe": false,
+      "ageRating": "adults-only",
+      "themes": ["weddings", "speeches"]
+    },
+    "wordBank": [
+      { "category": "name", "word": "Uncle Randy" },
+      { "category": "name", "word": "DJ Kyle" },
+      { "category": "name", "word": "Big Steve" },
+      { "category": "number", "word": "3" },
+      { "category": "number", "word": "8" },
+      { "category": "number", "word": "22" },
+      { "category": "place", "word": "Reno" },
+      { "category": "place", "word": "a garden center" },
+      { "category": "place", "word": "international waters" },
+      { "category": "verb", "word": "streaking" },
+      { "category": "verb", "word": "yodeling" },
+      { "category": "verb", "word": "canoodling" },
+      { "category": "verb", "word": "twerking" },
+      { "category": "adjective", "word": "filthy" },
+      { "category": "adjective", "word": "contagious" },
+      { "category": "adjective", "word": "magnificent" },
+      { "category": "adjective", "word": "sober" },
+      { "category": "adjective", "word": "tipsy" },
+      { "category": "noun", "word": "backside" },
+      { "category": "noun", "word": "credit score" },
+      { "category": "noun", "word": "casserole" },
+      { "category": "noun", "word": "gravy" },
+      { "category": "noun", "word": "trousers" },
+      { "category": "noun", "word": "dignity" },
+      { "category": "noun", "word": "hot fudge" },
+      { "category": "exclamation", "word": "Allow me!" },
+      { "category": "exclamation", "word": "Leave it on!" },
+      { "category": "exclamation", "word": "Well, damn!" },
+      { "category": "plural-noun", "word": "hamstrings" },
+      { "category": "plural-noun", "word": "hips" },
+      { "category": "plural-noun", "word": "eyebrows" },
+      { "category": "plural-noun", "word": "hemlines" },
+      { "category": "plural-noun", "word": "glasses" }
+    ]
+  },
+  {
+    "id": "party-ex-voicemail",
+    "title": "Voicemail to My Ex, 2:14 a.m.",
+    "body": [
+      { "type": "text", "text": "Hey. It is me. I am not drunk, I am just " },
+      {
+        "type": "blank",
+        "blank": {
+          "id": "b1",
+          "category": "adjective",
+          "categoryLabel": "ADJECTIVE",
+          "prompt": "Give me a describing word",
+          "subHint": "How the caller claims to feel",
+          "sparkWords": ["hydrated", "emotional", "very bendy"]
+        }
+      },
+      { "type": "text", "text": ". I was looking at your old " },
+      {
+        "type": "blank",
+        "blank": {
+          "id": "b2",
+          "category": "noun",
+          "categoryLabel": "NOUN",
+          "prompt": "Name something an ex leaves behind",
+          "subHint": "The caller still sleeps with it",
+          "sparkWords": ["hoodie", "toothbrush", "kayak"]
+        }
+      },
+      { "type": "text", "text": " and I started to " },
+      {
+        "type": "blank",
+        "blank": {
+          "id": "b3",
+          "category": "verb",
+          "categoryLabel": "VERB",
+          "prompt": "Give me an action word",
+          "subHint": "What the caller did next",
+          "sparkWords": ["sob", "sniff it", "slow dance"]
+        }
+      },
+      { "type": "text", "text": ". I am totally over you. I have a date tomorrow with " },
+      {
+        "type": "blank",
+        "blank": {
+          "id": "b4",
+          "category": "name",
+          "categoryLabel": "NAME",
+          "prompt": "Give me a name",
+          "subHint": "The rebound",
+          "sparkWords": ["a firefighter named Blaze", "Professor Muscles", "your cousin"]
+        }
+      },
+      { "type": "text", "text": ", who can bench-press a " },
+      {
+        "type": "blank",
+        "blank": {
+          "id": "b5",
+          "category": "noun",
+          "categoryLabel": "NOUN",
+          "prompt": "Name something very heavy",
+          "subHint": "Impressive, honestly",
+          "sparkWords": ["jet ski", "vending machine", "pony"]
+        }
+      },
+      { "type": "text", "text": ". So there. Anyway, I miss your " },
+      {
+        "type": "blank",
+        "blank": {
+          "id": "b6",
+          "category": "noun",
+          "categoryLabel": "NOUN",
+          "prompt": "Name something you would miss about a person",
+          "subHint": "The caller did not mean to say this out loud",
+          "sparkWords": ["cooking", "butt", "streaming password"]
+        }
+      },
+      { "type": "text", "text": ". Crap. How do I delete this?" }
+    ],
+    "tags": {
+      "familySafe": false,
+      "ageRating": "adults-only",
+      "themes": ["breakups", "quick"]
+    }
+  },
+  {
+    "id": "party-naked-yoga",
+    "title": "My First Naked Yoga Class",
+    "body": [
+      { "type": "text", "text": "I thought the flyer said \"" },
+      {
+        "type": "blank",
+        "blank": {
+          "id": "b1",
+          "category": "adjective",
+          "categoryLabel": "ADJECTIVE",
+          "prompt": "Give me a describing word",
+          "subHint": "What the flyer seemed to say",
+          "sparkWords": ["baked", "advanced", "Baltic"]
+        }
+      },
+      { "type": "text", "text": " yoga.\" It did not. Everyone was already undressed and doing a pose called the " },
+      {
+        "type": "blank",
+        "blank": {
+          "id": "b2",
+          "category": "adjective",
+          "categoryLabel": "ADJECTIVE",
+          "prompt": "Give me ANOTHER describing word",
+          "subHint": "Describes the animal in the pose",
+          "sparkWords": ["Startled", "Weeping", "Generous"]
+        }
+      },
+      { "type": "text", "text": " " },
+      {
+        "type": "blank",
+        "blank": {
+          "id": "b3",
+          "category": "noun",
+          "categoryLabel": "NOUN",
+          "prompt": "Name an animal",
+          "subHint": "The name of the yoga pose",
+          "sparkWords": ["Flamingo", "Walrus", "Mountain Goat"]
+        }
+      },
+      { "type": "text", "text": ". The teacher, " },
+      {
+        "type": "blank",
+        "blank": {
+          "id": "b4",
+          "category": "name",
+          "categoryLabel": "NAME",
+          "prompt": "Give me a name",
+          "subHint": "Very calm and very tanned",
+          "sparkWords": ["Moonbeam", "Gary", "River"]
+        }
+      },
+      { "type": "text", "text": ", told me to relax my " },
+      {
+        "type": "blank",
+        "blank": {
+          "id": "b5",
+          "category": "noun",
+          "categoryLabel": "NOUN",
+          "prompt": "Name a body part",
+          "subHint": "It was not relaxed at all",
+          "sparkWords": ["pelvic floor", "jaw", "third eye"]
+        }
+      },
+      { "type": "text", "text": " and breathe through my " },
+      {
+        "type": "blank",
+        "blank": {
+          "id": "b6",
+          "category": "noun",
+          "categoryLabel": "NOUN",
+          "prompt": "Name ANOTHER body part",
+          "subHint": "An unusual place to breathe through",
+          "sparkWords": ["nose", "belly button", "chakras"]
+        }
+      },
+      { "type": "text", "text": ". I bent over. Behind me a voice said, \"" },
+      {
+        "type": "blank",
+        "blank": {
+          "id": "b7",
+          "category": "exclamation",
+          "categoryLabel": "EXCLAMATION",
+          "prompt": "What would you say if you saw something you could never unsee?",
+          "subHint": "From the back row",
+          "sparkWords": ["Namaste!", "Good Lord!", "Nice tattoo!"]
+        }
+      },
+      { "type": "text", "text": "\" There are " },
+      {
+        "type": "blank",
+        "blank": {
+          "id": "b8",
+          "category": "number",
+          "categoryLabel": "NUMBER",
+          "prompt": "Give me a number",
+          "subHint": "How many mirrors were in the room",
+          "sparkWords": ["6", "30", "1,000"]
+        }
+      },
+      { "type": "text", "text": " mirrors in that room. I have signed up for " },
+      {
+        "type": "blank",
+        "blank": {
+          "id": "b9",
+          "category": "noun",
+          "categoryLabel": "NOUN",
+          "prompt": "Name something you sign up for",
+          "subHint": "You are hooked now",
+          "sparkWords": ["a year", "the advanced course", "therapy"]
+        }
+      },
+      { "type": "text", "text": "." }
+    ],
+    "tags": {
+      "familySafe": false,
+      "ageRating": "adults-only",
+      "themes": ["wellness", "fitness"]
+    }
+  },
+  {
+    "id": "party-brown-package",
+    "title": "A Package in Plain Brown Wrapping",
+    "body": [
+      { "type": "text", "text": "The box on my doorstep was " },
+      {
+        "type": "blank",
+        "blank": {
+          "id": "b1",
+          "category": "adjective",
+          "categoryLabel": "ADJECTIVE",
+          "prompt": "Give me a describing word",
+          "subHint": "Describes a mysterious package",
+          "sparkWords": ["discreet", "humming", "enormous"]
+        }
+      },
+      { "type": "text", "text": ", and it was addressed to " },
+      {
+        "type": "blank",
+        "blank": {
+          "id": "b2",
+          "category": "name",
+          "categoryLabel": "NAME",
+          "prompt": "Give me a neighbor's name",
+          "subHint": "The quiet one across the hall",
+          "sparkWords": ["Mrs. Finkelstein", "Pastor Dave", "Quiet Todd"]
+        }
+      },
+      { "type": "text", "text": ". I only shook it a little. It began to " },
+      {
+        "type": "blank",
+        "blank": {
+          "id": "b3",
+          "category": "verb",
+          "categoryLabel": "VERB",
+          "prompt": "Give me an action word",
+          "subHint": "What the package did all by itself",
+          "sparkWords": ["vibrate", "purr", "hiss"]
+        }
+      },
+      { "type": "text", "text": ". When I handed it over, my neighbor winked and said, \"It is just a " },
+      {
+        "type": "blank",
+        "blank": {
+          "id": "b4",
+          "category": "noun",
+          "categoryLabel": "NOUN",
+          "prompt": "Name a household appliance",
+          "subHint": "A likely story",
+          "sparkWords": ["foot massager", "milk frother", "leaf blower"]
+        }
+      },
+      { "type": "text", "text": ".\" Sure it is. That night the lights in the building dimmed " },
+      {
+        "type": "blank",
+        "blank": {
+          "id": "b5",
+          "category": "number",
+          "categoryLabel": "NUMBER",
+          "prompt": "Give me a number",
+          "subHint": "How many times the lights flickered",
+          "sparkWords": ["2", "17", "69"]
+        }
+      },
+      { "type": "text", "text": " times, and through the wall I heard, \"" },
+      {
+        "type": "blank",
+        "blank": {
+          "id": "b6",
+          "category": "exclamation",
+          "categoryLabel": "EXCLAMATION",
+          "prompt": "What do you shout when a gadget works better than you hoped?",
+          "subHint": "Straight through the wall",
+          "sparkWords": ["Worth every penny!", "Hot damn!", "It has SPEEDS?"]
+        }
+      },
+      { "type": "text", "text": "\"" }
+    ],
+    "tags": {
+      "familySafe": false,
+      "ageRating": "adults-only",
+      "themes": ["neighbors", "quick"]
+    },
+    "wordBank": [
+      { "category": "adjective", "word": "discreet" },
+      { "category": "adjective", "word": "humming" },
+      { "category": "adjective", "word": "enormous" },
+      { "category": "adjective", "word": "battery-powered" },
+      { "category": "name", "word": "Mrs. Finkelstein" },
+      { "category": "name", "word": "Pastor Dave" },
+      { "category": "name", "word": "Quiet Todd" },
+      { "category": "verb", "word": "vibrate" },
+      { "category": "verb", "word": "purr" },
+      { "category": "verb", "word": "hiss" },
+      { "category": "verb", "word": "wiggle" },
+      { "category": "noun", "word": "foot massager" },
+      { "category": "noun", "word": "milk frother" },
+      { "category": "noun", "word": "leaf blower" },
+      { "category": "noun", "word": "rolling pin" },
+      { "category": "number", "word": "2" },
+      { "category": "number", "word": "17" },
+      { "category": "number", "word": "69" },
+      { "category": "exclamation", "word": "Worth every penny!" },
+      { "category": "exclamation", "word": "Hot damn!" },
+      { "category": "exclamation", "word": "It has SPEEDS?" }
+    ]
+  },
+  {
+    "id": "party-farmers-market",
+    "title": "Flirting at the Farmers Market",
+    "body": [
+      { "type": "text", "text": "I only went for tomatoes. Then I saw the " },
+      {
+        "type": "blank",
+        "blank": {
+          "id": "b1",
+          "category": "adjective",
+          "categoryLabel": "ADJECTIVE",
+          "prompt": "Give me a describing word",
+          "subHint": "Describes the farmer",
+          "sparkWords": ["rugged", "sunburned", "glistening"]
+        }
+      },
+      { "type": "text", "text": " farmer behind the " },
+      {
+        "type": "blank",
+        "blank": {
+          "id": "b2",
+          "category": "plural-noun",
+          "categoryLabel": "PLURAL NOUN",
+          "prompt": "Name a kind of fruit or vegetable, more than one",
+          "subHint": "What the farmer was selling",
+          "sparkWords": ["melons", "zucchinis", "turnips"]
+        }
+      },
+      { "type": "text", "text": ". \"Go ahead,\" the farmer said. \"Give them a " },
+      {
+        "type": "blank",
+        "blank": {
+          "id": "b3",
+          "category": "noun",
+          "categoryLabel": "NOUN",
+          "prompt": "Name something you do with your hands",
+          "subHint": "What you were invited to give them",
+          "sparkWords": ["squeeze", "gentle tap", "firm handshake"]
+        }
+      },
+      { "type": "text", "text": ".\" I blushed and asked whether they were always this " },
+      {
+        "type": "blank",
+        "blank": {
+          "id": "b4",
+          "category": "adjective",
+          "categoryLabel": "ADJECTIVE",
+          "prompt": "Give me ANOTHER describing word",
+          "subHint": "How the produce felt",
+          "sparkWords": ["firm", "ripe", "girthy"]
+        }
+      },
+      { "type": "text", "text": ". \"Only in " },
+      {
+        "type": "blank",
+        "blank": {
+          "id": "b5",
+          "category": "place",
+          "categoryLabel": "PLACE",
+          "prompt": "Name a place",
+          "subHint": "Where they grow best",
+          "sparkWords": ["Tuscany", "the greenhouse", "the back of my truck"]
+        }
+      },
+      { "type": "text", "text": ",\" came the reply. We stood there and began to " },
+      {
+        "type": "blank",
+        "blank": {
+          "id": "b6",
+          "category": "verb",
+          "categoryLabel": "VERB",
+          "prompt": "Give me an action word",
+          "subHint": "What you do when you are smitten",
+          "sparkWords": ["sweat", "giggle", "haggle"]
+        }
+      },
+      { "type": "text", "text": ". Behind me a woman with a wagon full of " },
+      {
+        "type": "blank",
+        "blank": {
+          "id": "b7",
+          "category": "plural-noun",
+          "categoryLabel": "PLURAL NOUN",
+          "prompt": "Name something you buy at a market, more than one",
+          "subHint": "What was in the wagon",
+          "sparkWords": ["sourdough loaves", "candles", "goat cheeses"]
+        }
+      },
+      { "type": "text", "text": " coughed and said, \"" },
+      {
+        "type": "blank",
+        "blank": {
+          "id": "b8",
+          "category": "exclamation",
+          "categoryLabel": "EXCLAMATION",
+          "prompt": "What do you say to a couple who are holding up the line?",
+          "subHint": "She has been waiting ten minutes",
+          "sparkWords": ["Get a barn!", "Some of us have brunch!", "Oh, kiss already!"]
+        }
+      },
+      { "type": "text", "text": "\" I went home with a phone number and " },
+      {
+        "type": "blank",
+        "blank": {
+          "id": "b9",
+          "category": "number",
+          "categoryLabel": "NUMBER",
+          "prompt": "Give me a number",
+          "subHint": "How many pounds of produce you bought",
+          "sparkWords": ["5", "40", "200"]
+        }
+      },
+      { "type": "text", "text": " pounds of cucumbers." }
+    ],
+    "tags": {
+      "familySafe": false,
+      "ageRating": "adults-only",
+      "themes": ["food", "romance"]
+    }
+  },
+  {
+    "id": "party-motel-review",
+    "title": "One Star: The Lucky Heart Motel",
+    "body": [
+      { "type": "text", "text": "We booked the honeymoon suite because the website promised a " },
+      {
+        "type": "blank",
+        "blank": {
+          "id": "b1",
+          "category": "adjective",
+          "categoryLabel": "ADJECTIVE",
+          "prompt": "Give me a describing word",
+          "subHint": "What the website promised",
+          "sparkWords": ["romantic", "heart-shaped", "self-cleaning"]
+        }
+      },
+      { "type": "text", "text": " tub and a bed that could " },
+      {
+        "type": "blank",
+        "blank": {
+          "id": "b2",
+          "category": "verb",
+          "categoryLabel": "VERB",
+          "prompt": "Give me an action word",
+          "subHint": "What the bed is supposed to do",
+          "sparkWords": ["vibrate", "rotate", "forgive"]
+        }
+      },
+      { "type": "text", "text": ". The clerk, " },
+      {
+        "type": "blank",
+        "blank": {
+          "id": "b3",
+          "category": "name",
+          "categoryLabel": "NAME",
+          "prompt": "Give me a name",
+          "subHint": "Has seen everything and is impressed by none of it",
+          "sparkWords": ["Duane", "Crystal", "Nightshift Phil"]
+        }
+      },
+      { "type": "text", "text": ", asked, \"Will that be by the hour?\" Rude. The sheets were made of " },
+      {
+        "type": "blank",
+        "blank": {
+          "id": "b4",
+          "category": "noun",
+          "categoryLabel": "NOUN",
+          "prompt": "Name a material",
+          "subHint": "What the sheets felt like",
+          "sparkWords": ["satin", "sandpaper", "old curtains"]
+        }
+      },
+      { "type": "text", "text": " and the mirror on the ceiling had a sticker that said \"" },
+      {
+        "type": "blank",
+        "blank": {
+          "id": "b5",
+          "category": "exclamation",
+          "categoryLabel": "EXCLAMATION",
+          "prompt": "What warning would you put on a ceiling mirror?",
+          "subHint": "Read it while lying down",
+          "sparkWords": ["Objects are larger than they appear!", "Smile!", "Not again, Carl!"]
+        }
+      },
+      { "type": "text", "text": "\" At midnight the couple next door started to " },
+      {
+        "type": "blank",
+        "blank": {
+          "id": "b6",
+          "category": "verb",
+          "categoryLabel": "VERB",
+          "prompt": "Give me ANOTHER action word",
+          "subHint": "The walls were very thin",
+          "sparkWords": ["clog dance", "yodel", "assemble furniture"]
+        }
+      },
+      { "type": "text", "text": ", and they had the stamina of a " },
+      {
+        "type": "blank",
+        "blank": {
+          "id": "b7",
+          "category": "noun",
+          "categoryLabel": "NOUN",
+          "prompt": "Name an animal",
+          "subHint": "You had to respect it",
+          "sparkWords": ["racehorse", "honey badger", "tortoise"]
+        }
+      },
+      { "type": "text", "text": ". We banged on the wall. They banged back, " },
+      {
+        "type": "blank",
+        "blank": {
+          "id": "b8",
+          "category": "number",
+          "categoryLabel": "NUMBER",
+          "prompt": "Give me a number",
+          "subHint": "How many times they banged back",
+          "sparkWords": ["3", "50", "400"]
+        }
+      },
+      { "type": "text", "text": " times. Breakfast was a " },
+      {
+        "type": "blank",
+        "blank": {
+          "id": "b9",
+          "category": "adjective",
+          "categoryLabel": "ADJECTIVE",
+          "prompt": "Give me ANOTHER describing word",
+          "subHint": "Describes the breakfast",
+          "sparkWords": ["lonely", "lukewarm", "flirtatious"]
+        }
+      },
+      { "type": "text", "text": " " },
+      {
+        "type": "blank",
+        "blank": {
+          "id": "b10",
+          "category": "noun",
+          "categoryLabel": "NOUN",
+          "prompt": "Name a breakfast food",
+          "subHint": "Included in the price",
+          "sparkWords": ["sausage", "muffin", "boiled egg"]
+        }
+      },
+      { "type": "text", "text": ". We have already booked for next year." }
+    ],
+    "tags": {
+      "familySafe": false,
+      "ageRating": "adults-only",
+      "themes": ["travel", "reviews"]
+    }
+  },
+  {
+    "id": "party-bachelorette",
+    "title": "The Bachelorette Weekend Itinerary",
+    "body": [
+      { "type": "text", "text": "FRIDAY. Land in " },
+      {
+        "type": "blank",
+        "blank": {
+          "id": "b1",
+          "category": "place",
+          "categoryLabel": "PLACE",
+          "prompt": "Name a place",
+          "subHint": "Where the damage will be done",
+          "sparkWords": ["Nashville", "Vegas", "Cleveland"]
+        }
+      },
+      { "type": "text", "text": " and check in as \"" },
+      {
+        "type": "blank",
+        "blank": {
+          "id": "b2",
+          "category": "name",
+          "categoryLabel": "NAME",
+          "prompt": "Give me a fake name",
+          "subHint": "For legal reasons",
+          "sparkWords": ["The Duchess", "Barbara Danger", "Ms. Behaving"]
+        }
+      },
+      { "type": "text", "text": ".\" Everyone must wear a " },
+      {
+        "type": "blank",
+        "blank": {
+          "id": "b3",
+          "category": "adjective",
+          "categoryLabel": "ADJECTIVE",
+          "prompt": "Give me a describing word",
+          "subHint": "Describes the dress code",
+          "sparkWords": ["sparkly", "scandalous", "matching"]
+        }
+      },
+      { "type": "text", "text": " " },
+      {
+        "type": "blank",
+        "blank": {
+          "id": "b4",
+          "category": "noun",
+          "categoryLabel": "NOUN",
+          "prompt": "Name something you wear",
+          "subHint": "The official uniform",
+          "sparkWords": ["sash", "visor", "feather boa"]
+        }
+      },
+      { "type": "text", "text": ". SATURDAY. Bottomless " },
+      {
+        "type": "blank",
+        "blank": {
+          "id": "b5",
+          "category": "plural-noun",
+          "categoryLabel": "PLURAL NOUN",
+          "prompt": "Name some food or drinks, more than one",
+          "subHint": "Brunch is served",
+          "sparkWords": ["mimosas", "pancakes", "oysters"]
+        }
+      },
+      { "type": "text", "text": ", followed by a pottery class where we will all make a " },
+      {
+        "type": "blank",
+        "blank": {
+          "id": "b6",
+          "category": "noun",
+          "categoryLabel": "NOUN",
+          "prompt": "Name a random object",
+          "subHint": "It will look like something else",
+          "sparkWords": ["vase", "candle holder", "pepper mill"]
+        }
+      },
+      { "type": "text", "text": " and nobody will laugh. At 9 p.m. a \"fireman\" arrives. His name is " },
+      {
+        "type": "blank",
+        "blank": {
+          "id": "b7",
+          "category": "name",
+          "categoryLabel": "NAME",
+          "prompt": "Give me ANOTHER name",
+          "subHint": "He is not a real fireman",
+          "sparkWords": ["Blaze", "Officer Hose", "Trevor"]
+        }
+      },
+      { "type": "text", "text": " and he can " },
+      {
+        "type": "blank",
+        "blank": {
+          "id": "b8",
+          "category": "verb",
+          "categoryLabel": "VERB",
+          "prompt": "Give me an action word",
+          "subHint": "His special talent",
+          "sparkWords": ["gyrate", "juggle", "file your taxes"]
+        }
+      },
+      { "type": "text", "text": " with a " },
+      {
+        "type": "blank",
+        "blank": {
+          "id": "b9",
+          "category": "noun",
+          "categoryLabel": "NOUN",
+          "prompt": "Name something you find in a kitchen",
+          "subHint": "His only prop",
+          "sparkWords": ["spatula", "baguette", "whisk"]
+        }
+      },
+      { "type": "text", "text": ". If he shouts \"" },
+      {
+        "type": "blank",
+        "blank": {
+          "id": "b10",
+          "category": "exclamation",
+          "categoryLabel": "EXCLAMATION",
+          "prompt": "What does a stripper shout when the music starts?",
+          "subHint": "Have your dollar bills ready",
+          "sparkWords": ["Who called about the heat?", "Stand back, ladies!", "Safety first!"]
+        }
+      },
+      { "type": "text", "text": "\", hide the smoke detector. SUNDAY. Nobody speaks. We drink " },
+      {
+        "type": "blank",
+        "blank": {
+          "id": "b11",
+          "category": "noun",
+          "categoryLabel": "NOUN",
+          "prompt": "Name something that cures a hangover",
+          "subHint": "The recovery plan",
+          "sparkWords": ["pickle juice", "black coffee", "gravy"]
+        }
+      },
+      { "type": "text", "text": ", count the " },
+      {
+        "type": "blank",
+        "blank": {
+          "id": "b12",
+          "category": "plural-noun",
+          "categoryLabel": "PLURAL NOUN",
+          "prompt": "Name some small objects, more than one",
+          "subHint": "You came home with extra",
+          "sparkWords": ["eyelashes", "casino chips", "phone numbers"]
+        }
+      },
+      { "type": "text", "text": ", and swear on the bride's veil that none of this ever happened." }
+    ],
+    "tags": {
+      "familySafe": false,
+      "ageRating": "adults-only",
+      "themes": ["weddings", "nightlife"]
+    }
+  }
+]

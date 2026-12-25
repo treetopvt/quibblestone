@@ -40,6 +40,8 @@
   -->
   <ItemGroup>
     <EmbeddedResource Include="src/Content/Packs/*.json" LogicalName="QuibbleStone.Api.Packs.%(Filename)%(Extension)" />
+    <!-- Adults-only party stories (game-modes/09). Deliberately NOT a pack: a pack is listed in the shop and playable solo. -->
+    <EmbeddedResource Include="src/Content/Party/*.json" LogicalName="QuibbleStone.Api.Party.%(Filename)%(Extension)" />
   </ItemGroup>
 
   <!--

@@ -111,6 +111,14 @@ public static class SettingsCatalog
     /// <summary>Operator-login per-IP rate-limit permits per minute (control-plane/03): read + CLAMPED [1, 10000] inside the Program.cs OperatorLogin partition factory (AC-08). Code default 5.</summary>
     public const string AdminOperatorLoginRateLimitPermitPerMinute = "admin.operatorLogin.rateLimitPermitPerMinute";
 
+    // ---- Adults-only party rooms (child-safety/03) ------------------------------
+
+    /// <summary>Whether grown-ups can open adults-only party rooms at all. Off hides the option and refuses new ones; rooms already open finish. Code default true.</summary>
+    public const string PartyEnabled = "party.enabled";
+
+    /// <summary>Whether opening a party room needs a plan. Guests never need one. Code default false (free).</summary>
+    public const string PartyRequiresPlan = "party.requiresPlan";
+
     // ---- AI feature switches (ai-content-factory, reveal-delight/06) ----------
     //
     //  Opt-IN switches for the two newest AI features. Unlike the kill switches above,
@@ -275,6 +283,22 @@ public static class SettingsCatalog
             CodeDefault: 5,
             Description: "Operator-login-link request permits per minute per IP (control-plane/03). A NEW partition picks up an override; an in-flight partition finishes under the old value (documented lag). Clamped [1, 10000] at the read site.",
             Bounds: new SettingBounds(RateLimitPermitClampMin, RateLimitPermitClampMax)),
+
+        // Party rooms (child-safety/03). Both confirmation-gated: one opens or closes an
+        // adults-only feature, the other changes what people pay for.
+        new SettingDefinition(
+            PartyEnabled,
+            SettingType.Bool,
+            CodeDefault: true,
+            Description: "Lets a signed-in adult open an adults-only party room. False hides the option and refuses new party rooms; rooms already open finish.",
+            RequiresConfirmation: true),
+
+        new SettingDefinition(
+            PartyRequiresPlan,
+            SettingType.Bool,
+            CodeDefault: false,
+            Description: "True means opening a party room needs the Family Plan or the play.party key. Guests always join free.",
+            RequiresConfirmation: true),
 
         // ---- AI feature switches: opt-in, so the code default is false. ------
         new SettingDefinition(

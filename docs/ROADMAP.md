@@ -131,6 +131,9 @@ of the 2026-07-04 view and predates this update.)
 - **A first game without help** (`session-engine/14`, `group-play/07`): invites outlive a
   sleeping phone, guests see what is happening, latecomers are seated automatically, and an
   idle host can be skipped.
+- **Adults-only party rooms** (`child-safety/03`): a separate kind of room with 14 party
+  stories, an age step for everyone, a filter that allows mild swearing, and an after-dark look.
+  Free or plan-only is one setting (`party.requiresPlan`).
 
 ## Open / near-done
 

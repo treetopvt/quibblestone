@@ -15,7 +15,7 @@ import { postAnonymous } from './postAnonymous';
 
 export type InviteStep = 'invite-opened' | 'invite-tried' | 'invite-joined';
 
-type JoinRoom = (code: string, displayName: string, variant: string) => Promise<JoinResult>;
+type JoinRoom = (code: string, displayName: string, variant: string, saysAdult?: boolean) => Promise<JoinResult>;
 
 const reported = new Set<string>();
 
@@ -40,10 +40,10 @@ export function useInviteSteps(invitedCode: string | null, onJoin: JoinRoom): Jo
   }, [invitedCode]);
 
   return useCallback(
-    async (code, displayName, variant) => {
+    async (code, displayName, variant, saysAdult) => {
       const isInvite = code === invitedCode;
       if (isInvite) reportOnce('invite-tried', code);
-      const result = await onJoin(code, displayName, variant);
+      const result = await onJoin(code, displayName, variant, saysAdult);
       if (isInvite && result.ok) reportOnce('invite-joined', code);
       return result;
     },

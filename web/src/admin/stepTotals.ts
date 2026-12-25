@@ -46,6 +46,8 @@ export const REFUSALS: readonly Step[] = [
   { key: 'refused-name-taken', label: 'Name already taken' },
   { key: 'refused-name-blocked', label: 'Name blocked by the word filter' },
   { key: 'refused-name-length', label: 'Name missing or too long' },
+  { key: 'asked-age', label: 'Asked their age for an adults-only room' },
+  { key: 'refused-family-device', label: 'Family device, adults-only room' },
 ];
 
 export interface FunnelRow extends Step {

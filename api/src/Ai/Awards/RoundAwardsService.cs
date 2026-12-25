@@ -63,7 +63,8 @@ public sealed class RoundAwardsService
                 entry.Key = key;
                 entry.Judging = _judge.JudgeAsync(
                     room.BuildReveal(),
-                    useAi: room.Entitlements?.IsUnlocked(EntitlementCatalog.AiOnDemand) ?? false,
+                    // child-safety/03: a party room's words never go to the model. It still gets the hand-written awards.
+                    useAi: !room.AdultsOnly && (room.Entitlements?.IsUnlocked(EntitlementCatalog.AiOnDemand) ?? false),
                     room.InstanceId,
                     seed: string.GetHashCode(key, StringComparison.Ordinal));
             }

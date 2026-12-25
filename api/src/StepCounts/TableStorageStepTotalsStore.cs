@@ -2,7 +2,7 @@
 //  TableStorageStepTotalsStore - step totals in the "StepTotals" table (analytics/02).
 //
 //  ONE ROW PER DAY PER STEP: PartitionKey = the day (yyyy-MM-dd), RowKey = the step name,
-//  and a single Total column. At most 14 small rows a day, so a year is a quick read.
+//  and a single Total column. At most 17 small rows a day, so a year is a quick read.
 //
 //  Adding is read, add, write back only if nobody else wrote in between (ETag), so two
 //  servers counting at once never lose each other's numbers.
