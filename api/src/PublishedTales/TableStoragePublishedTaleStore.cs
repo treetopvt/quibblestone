@@ -38,6 +38,7 @@ using System.Text.Json;
 using Azure;
 using Azure.Data.Tables;
 using Microsoft.Extensions.Logging;
+using QuibbleStone.Api.Retention;
 
 namespace QuibbleStone.Api.PublishedTales;
 
@@ -47,7 +48,7 @@ namespace QuibbleStone.Api.PublishedTales;
 /// lookup public read (AC-05). Carries NO PII (AC-03). Used only when a storage
 /// connection string is configured (else DisabledPublishedTaleStore is registered).
 /// </summary>
-public sealed class TableStoragePublishedTaleStore : IPublishedTaleStore
+public sealed class TableStoragePublishedTaleStore : IPublishedTaleStore, IExpiringStore
 {
     /// <summary>The table name published tales land in (created on first write if absent).</summary>
     public const string TableName = "PublishedTales";
@@ -384,6 +385,37 @@ public sealed class TableStoragePublishedTaleStore : IPublishedTaleStore
             TableUpdateMode.Replace,
             cancellationToken);
         return true;
+    }
+
+    /// <inheritdoc />
+    /// <remarks>
+    /// Also deletes report counters whose tale is gone (expired, revoked, or taken down):
+    /// nothing else ever removes those.
+    /// </remarks>
+    public async Task<IReadOnlyList<DeletedCount>> DeleteExpiredAsync(DateTimeOffset now, CancellationToken ct = default)
+    {
+        var restoreCutoff = now.AddDays(-PublishedTale.TakedownRestoreWindowDays);
+
+        // Only tale rows carry these columns, so moderation rows never match.
+        var expired = await TableSweep.FindAsync(
+            _table, TableClient.CreateQueryFilter($"ExpiresUtc le {now} or DeletedUtc le {restoreCutoff}"), ct);
+        var links = await TableSweep.DeleteUnchangedAsync(_table, expired, ct);
+
+        // Counters first, then tales: a counter is only written for a tale that exists, so
+        // a counter seen here with no tale in the later read is genuinely orphaned.
+        var counters = await TableSweep.FindAsync(
+            _table, TableClient.CreateQueryFilter($"PartitionKey eq {ModerationPartitionKey}"), ct);
+        if (counters.Count == 0)
+        {
+            return [new("public links", links), new("report counters", 0)];
+        }
+        var tales = await TableSweep.FindAsync(
+            _table, TableClient.CreateQueryFilter($"PartitionKey ne {ModerationPartitionKey}"), ct);
+        var liveSlugs = tales.Select(tale => tale.RowKey).ToHashSet(StringComparer.Ordinal);
+        var orphans = await TableSweep.DeleteUnchangedAsync(
+            _table, counters.Where(counter => !liveSlugs.Contains(counter.RowKey)), ct);
+
+        return [new("public links", links), new("report counters", orphans)];
     }
 
     // Point-read one tale body row REGARDLESS of its takedown / expiry state (used by

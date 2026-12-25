@@ -173,4 +173,14 @@ public sealed record VaultTale(
     /// <param name="now">The current instant (injected so tests are deterministic).</param>
     public bool IsRestoreWindowElapsed(DateTimeOffset now) =>
         DeletedUtc is DateTimeOffset deleted && deleted.AddDays(RestoreWindowDays) <= now;
+
+    /// <summary>
+    /// The ONE rule for "this tale can be removed for good": it was deleted and its restore
+    /// window has passed, or it timed out in an UNCLAIMED vault. Claiming exempts a tale
+    /// from the time limit only, never from a deliberate delete (keepsake-vault/03, AC-05).
+    /// </summary>
+    /// <param name="vaultIsClaimed">Whether the vault holding this tale is claimed by a family account.</param>
+    /// <param name="now">The current instant (injected so tests are deterministic).</param>
+    public bool IsGone(bool vaultIsClaimed, DateTimeOffset now) =>
+        IsRestoreWindowElapsed(now) || (!vaultIsClaimed && IsExpired(now));
 }

@@ -44,6 +44,7 @@ using QuibbleStone.Api.Entitlements;
 using QuibbleStone.Api.Hubs;
 using QuibbleStone.Api.Invite;
 using QuibbleStone.Api.PublishedTales;
+using QuibbleStone.Api.Retention;
 using QuibbleStone.Api.Rooms;
 using QuibbleStone.Api.Safety;
 using QuibbleStone.Api.Settings;
@@ -644,6 +645,10 @@ else
 // cannot; the redeem action checks it before touching the store. Stateless past its
 // counter; no storage, no config.
 builder.Services.AddSingleton<ClaimRedemptionCeiling>();
+
+// platform-devops/09 (#150): the daily background job that deletes expired public links,
+// expired unclaimed saved stories, and old play / thumbs records from the stores above.
+builder.Services.AddHostedService<RetentionSweepService>();
 
 // keepsake-gallery/04 (W-001, deployment hardening): make the per-IP publish
 // limiter actually per-IP behind App Service. The platform terminates TLS at its

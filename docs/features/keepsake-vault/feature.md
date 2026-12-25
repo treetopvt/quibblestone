@@ -115,11 +115,8 @@ Phase 4 "saved-story keepsakes", which this feature makes durable).
   the guard here, unchanged).
 
 ## Parked - Phase 2+
-- A background reaper job for expired/soft-deleted rows (today's precedent,
-  `TableStoragePublishedTaleStore`, relies on lazy expiry-on-read only; story
-  04 records whether the vault does the same or needs a job, but building a
-  scheduled reaper is a separate, later concern if lazy expiry proves
-  insufficient at scale).
+- ~~A background reaper job for expired/soft-deleted rows~~ - delivered by
+  `platform-devops/09` (#150).
 - Exporting a claimed vault's full tale history as a printable collection
   (already parked in `keepsake-gallery/feature.md`; unaffected by this
   feature).

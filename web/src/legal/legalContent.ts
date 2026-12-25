@@ -13,6 +13,7 @@
 //  collected, how long it is kept, or who receives it, change it here in the same pull
 //  request. Where each claim comes from:
 //    - public link life: PublishedTalesController.TaleTtlDays (30 days)
+//    - play and thumbs records: TableStorageTelemetrySink.RetentionDays (12 months)
 //    - online keepsakes: VaultTale.TtlDays (90 days) and RestoreWindowDays (30 days)
 //    - sign-in and device links: PurchaserCredentialService, FamilyDeviceLinkService
 //    - usage records: ITelemetrySink, UsageTelemetry, infra/main.bicep (30-day logs)
@@ -106,7 +107,7 @@ export const PRIVACY_POLICY: LegalDocument = {
         'A story you delete from a claimed collection: up to 30 more days, so it can be restored.',
         'A family account and what is in it: until it is deleted.',
         'Usage and error logs: 30 days.',
-        'Which stories were played, and thumbs up or down: [RETENTION PERIOD - no limit is set today].',
+        'Which stories were played, and thumbs up or down: 12 months.',
         'Payment records: as long as tax and accounting law requires.',
       ],
     },

@@ -49,12 +49,12 @@
 //  Prose: hyphens / colons / parentheses, never em dashes.
 // ----------------------------------------------------------------------------
 
-using System.Runtime.CompilerServices;
 using System.Text.Json;
 using Azure;
 using Azure.Data.Tables;
 using Microsoft.Extensions.Logging;
 using QuibbleStone.Api.Accounts;
+using QuibbleStone.Api.Retention;
 
 namespace QuibbleStone.Api.Vault;
 
@@ -69,7 +69,7 @@ namespace QuibbleStone.Api.Vault;
 /// (AC-03/AC-07). Used only when a storage connection string is configured (else
 /// InMemoryVaultStore).
 /// </summary>
-public sealed class TableStorageVaultStore : IVaultStore
+public sealed class TableStorageVaultStore : IVaultStore, IExpiringStore
 {
     /// <summary>The table name vault tales (and companion rows) land in (created on first write if absent).</summary>
     public const string TableName = "VaultTales";
@@ -180,7 +180,7 @@ public sealed class TableStorageVaultStore : IVaultStore
                 //     restore window has ALSO elapsed (AC-03) it is reclaimed, otherwise it
                 //     is kept (omitted, not deleted) so RestoreAsync can still recover it.
                 //     An explicit delete is honored even in a claimed vault.
-                if ((!isClaimed && tale.IsExpired(now)) || tale.IsRestoreWindowElapsed(now))
+                if (tale.IsGone(isClaimed, now))
                 {
                     expired.Add(tale.TaleId);
                     continue;
@@ -230,9 +230,10 @@ public sealed class TableStorageVaultStore : IVaultStore
         }
 
         var now = _clock.GetUtcNow();
+        var isClaimed = await ReadClaimEntityAsync(vaultId, ct) is not null;
         // Genuinely gone (TTL-expired or past the restore window): reclaim it and
         // report no soft-delete happened - there is nothing to delete (AC-03).
-        if (tale.IsExpired(now) || tale.IsRestoreWindowElapsed(now))
+        if (tale.IsGone(isClaimed, now))
         {
             await TryDeleteAsync(vaultId, taleId, ct);
             return false;
@@ -266,9 +267,10 @@ public sealed class TableStorageVaultStore : IVaultStore
         }
 
         var now = _clock.GetUtcNow();
+        var isClaimed = await ReadClaimEntityAsync(vaultId, ct) is not null;
         // Genuinely gone (TTL-expired or past the restore window): reclaim it and
         // return null - un-deleting a lapsed tale is out of scope (AC-03).
-        if (tale.IsExpired(now) || tale.IsRestoreWindowElapsed(now))
+        if (tale.IsGone(isClaimed, now))
         {
             await TryDeleteAsync(vaultId, taleId, ct);
             return null;
@@ -537,7 +539,7 @@ public sealed class TableStorageVaultStore : IVaultStore
     {
         var filter = TableClient.CreateQueryFilter($"RowKey eq {ClaimRowKey} and AccountId eq {accountId.ToString()}");
         var claims = new List<VaultClaim>();
-        await foreach (var entity in QueryOrEmptyAsync(filter, ct))
+        await foreach (var entity in TableSweep.QueryOrEmptyAsync(_table, filter, ct))
         {
             claims.Add(ClaimFromEntity(entity));
         }
@@ -547,7 +549,7 @@ public sealed class TableStorageVaultStore : IVaultStore
     private async Task EraseAliasesAsync(string vaultId, CancellationToken ct)
     {
         var filter = TableClient.CreateQueryFilter($"PartitionKey eq {AliasPartition} and CanonicalVaultId eq {vaultId}");
-        await foreach (var alias in QueryOrEmptyAsync(filter, ct))
+        await foreach (var alias in TableSweep.QueryOrEmptyAsync(_table, filter, ct))
         {
             await TablePartitionEraser.EraseRowAsync(_table, AliasPartition, alias.RowKey, ct);
         }
@@ -556,31 +558,35 @@ public sealed class TableStorageVaultStore : IVaultStore
     private async Task EraseTalesAsync(string vaultId, CancellationToken ct)
     {
         var filter = TableClient.CreateQueryFilter($"PartitionKey eq {vaultId} and RowKey ne {ClaimRowKey}");
-        await foreach (var tale in QueryOrEmptyAsync(filter, ct))
+        await foreach (var tale in TableSweep.QueryOrEmptyAsync(_table, filter, ct))
         {
             await TablePartitionEraser.EraseRowAsync(_table, vaultId, tale.RowKey, ct);
         }
     }
 
-    // Runs a query, treating a table that was never created as no rows.
-    private async IAsyncEnumerable<TableEntity> QueryOrEmptyAsync(string filter, [EnumeratorCancellation] CancellationToken ct)
+    /// <inheritdoc />
+    /// <remarks>
+    /// The same two rules ListAsync applies, across every vault. Claims are read AFTER the
+    /// expired rows are found, so a vault claimed while the sweep runs is respected.
+    /// </remarks>
+    public async Task<IReadOnlyList<DeletedCount>> DeleteExpiredAsync(DateTimeOffset now, CancellationToken ct = default)
     {
-        await using var rows = _table.QueryAsync<TableEntity>(filter, cancellationToken: ct).GetAsyncEnumerator(ct);
-        while (true)
-        {
-            try
-            {
-                if (!await rows.MoveNextAsync())
-                {
-                    yield break;
-                }
-            }
-            catch (RequestFailedException ex) when (ex.Status == 404)
-            {
-                yield break;
-            }
-            yield return rows.Current;
-        }
+        var restoreCutoff = now.AddDays(-VaultTale.RestoreWindowDays);
+        var ttlCutoff = now.AddDays(-VaultTale.TtlDays);
+
+        // Only tale rows carry these columns, so claim / code / alias rows never match.
+        var pastRestore = await TableSweep.FindAsync(
+            _table, TableClient.CreateQueryFilter($"DeletedUtc le {restoreCutoff}"), ct);
+        var deletedCount = await TableSweep.DeleteUnchangedAsync(_table, pastRestore, ct);
+
+        var pastTtl = await TableSweep.FindAsync(
+            _table, TableClient.CreateQueryFilter($"CreatedUtc le {ttlCutoff}"), ct);
+        var claims = await TableSweep.FindAsync(_table, TableClient.CreateQueryFilter($"RowKey eq {ClaimRowKey}"), ct);
+        var claimedVaults = claims.Select(claim => claim.PartitionKey).ToHashSet(StringComparer.Ordinal);
+        var expiredCount = await TableSweep.DeleteUnchangedAsync(
+            _table, pastTtl.Where(tale => !claimedVaults.Contains(tale.PartitionKey)), ct);
+
+        return [new("saved stories", expiredCount), new("deleted stories past their restore window", deletedCount)];
     }
 
     // ---- code-index + alias helpers ------------------------------------------
