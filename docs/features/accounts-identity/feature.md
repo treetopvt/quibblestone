@@ -38,6 +38,7 @@ section 3 (COPPA / GDPR-K). CLAUDE.md section 6 (Monetization seam).
 | 08 | #228 | Kid seat presets | Complete |
 | 09 | #229 | Family device link | Complete |
 | 10 | #247 | Solo play's teen-plus gate | Not Started |
+| 11 | | Delete my account | In Progress |
 
 ## Dependencies
 - session-engine (the existing anonymous join contract this feature formalizes:

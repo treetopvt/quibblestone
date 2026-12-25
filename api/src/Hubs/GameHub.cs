@@ -440,6 +440,7 @@ public sealed class GameHub : Hub
         IConnectionEntitlementStore connectionEntitlements,
         FamilyDeviceLinkService deviceLinks,
         IAccountStore accounts,
+        IAdultSignalResolver adultSignal,
         ILogger<GameHub> logger)
     {
         _rooms = rooms;
@@ -480,8 +481,10 @@ public sealed class GameHub : Hub
         // Holds ONLY a SessionEntitlements + a reserved bool, never an identity (AC-04).
         _connectionEntitlements = connectionEntitlements;
         // The shared "credential -> capabilities" rule (purchaser first, then a linked family
-        // device). The story-pack endpoint uses the same class, so solo and group agree.
-        _familyCapabilities = new FamilyCapabilityResolver(purchaserCredentials, deviceLinks, accounts, entitlements);
+        // device). The story-pack endpoint uses the same class, so solo and group agree. Its
+        // AdultUnlocked answer comes from the injected adult-signal resolver, the ONE definition
+        // that solo play's GET /api/accounts/adult-signal also uses (accounts-identity/10, AC-06).
+        _familyCapabilities = new FamilyCapabilityResolver(purchaserCredentials, deviceLinks, accounts, entitlements, adultSignal);
         _logger = logger;
     }
 

@@ -151,7 +151,10 @@ import type { LengthPreference } from './content/length';
 import { DEFAULT_VARIANT, ReactionRow } from './components';
 import { toGuardianVariant, type GuardianVariant } from './components';
 import type { ReactionCounts, ReactionType } from './components';
+import { AnalyticsChoice } from './components';
 import { loadIdentity, saveIdentity } from './identity';
+import { LegalPage } from './legal/LegalPage';
+import { PRIVACY_POLICY, TERMS_OF_USE } from './legal/legalContent';
 import { trackEvent, trackPageView } from './telemetry/analytics';
 import { ANALYTICS_EVENTS } from './telemetry/analyticsEvents';
 
@@ -1056,6 +1059,16 @@ export default function App() {
           kid's device is never signed in. A plain route change like /account,
           no hub call, no room; free play never depends on it. */}
       <Route path="/link-device" element={<RedeemDevice onBack={handleGoHome} />} />
+      {/* The draft legal pages: plain entry screens, linked from Home and Account. */}
+      <Route
+        path="/privacy"
+        element={
+          <LegalPage document={PRIVACY_POLICY} onBack={handleGoHome}>
+            <AnalyticsChoice />
+          </LegalPage>
+        }
+      />
+      <Route path="/terms" element={<LegalPage document={TERMS_OF_USE} onBack={handleGoHome} />} />
       <Route path="/get-more" element={<GetMore onBack={handleGoHome} />} />
       <Route path="/support" element={<Support onBack={handleGoHome} />} />
       <Route

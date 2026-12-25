@@ -106,4 +106,11 @@ public sealed class InMemorySeatPresetStore : ISeatPresetStore
 
         return Task.FromResult(presets.TryRemove(presetId, out _));
     }
+
+    /// <inheritdoc />
+    public Task DeleteAllForAccountAsync(Guid accountId, CancellationToken ct = default)
+    {
+        _byAccount.TryRemove(accountId, out _);
+        return Task.CompletedTask;
+    }
 }

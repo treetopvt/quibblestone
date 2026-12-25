@@ -32,6 +32,20 @@ to a kid. See [feature.md](./feature.md).
       (`Program.cs`) and is the only call site referenced by `GameHub`
       (nickname + word submission) and `ModerationController`.
 
+- [x] AC-06: Given a word that is inflected, compounded, or disguised (leet, padding,
+      separators, punctuation, accents, look-alike letters, invisible characters), then
+      it is blocked like the plain word, and innocent words or names that merely contain
+      or resemble a blocked term stay allowed.
+      `SafetyTextNormalizer`, `LetterRuns`, and `SafetyTermList` in `api/src/Safety/`.
+- [x] AC-07: Given text that carries a phone number, street address, email, or web link,
+      then it is blocked with its own message about keeping those private.
+      `PersonalInfoDetector`.
+
+## Known limits
+A word list cannot judge meaning. Clean words used cruelly, languages other than
+English, new slang, spelled-out phone numbers, social handles, and full names still
+pass. A remote moderation layer (`IAiContentSafetyScreen` for AI output) is the next step.
+
 ## Out of Scope
 - Moderation of live AI-generated content (Phase 3 - the heaviest burden, last).
 - Perfect or fully localized profanity coverage (a solid baseline is enough now).
@@ -47,7 +61,7 @@ to a kid. See [feature.md](./feature.md).
 None (foundational).
 
 ## Tests
-- AC-01, AC-02, AC-03: `tests/QuibbleStone.Api.Tests/ContentSafetyFilterTests.cs`
+- AC-01, AC-02, AC-03, AC-06, AC-07: `tests/QuibbleStone.Api.Tests/ContentSafetyFilterTests.cs`
   (clean words, innocent-substring regression cases i.e. the Scunthorpe
   problem, and blocked profanity with the friendly rejection message).
 - AC-04, AC-05: `tests/QuibbleStone.Api.Tests/GameHubJoinTests.cs` wires a

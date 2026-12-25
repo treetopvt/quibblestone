@@ -345,6 +345,27 @@ public sealed class InMemoryVaultStore : IVaultStore
         }
     }
 
+    /// <inheritdoc />
+    public Task DeleteAllForAccountAsync(Guid accountId, CancellationToken ct = default)
+    {
+        foreach (var vaultId in _claims.Values.Where(claim => claim.AccountId == accountId).Select(claim => claim.VaultId).ToList())
+        {
+            lock (LockFor(vaultId))
+            {
+                _byVault.TryRemove(vaultId, out _);
+                foreach (var alias in _alias.Where(link => link.Value == vaultId))
+                {
+                    _alias.TryRemove(alias);
+                }
+                if (_claims.TryRemove(vaultId, out var claim))
+                {
+                    _codeToVault.TryRemove(claim.ClaimCode, out _);
+                }
+            }
+        }
+        return Task.CompletedTask;
+    }
+
     // Increment a claim's failed-attempt count and, at the burn threshold (AC-03.3),
     // invalidate the current code and mint a fresh one (which resets the count). Must
     // be called under the per-vault lock.

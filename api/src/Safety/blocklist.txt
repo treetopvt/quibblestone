@@ -1,106 +1,341 @@
 # ----------------------------------------------------------------------------
-#  blocklist.txt - the bundled baseline safety blocklist for QuibbleStone.
+#  blocklist.txt - the bundled safety blocklist for QuibbleStone (child-safety/01).
 #
-#  This file is embedded into the API assembly (see QuibbleStone.Api.csproj,
-#  <EmbeddedResource>) and loaded once by ContentSafetyFilter at startup. It is
-#  the slice-1 baseline (CLAUDE.md section 7): a SOLID starting set, deliberately
-#  NOT locale-complete or exhaustive coverage (that is out of scope for the slice;
-#  AI / remote moderation is parked in the backlog, README section 12).
+#  Embedded into the API assembly (QuibbleStone.Api.csproj, <EmbeddedResource>) and
+#  loaded once at startup. It vets player text and AI output alike.
 #
-#  Format:
-#    - One blocked term per line, lower-case.
-#    - Blank lines are ignored.
-#    - Lines starting with '#' are comments (like this header) and are ignored.
-#    - Matching is done on normalized text (lower-cased, common leet-speak
-#      substitutions folded, runs of repeats collapsed) - see ContentSafetyFilter.
-#      So you do NOT need to list every spelling variant here; the normalizer
-#      handles the obvious ones (e.g. "@" -> "a", "0" -> "o", "$" -> "s").
+#  FORMAT (parsed by SafetyTermList.cs; plain lower-case letters only):
+#    # comment     ignored, as are blank lines
+#    term          blocked as a WHOLE word only
+#    *term*        blocked ANYWHERE inside a word
+#    two words     blocked as a phrase
+#    +term         INNOCENT word or phrase, set aside before matching
 #
-#  To extend coverage: add terms here, lower-case, one per line. No code change
-#  is needed - the filter reads whatever ships in this resource. Keep it tasteful
-#  and child-appropriate: this is the floor that keeps the game safe to hand to a
-#  kid, not a comprehensive linguistic database.
+#  CHOOSING A FORM: use *term* only for a root that no innocent word or common name
+#  contains. When unsure, list the whole-word spellings instead. Real examples that
+#  rule a root out: "ass" (class), "rape" (grape), "rapist" (therapist), "porn"
+#  (the Thai name Pornchai), "nazi" (the name Nazir), "shit" (the name Harshit),
+#  "twat" (saltwater), "wank" (swanky).
+#
+#  You do NOT need padded or leet spellings ("fuuuck", "sh1t"): those are undone in
+#  code. ContentSafetyFilterTests.cs lists innocent words that must stay allowed;
+#  add to it whenever you add a term.
+#
+#  NOT BLOCKED ON PURPOSE: potty humor ("poop", "fart", "butt") and identity words
+#  that are not insults ("gay", "lesbian", "queer", "trans", "jewish", "muslim").
 #
 #  No em dashes anywhere (project prose rule).
 # ----------------------------------------------------------------------------
 
-# --- General profanity (kept brief; the normalizer folds common obfuscations) ---
+# --- General profanity ---
+*fuck*
+*bitch*
+*asshole*
+*bastard*
+*bullshit*
+*dickhead*
+*douchebag*
+*jackass*
+*wanker*
+*whore*
+*cocksuck*
 arse
+arses
 arsehole
+arseholes
 ass
-asshole
-bastard
-bitch
-bollocks
-bugger
-crap
-damn
-dick
-dickhead
-douche
-douchebag
-fuck
-fucker
-goddamn
-jackass
-piss
-prick
-shit
-shite
-slut
-twat
-wank
-wanker
-whore
-
-# --- Compound / fused profanity ---
-# The matcher is WHOLE-WORD by design (it never substring-scans, to avoid the
-# Scunthorpe problem - "ass" in "class", "cum" in "cucumber", "shit" in the
-# mushroom "shiitake", "cunt" in "Scunthorpe"). A consequence is that profanity
-# FUSED into one token ("shithead") is only caught if the whole compound is
-# listed here. So the common, unambiguous compounds are listed explicitly - each
-# is obscene as a whole word, so it adds zero false-positive risk. This is the
-# curated middle ground; broad generative coverage is the parked AI-moderation
-# work (README section 12), not a substring rule.
-bullshit
-clusterfuck
-cocksucker
-dipshit
+asses
+asshat
+asswipe
+badass
 dumbass
-dumbshit
-fuckface
-fuckwit
-horseshit
+fatass
+lardass
+smartass
+biatch
+bollocks
+btch
+bugger
+buggers
+crap
+crappy
+damn
+damned
+dammit
+goddamn
+goddammit
+dick
+dicks
+douche
+fck
+fcking
+fcuk
+fk
+fuk
+fuking
+fuq
+fvck
+gtfo
 jackoff
-motherfucker
+phuck
+phuk
+piss
+pissed
+pisses
+pissing
+prick
+pricks
+shit
+shits
+shitty
+shittier
+shitting
+shitted
+shitter
+shitbag
+shitface
+shitfaced
 shithead
+shitheads
 shithole
+shitholes
+shitshow
+shitstorm
+shite
+sht
+apeshit
+batshit
+dipshit
+dumbshit
+horseshit
+slut
+sluts
+slutty
+stfu
+twat
+twats
+wank
+wanking
+wtf
 
 # --- Slurs and hateful terms (zero tolerance for a kid-facing game) ---
-# Intentionally minimal in this baseline resource - a fuller, carefully curated
-# slur list is a follow-up. The strongest, most common ones are covered.
+*nigger*
+*nigga*
+*faggot*
+*hitler*
+beaner
+beaners
+chink
+chinks
 coon
+coons
+dyke
+dykes
 fag
-faggot
+fags
+fagot
+gook
+gooks
+heil
+holocaust
+homo
+homos
 kike
-nigger
-nigga
+kikes
+kkk
+nazi
+nazis
+nazism
+negro
+negroes
+niga
+paki
+pakis
+raghead
 retard
+retards
+retarded
+shemale
 spic
+spics
+towelhead
 tranny
+trannies
+wetback
+wetbacks
+ku klux
+white power
+gas chamber
 
 # --- Sexual / adult terms ---
+*penis*
+*vagina*
+*cunt*
+*masturbat*
+*orgasm*
+*ejaculat*
+*blowjob*
+*handjob*
+*rimjob*
+*dildo*
+*pedophil*
+*paedophil*
+*molest*
+*fellatio*
+*cunnilingus*
+anal
+anus
+bdsm
 boner
+boners
+boob
+boobs
+boobies
+buttplug
+clit
+clitoris
+cnt
 cock
+cocks
+condom
+condoms
 cum
-cunt
-dildo
+cumming
+cums
+cumshot
+deepthroat
+erection
+erections
+erotic
+erotica
+fap
+fapping
+genital
+genitals
+genitalia
+hentai
+hooker
+hookers
 horny
+incest
+jizz
+milf
+milfs
+nipple
+nipples
+nude
+nudes
+nudity
+orgy
+orgies
+paedo
+pedo
+pedos
 porn
+porno
+pornos
+porns
+pornhub
+pornstar
+pornstars
+pornographic
+pornography
+prostitute
+prostitutes
+prostitution
+pube
+pubes
+pubic
 pussy
+pussies
+rape
+raped
+raper
+rapes
+raping
+rapist
+rapists
+rapey
+schlong
+scrotum
+semen
 sex
+sexes
+sext
+sexting
+sexts
+sexual
+sexually
+sexy
+sperm
+stripper
+strippers
+testicle
+testicles
+thot
+thots
 tits
+titty
 titties
+vulva
+xxx
+blow job
+hand job
+butt plug
+send nudes
 
-# --- Self-harm / violence cues (block so they are not surfaced to kids) ---
+# --- Self-harm and violence toward a person ---
+*suicid*
 kys
+selfharm
+self harm
+self harming
+kill yourself
+kill myself
+kill urself
+killing myself
+killing yourself
+hang yourself
+hang myself
+cut yourself
+cut myself
+cutting myself
+cutting yourself
+hurt myself
+want to die
+wanna die
+end my life
+school shooting
+school shooter
+shoot up the school
+
+# --- Hard drugs ---
+cocaine
+heroin
+meth
+fentanyl
+
+# --- Innocent words and phrases that would otherwise match ---
++scunthorpe
++snigger
++sniggers
++sniggered
++sniggering
++penistone
++shitake
++cum laude
++sperm whale
++sperm whales
++homo sapiens
++homo erectus
++van dyke
++assess
++rapped
++rapper
++rappers
++rapping
++bonner
++shiite
++swanker
++whittler
++whittlers

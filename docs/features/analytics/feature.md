@@ -34,9 +34,9 @@ The child-privacy concern that got these parked is **addressed, not ignored**:
 - **Clarity masks ALL text** (`data-clarity-mask` / mask mode "all"), so typed
   free-text words - the one real child-data surface - are never captured in a
   replay. Masking is on by default and cannot be relaxed per-element.
-- **Consent-gated.** Analytics default to DENIED (Google Consent Mode v2); nothing
-  loads or fires until consent is granted. A single documented constant flips the
-  default for a closed test.
+- **Consent-gated, opt-in.** Nothing loads or fires until someone taps Allow on the
+  consent banner. The banner asks for a grown-up but does not verify one; whether
+  that is enough for a game children play is a question for the lawyer's review.
 - **Env-gated / no-op when unconfigured.** Exactly the `platform-devops/04`
   posture: with no `VITE_GA4_MEASUREMENT_ID` / `VITE_CLARITY_PROJECT_ID`, the
   whole feature is inert (no scripts, no banner, no events) - so merging it changes

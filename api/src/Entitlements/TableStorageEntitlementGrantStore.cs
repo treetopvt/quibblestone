@@ -37,6 +37,7 @@
 
 using Azure;
 using Azure.Data.Tables;
+using QuibbleStone.Api.Accounts;
 using Microsoft.Extensions.Logging;
 using QuibbleStone.Api.Billing;
 
@@ -143,6 +144,10 @@ public sealed class TableStorageEntitlementGrantStore : IEntitlementGrantStore
             // the legacy "missing column -> Test" default on read (AC-01 / AC-03).
             [ModeColumn] = grant.Mode?.ToWire() ?? ModeNoneSentinel,
         };
+
+    /// <inheritdoc />
+    public Task DeleteAllForAccountAsync(Guid accountId, CancellationToken ct = default) =>
+        TablePartitionEraser.EraseAsync(_table, accountId.ToString(), ct);
 
     // Create the table ONCE (lazy); after the first success the guard skips the
     // extra round-trip on every subsequent write.

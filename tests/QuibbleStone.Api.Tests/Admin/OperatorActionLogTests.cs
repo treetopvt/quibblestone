@@ -199,6 +199,9 @@ public sealed class OperatorActionLogTests
             PutGrantCallCount++;
             return _inner.PutGrantAsync(accountId, grant, ct);
         }
+
+        public Task DeleteAllForAccountAsync(Guid accountId, CancellationToken ct = default)
+            => _inner.DeleteAllForAccountAsync(accountId, ct);
     }
 
     /// <summary>Wraps a FakePublishedTaleStore and records whether the moderation effect ran.</summary>
