@@ -11,6 +11,11 @@
 //       that device's own opt-in flag (off by default).
 //    3. Anything else -> null. The caller falls back to the free baseline.
 //
+//  The AdultUnlocked half is NOT decided here: it is asked of IAdultSignalResolver, the
+//  one definition solo play's adult-signal endpoint also uses (accounts-identity/10,
+//  AC-06). On the family-device path the token is therefore resolved twice, which is
+//  harmless (the rolling expiry is just set to the same value again).
+//
 //  IT NEVER THROWS FOR A BAD TOKEN: a stale or tampered credential must never stop a
 //  family from playing, so every failure falls through to null.
 //
@@ -31,18 +36,21 @@ public sealed class FamilyCapabilityResolver
     private readonly FamilyDeviceLinkService _devices;
     private readonly IAccountStore _accounts;
     private readonly IEntitlementService _entitlements;
+    private readonly IAdultSignalResolver _adultSignal;
 
-    /// <summary>Constructs the resolver over the two credential services, the account store and the entitlement seam.</summary>
+    /// <summary>Constructs the resolver over the two credential services, the account store, the entitlement seam and the shared adult-signal rule.</summary>
     public FamilyCapabilityResolver(
         PurchaserCredentialService purchasers,
         FamilyDeviceLinkService devices,
         IAccountStore accounts,
-        IEntitlementService entitlements)
+        IEntitlementService entitlements,
+        IAdultSignalResolver adultSignal)
     {
         _purchasers = purchasers;
         _devices = devices;
         _accounts = accounts;
         _entitlements = entitlements;
+        _adultSignal = adultSignal;
     }
 
     /// <summary>Applies the rule in the file header to <paramref name="credential"/>.</summary>
@@ -58,7 +66,9 @@ public sealed class FamilyCapabilityResolver
         var purchaser = TryResolvePurchaser(credential);
         if (!string.IsNullOrEmpty(purchaser))
         {
-            return new ResolvedConnectionIdentity(await _entitlements.EvaluateForSession(purchaser, ct), AdultUnlocked: true);
+            return new ResolvedConnectionIdentity(
+                await _entitlements.EvaluateForSession(purchaser, ct),
+                await _adultSignal.ResolveAdultSignalAsync(credential, ct));
         }
 
         var device = await TryResolveDeviceAsync(credential, ct);
@@ -70,7 +80,9 @@ public sealed class FamilyCapabilityResolver
         // A family whose account row cannot be read gets the free baseline, but keeps the
         // device's own adult setting: the two answers are independent.
         var family = await TryReadEmailAsync(linked.AccountId, ct);
-        return new ResolvedConnectionIdentity(await _entitlements.EvaluateForSession(family, ct), linked.IsAdultConfirmedDevice);
+        return new ResolvedConnectionIdentity(
+            await _entitlements.EvaluateForSession(family, ct),
+            await _adultSignal.ResolveAdultSignalAsync(credential, ct));
     }
 
     private string? TryResolvePurchaser(string credential)

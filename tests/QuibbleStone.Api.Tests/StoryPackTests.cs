@@ -122,11 +122,13 @@ public class StoryPackTests
             http.Request.Headers.Authorization = "Bearer " + credentials.Protect(Buyer);
         }
 
+        var devices = new FamilyDeviceLinkService(new InMemoryFamilyLinkCodeStore(), new InMemoryFamilyDeviceTokenStore());
         var resolver = new FamilyCapabilityResolver(
             credentials,
-            new FamilyDeviceLinkService(new InMemoryFamilyLinkCodeStore(), new InMemoryFamilyDeviceTokenStore()),
+            devices,
             accounts,
-            new StoredValueEntitlementService(new DefaultUnlockedEntitlementService(), accounts, grants, TestSystemFlags.AllEnabled()));
+            new StoredValueEntitlementService(new DefaultUnlockedEntitlementService(), accounts, grants, TestSystemFlags.AllEnabled()),
+            new AdultSignalResolutionService(credentials, devices));
         var controller = new PacksController(resolver) { ControllerContext = new ControllerContext { HttpContext = http } };
 
         var ok = Assert.IsType<OkObjectResult>((await controller.Get(CancellationToken.None)).Result);

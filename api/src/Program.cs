@@ -1015,6 +1015,14 @@ builder.Services.AddSingleton<FamilyDeviceLinkService>();
 // The shared "credential -> capabilities" rule, used by GET /api/packs (the hub builds its own
 // from the same class). A singleton: every dependency is one.
 builder.Services.AddSingleton<FamilyCapabilityResolver>();
+// accounts-identity/10 (#247): the SHARED adult-signal resolver (AC-06, "one resolver,
+// not a fork"). The connect-time "adult unlock" decision (purchaser -> true; family-device
+// token -> its IsAdultConfirmedDevice flag; else false) extracted out of GameHub's inline
+// OnConnectedAsync branching so BOTH the hub (group play) and solo play's new
+// GET /api/accounts/adult-signal endpoint route through ONE definition and can never drift.
+// Returns ONLY the bool (identity discarded inside), fail-safe to false on any error (AC-04).
+// A singleton over the purchaser + device-link resolvers it already reuses.
+builder.Services.AddSingleton<IAdultSignalResolver, AdultSignalResolutionService>();
 
 // accounts-identity/09: the GLOBAL redeem/refresh ceiling (ADR 0003 security posture - a
 // per-IP-only limiter is defeated by IP rotation). In-code rather than a second rate-limit
