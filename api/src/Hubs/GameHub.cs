@@ -71,6 +71,7 @@ using QuibbleStone.Api.Entitlements;
 using QuibbleStone.Api.Party;
 using QuibbleStone.Api.Rooms;
 using QuibbleStone.Api.Safety;
+using QuibbleStone.Api.StepCounts;
 using QuibbleStone.Api.Telemetry;
 
 namespace QuibbleStone.Api.Hubs;
@@ -439,6 +440,7 @@ public sealed class GameHub : Hub
     private readonly SeatGraceService _grace;
     private readonly IConnectionEntitlementStore _connectionEntitlements;
     private readonly FamilyCapabilityResolver _familyCapabilities;
+    private readonly StepCounter? _steps;
     private readonly ILogger<GameHub> _logger;
 
     public GameHub(
@@ -457,7 +459,8 @@ public sealed class GameHub : Hub
         FamilyDeviceLinkService deviceLinks,
         IAccountStore accounts,
         IAdultSignalResolver adultSignal,
-        ILogger<GameHub> logger)
+        ILogger<GameHub> logger,
+        StepCounter? steps = null)
     {
         _rooms = rooms;
         _safety = safety;
@@ -502,6 +505,9 @@ public sealed class GameHub : Hub
         // that solo play's GET /api/accounts/adult-signal also uses (accounts-identity/10, AC-06).
         _familyCapabilities = new FamilyCapabilityResolver(purchaserCredentials, deviceLinks, accounts, entitlements, adultSignal);
         _logger = logger;
+        // analytics/02: totals of how many games reach each step. Always registered in the app;
+        // optional only so a test that does not care about counting need not supply one.
+        _steps = steps;
     }
 
     /// <summary>
@@ -699,6 +705,7 @@ public sealed class GameHub : Hub
         // this envelope only - never on the roster the whole room receives. Story 08's
         // Rejoin spends it to reclaim this seat after a drop.
         var reconnectToken = room.GetReconnectToken(Context.ConnectionId);
+        _steps?.CountOnce(room.Steps, StepNames.RoomCreated);
         return new CreateRoomResultDto(true, ToRoomState(room), null, reconnectToken);
     }
 
@@ -759,6 +766,7 @@ public sealed class GameHub : Hub
         var room = _rooms.TryGet(code);
         if (room is null)
         {
+            _steps?.Count(StepNames.RefusedRoomNotFound);
             return new JoinResultDto(
                 false,
                 null,
@@ -773,10 +781,12 @@ public sealed class GameHub : Hub
         {
             if (PartyRoomPolicy.IsChildDevice(_connectionEntitlements.TryGet(Context.ConnectionId)))
             {
+                _steps?.Count(StepNames.RefusedFamilyDevice);
                 return new JoinResultDto(false, null, "That room is for grown-ups, and this is a family device. If it is yours, sign in under Account first.");
             }
             if (!saysAdult)
             {
+                _steps?.Count(StepNames.AskedAge);
                 return new JoinResultDto(false, null, "That room is for grown-ups only.", NeedsAgeCheck: true);
             }
         }
@@ -794,6 +804,7 @@ public sealed class GameHub : Hub
         var roundPhase = room.CurrentRound?.Phase;
         if (string.Equals(roundPhase, "prompting", StringComparison.Ordinal))
         {
+            CountRoundRunningOnce();
             return new JoinResultDto(
                 false,
                 null,
@@ -807,10 +818,12 @@ public sealed class GameHub : Hub
         var name = (displayName ?? string.Empty).Trim();
         if (name.Length == 0)
         {
+            _steps?.Count(StepNames.RefusedNameLength);
             return new JoinResultDto(false, null, "Pick a display name so your crew knows who you are.");
         }
         if (name.Length > MaxDisplayNameLength)
         {
+            _steps?.Count(StepNames.RefusedNameLength);
             return new JoinResultDto(false, null, $"That name is a bit long - keep it to {MaxDisplayNameLength} characters.");
         }
 
@@ -820,6 +833,7 @@ public sealed class GameHub : Hub
         var verdict = await _safety.CheckAsync(name, Context.ConnectionAborted);
         if (!verdict.IsAllowed)
         {
+            _steps?.Count(StepNames.RefusedNameBlocked);
             return new JoinResultDto(false, null, verdict.Message);
         }
 
@@ -836,6 +850,7 @@ public sealed class GameHub : Hub
         var seat = room.AddPlayer(name, chosenVariant, Context.ConnectionId);
         if (seat == AddPlayerResult.RoomFull)
         {
+            _steps?.Count(StepNames.RefusedRoomFull);
             return new JoinResultDto(
                 false,
                 null,
@@ -843,8 +858,13 @@ public sealed class GameHub : Hub
         }
         if (seat == AddPlayerResult.NameTaken)
         {
+            _steps?.Count(StepNames.RefusedNameTaken);
             return new JoinResultDto(false, null, "That name is taken in this room - try another.");
         }
+
+        _steps?.Count(StepNames.PlayerJoined);
+        _steps?.CountOnce(room.Steps, StepNames.CrewJoined);
+        Context.Items.Remove(RoundRunningCounted);
 
         // Subscribe this connection to the room group so it receives future
         // roster/round broadcasts, then broadcast the new roster to everyone in
@@ -858,6 +878,21 @@ public sealed class GameHub : Hub
         var reconnectToken = room.GetReconnectToken(Context.ConnectionId);
         return new JoinResultDto(true, ToRoomState(room), null, reconnectToken, RoundInProgress: roundPhase is not null);
     }
+
+    /// <summary>
+    /// Counts "a round was already running" once per wait. A waiting phone asks again every
+    /// few seconds (useJoinWhenReady.ts), which would otherwise look like dozens of refusals.
+    /// The marker lives on the connection, in memory, and is cleared once they are seated.
+    /// </summary>
+    private void CountRoundRunningOnce()
+    {
+        if (Context.Items.TryAdd(RoundRunningCounted, true))
+        {
+            _steps?.Count(StepNames.RefusedRoundRunning);
+        }
+    }
+
+    private const string RoundRunningCounted = "steps.round-running-counted";
 
     /// <summary>
     /// session-engine/08: reclaim a held seat and resume the round.
@@ -1434,6 +1469,10 @@ public sealed class GameHub : Hub
         //    construction: no code / nickname / connectionId (AC-04).
         TrackUsageRoundStarted(round, room.PlayerCount);
 
+        // The second call counts only a round started after this game has finished one.
+        _steps?.CountOnce(room.Steps, StepNames.FirstRoundStarted);
+        _steps?.CountOnce(room.Steps, StepNames.PlayedAgain, after: StepNames.FirstRoundFinished);
+
         return new StartRoundResultDto(true, null);
     }
 
@@ -2006,6 +2045,7 @@ public sealed class GameHub : Hub
             // never blocks or faults the reveal (AC-08), no per-person identity (AC-04).
             var durationMs = (DateTimeOffset.UtcNow - round.StartedUtc).TotalMilliseconds;
             TrackUsageRoundCompleted(round, durationMs);
+            _steps?.CountOnce(room.Steps, StepNames.FirstRoundFinished);
         }
     }
 

@@ -31,6 +31,7 @@
 // ----------------------------------------------------------------------------
 
 import { getOrCreateDeviceId } from './deviceId';
+import { postAnonymous } from './postAnonymous';
 
 /** The two anonymous usage event types (mirrors the server's UsageTelemetry). */
 export type UsageEventType = 'RoundStarted' | 'RoundCompleted';
@@ -76,41 +77,9 @@ export function buildUsagePayload(
   };
 }
 
-/**
- * Fire-and-forget: sends the payload to the API via navigator.sendBeacon, with a
- * fetch keepalive fallback. Never awaited, never retried, every failure swallowed
- * - a usage beacon must never surface to a player or wedge/delay a round (AC-08).
- * Mirrors errorBeacon.ts's sendClientError transport exactly.
- */
+/** Fire-and-forget. See postAnonymous.ts for why a failure is always swallowed. */
 function sendUsage(payload: UsagePayload): void {
-  const url = `${import.meta.env.VITE_API_BASE_URL}${USAGE_ENDPOINT}`;
-  const body = JSON.stringify(payload);
-
-  try {
-    // sendBeacon is the ideal transport (survives page unload, no response to
-    // handle). It exists in browsers but not in every test/SSR environment, so
-    // guard it and fall back to fetch keepalive.
-    if (typeof navigator !== 'undefined' && typeof navigator.sendBeacon === 'function') {
-      const blob = new Blob([body], { type: 'application/json' });
-      navigator.sendBeacon(url, blob);
-      return;
-    }
-  } catch {
-    // fall through to fetch below
-  }
-
-  try {
-    void fetch(url, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body,
-      keepalive: true,
-    }).catch(() => {
-      // Best-effort: a down / slow / unreachable endpoint is a no-op here.
-    });
-  } catch {
-    // Swallowed: telemetry must never surface to a player or wedge the app.
-  }
+  postAnonymous(USAGE_ENDPOINT, payload);
 }
 
 /**

@@ -1,7 +1,8 @@
 // ----------------------------------------------------------------------------
 //  OperationsPanel - the Operations JOB tab (sysadmin-console/05, AC-04; extended
 //  by sysadmin-console/06, issue #233): the "keep the app running smoothly"
-//  surface, composing the screens that job covers today - Stripe mode (story 04's
+//  surface, composing the screens that job covers today - how far games get
+//  (<StepTotalsPanel/>, analytics/02), then Stripe mode (story 04's
 //  <StripeModePanel/>, relocated as-is, unchanged), then the read-only
 //  runtime-settings view (<SettingsPanel/>, dependency-tolerant of
 //  `control-plane/01`, not yet built), then the read-only operator action-log
@@ -18,6 +19,7 @@
 // ----------------------------------------------------------------------------
 
 import { Stack } from '@mui/material';
+import { StepTotalsPanel } from './StepTotalsPanel';
 import { StripeModePanel } from './StripeModePanel';
 import { SettingsPanel } from './SettingsPanel';
 import { ActionLogView } from './ActionLogView';
@@ -36,6 +38,7 @@ interface OperationsPanelProps {
 export function OperationsPanel({ operatorEmail, credential }: OperationsPanelProps) {
   return (
     <Stack spacing={4}>
+      <StepTotalsPanel credential={credential} />
       <StripeModePanel operatorEmail={operatorEmail} credential={credential} />
       <SettingsPanel operatorEmail={operatorEmail} credential={credential} />
       <ActionLogView operatorEmail={operatorEmail} credential={credential} />
