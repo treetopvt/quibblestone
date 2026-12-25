@@ -6,7 +6,7 @@
 //  see the engine/modes test conventions):
 //    1. The registry pairs each mode with the RIGHT ModeConfig and the right
 //       surface SLOT (Word Bank -> answerSurface, Progressive Story ->
-//       seeContext, Progressive Reveal -> revealPresentation, Classic blind ->
+//       seeContext, Progressive Reveal -> revealPaceMs, Classic blind ->
 //       no surfaces). Calling a *Surfaces factory builds a React element object
 //       (createElement) but never renders it, so we can assert WHICH slot is
 //       populated without a DOM.
@@ -119,7 +119,7 @@ describe('SoloMode.fillSurfaces / revealSurfaces slot wiring', () => {
     const fill = mode.fillSurfaces(fillContext());
     expect(fill.answerSurface).toBeUndefined();
     expect(fill.seeContext).toBeUndefined();
-    expect(mode.revealSurfaces(revealContext()).revealPresentation).toBeUndefined();
+    expect(mode.revealSurfaces(revealContext()).revealPaceMs).toBeUndefined();
   });
 
   it('Word Bank supplies answerSurface only', () => {
@@ -127,7 +127,7 @@ describe('SoloMode.fillSurfaces / revealSurfaces slot wiring', () => {
     const fill = mode.fillSurfaces(fillContext());
     expect(fill.answerSurface).toBeDefined();
     expect(fill.seeContext).toBeUndefined();
-    expect(mode.revealSurfaces(revealContext()).revealPresentation).toBeUndefined();
+    expect(mode.revealSurfaces(revealContext()).revealPaceMs).toBeUndefined();
   });
 
   it('Progressive Story supplies seeContext only', () => {
@@ -135,15 +135,15 @@ describe('SoloMode.fillSurfaces / revealSurfaces slot wiring', () => {
     const fill = mode.fillSurfaces(fillContext());
     expect(fill.seeContext).toBeDefined();
     expect(fill.answerSurface).toBeUndefined();
-    expect(mode.revealSurfaces(revealContext()).revealPresentation).toBeUndefined();
+    expect(mode.revealSurfaces(revealContext()).revealPaceMs).toBeUndefined();
   });
 
-  it('Progressive Reveal supplies revealPresentation only', () => {
+  it('Progressive Reveal supplies revealPaceMs only', () => {
     const mode = findSoloMode('progressive-reveal');
     const fill = mode.fillSurfaces(fillContext());
     expect(fill.answerSurface).toBeUndefined();
     expect(fill.seeContext).toBeUndefined();
-    expect(mode.revealSurfaces(revealContext()).revealPresentation).toBeDefined();
+    expect(mode.revealSurfaces(revealContext()).revealPaceMs).toBeDefined();
   });
 });
 

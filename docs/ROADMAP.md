@@ -124,6 +124,11 @@ of the 2026-07-04 view and predates this update.)
   build; Playwright (4 specs) covers smoke/routing/group-mode/reconnect but is
   **not in CI** and has drifted (see Open).
 
+- **The reveal, louder** (2026-12-24, `reveal-delight/05`, `ai-voice-narration/01`,
+  `group-play/06`): words land one by one with sound, the tale reads aloud in the
+  device's own voice, one mute button covers everything, and the host can skip an idle
+  player.
+
 ## Open / near-done
 
 | Item | Story / ref | Note |

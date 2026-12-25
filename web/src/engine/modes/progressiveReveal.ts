@@ -8,19 +8,16 @@
 //  `answer`, `reveal` - nothing else. There is no bespoke "progressive reveal"
 //  branch anywhere in the engine (engine.ts's collectWord/assemble.ts's
 //  assemble are mode-agnostic and never branch on `mode.id`); the only other
-//  piece this story adds is a presentation component
-//  (web/src/pages/reveal/ProgressiveRevealPresentation.tsx) that plugs into
-//  the `revealPresentation` slot Reveal.tsx already exposes (game-modes/03) -
-//  it does not live here, because a React node is a UI concern, not engine
-//  config (see mode.ts's own "no React" header note, and modeSurfaces.ts's
-//  header for why surfaces are colocated with the pages that consume them).
+//  piece is one number, the reveal's pace
+//  (progressiveRevealSurfaces in web/src/pages/modeSurfaces.ts). It does not
+//  live here because pacing is a UI concern, not engine config (see mode.ts).
 //
 //  The three axes for Progressive Reveal:
 //    - see: 'subject-only' - IDENTICAL to Classic blind while filling: players
 //                           see only the tale's title/subject, never the
 //                           surrounding narrative or one another's words.
 //                           This mode supplies no `seeContext`/`answerSurface`
-//                           override (AC-01) - only its `revealPresentation`
+//                           override (AC-01) - only its reveal pace
 //                           differs from Classic blind.
 //    - answer: 'free-text' - players type any word; engine.ts's collectWord
 //                             routes it through the injected SafetyCheck
@@ -42,7 +39,7 @@
 //
 //  Who imports this: the (out-of-scope) future mode picker that pairs this
 //  ModeConfig with its ModeSurfaces value (progressiveRevealSurfaces, see
-//  ../../pages/reveal/ProgressiveRevealPresentation.tsx) and wires both into
+//  ../../pages/modeSurfaces.ts) and wires both into
 //  a live round.
 // ----------------------------------------------------------------------------
 

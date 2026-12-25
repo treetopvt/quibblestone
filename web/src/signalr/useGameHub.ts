@@ -729,8 +729,6 @@ export interface UseGameHub {
    * hub's "GoldenGuardianVoteCast" broadcast. Resets to 0 on a fresh round / leave.
    */
   goldenGuardianVotedCount: number;
-  /** reveal-delight/03 (AC-02): the total present voters (the "M" in "N of M voted"). Resets to 0 on a fresh round / leave. */
-  goldenGuardianTotalVoters: number;
   /**
    * reveal-delight/03 (AC-03): whether the current reveal's Golden Guardian vote has
    * RESOLVED (every present player voted, or the host closed it). Distinguishes
@@ -788,6 +786,13 @@ export interface UseGameHub {
    * the hub is not ready.
    */
   remixWord: (blankIndex: number, word: string) => Promise<{ accepted: boolean; message?: string }>;
+  /**
+   * group-play/06: host-only skip of an idle player. Sends one spark word per template
+   * blank; the SERVER checks the host, vets the words, and uses only the ones that
+   * player still owed. The usual CollectProgress / RevealReady broadcasts move everyone
+   * on. Resolves with { ok, error }, where error is kid-readable.
+   */
+  skipPlayer: (nickname: string, sparkWords: string[]) => Promise<{ ok: boolean; error: string | null }>;
   /**
    * Start a round as the host (group-play/01; story-selection/02 adds the
    * length parameter; group-play/05 adds the host's chosen MODE; story-selection/06
@@ -992,7 +997,6 @@ export function useGameHub(): UseGameHub {
   // (winner) broadcasts. All ephemeral per reveal: RESET on a fresh RoundStarted /
   // BackToLobby / RoundAborted / leave, exactly like the reaction tally.
   const [goldenGuardianVotedCount, setGoldenGuardianVotedCount] = useState(0);
-  const [goldenGuardianTotalVoters, setGoldenGuardianTotalVoters] = useState(0);
   const [goldenGuardianResolved, setGoldenGuardianResolved] = useState(false);
   const [goldenGuardianWinningBlankId, setGoldenGuardianWinningBlankId] = useState<string | null>(null);
   // A friendly notice shown on the lobby when a round was reset because a player
@@ -1084,7 +1088,6 @@ export function useGameHub(): UseGameHub {
     setReveal(null);
     setReactionCounts(ZERO_REACTIONS);
     setGoldenGuardianVotedCount(0);
-    setGoldenGuardianTotalVoters(0);
     setGoldenGuardianResolved(false);
     setGoldenGuardianWinningBlankId(null);
     setCrownedSessionId(null);
@@ -1260,7 +1263,6 @@ export function useGameHub(): UseGameHub {
     // round's CrownedNickname) and cleared on leave (clearRoom).
     const resetGoldenGuardianVote = () => {
       setGoldenGuardianVotedCount(0);
-      setGoldenGuardianTotalVoters(0);
       setGoldenGuardianResolved(false);
       setGoldenGuardianWinningBlankId(null);
     };
@@ -1331,7 +1333,6 @@ export function useGameHub(): UseGameHub {
       // Nickname) - the previous round's winner wears it now (AC-04); it is null when
       // not re-awarded, which clears a stale crown.
       setGoldenGuardianVotedCount(0);
-      setGoldenGuardianTotalVoters(0);
       setGoldenGuardianResolved(false);
       setGoldenGuardianWinningBlankId(null);
       setCrownedSessionId(info.crownedNickname ?? null);
@@ -1400,7 +1401,6 @@ export function useGameHub(): UseGameHub {
     const handleGoldenGuardianVoteCast = (payload: GoldenGuardianVoteCast) => {
       if (cancelled || !inRoomRef.current) return;
       setGoldenGuardianVotedCount(payload.votedCount);
-      setGoldenGuardianTotalVoters(payload.totalVoters);
     };
     connection.on('GoldenGuardianVoteCast', handleGoldenGuardianVoteCast);
 
@@ -1905,6 +1905,28 @@ export function useGameHub(): UseGameHub {
     [resetRoomState],
   );
 
+  const skipPlayer = useCallback(
+    async (nickname: string, sparkWords: string[]): Promise<{ ok: boolean; error: string | null }> => {
+      const connection = connectionRef.current;
+      const code = roomCodeRef.current;
+      if (!connection || connection.state !== HubConnectionState.Connected || !code) {
+        return { ok: false, error: "We're not connected yet - give it a moment and try again." };
+      }
+      try {
+        const result = await connection.invoke<SubmitWordResult>('SkipPlayer', code, nickname, sparkWords);
+        // session-engine/13 (AC-03/W1): see startRound's matching comment above.
+        if (isRoomNotFoundError(result.error)) {
+          resetRoomState();
+          clearReconnectHandle();
+        }
+        return result;
+      } catch {
+        return { ok: false, error: 'Something went off - give it a moment and try again.' };
+      }
+    },
+    [resetRoomState],
+  );
+
   const remixWord = useCallback(
     async (blankIndex: number, word: string): Promise<{ accepted: boolean; message?: string }> => {
       const connection = connectionRef.current;
@@ -2020,12 +2042,12 @@ export function useGameHub(): UseGameHub {
     react,
     crownedNickname,
     goldenGuardianVotedCount,
-    goldenGuardianTotalVoters,
     goldenGuardianResolved,
     goldenGuardianWinningBlankId,
     castGoldenGuardianVote,
     closeGoldenGuardianVoting,
     submitWord,
+    skipPlayer,
     remixWord,
     createRoom,
     joinRoom,

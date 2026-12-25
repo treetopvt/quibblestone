@@ -33,10 +33,10 @@ describe('modeSurfaces', () => {
   it('allows any subset of the three surfaces to be supplied independently', () => {
     const onlyAnswerSurface: ModeSurfaces = { answerSurface: 'a node' };
     const onlySeeContext: ModeSurfaces = { seeContext: 'a node' };
-    const onlyRevealPresentation: ModeSurfaces = { revealPresentation: 'a node' };
+    const onlyRevealPace: ModeSurfaces = { revealPaceMs: 1000 };
 
     expect(onlyAnswerSurface.seeContext).toBeUndefined();
     expect(onlySeeContext.answerSurface).toBeUndefined();
-    expect(onlyRevealPresentation.answerSurface).toBeUndefined();
+    expect(onlyRevealPace.answerSurface).toBeUndefined();
   });
 });

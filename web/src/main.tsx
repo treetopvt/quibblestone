@@ -35,6 +35,7 @@ import { PurchaserSessionProvider } from './account/PurchaserSession';
 import { installErrorBeacon } from './telemetry/errorBeacon';
 import { initAnalytics } from './telemetry/analytics';
 import { ConsentBanner, ErrorBoundary } from './components';
+import { unlockSoundOnFirstTouch } from './audio/soundEffects';
 import './fontawesome';
 
 // AC-06: install the anonymous client-error beacon before the app mounts, so an
@@ -44,6 +45,9 @@ installErrorBeacon();
 // analytics/01: install product analytics (GA4 + Clarity) once at startup. No-op
 // when unconfigured; consent-gated + anonymous by construction (see analytics.ts).
 initAnalytics();
+
+// Browsers keep audio locked until the player touches the page (audio/soundEffects.ts).
+unlockSoundOnFirstTouch();
 
 const rootElement = document.getElementById('root');
 if (!rootElement) {

@@ -17,6 +17,7 @@ real-time sync early de-risks the scariest part").
 - [x] 03 - Collect words and ready the reveal
 - [x] 04 - Round complete and replay loop
 - [x] 05 - Group mode selection (the host picks the mode for the room)
+- [x] 06 - Skip an idle player
 
 ## Dependencies
 - session-engine (room + roster)

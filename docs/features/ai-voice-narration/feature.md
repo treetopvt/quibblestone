@@ -28,9 +28,9 @@ for the provider key), section 6 (only vetted text is ever spoken).
 <!-- Status: Not Started | In Progress | Complete | Blocked | Dropped -->
 | Story | Issue | Title | Status |
 |---|---|---|---|
-| 01 | TBD | Narrate the assembled tale with TTS | Not Started |
+| 01 | TBD | [Read the tale aloud with the device's voice](./01-read-aloud-device-voice.md) | Complete |
 | 02 | TBD | Character voice picker - player chooses AND changes the narrator's voice (**filed ahead:** [`02-character-voice-picker.md`](./02-character-voice-picker.md)) | Not Started |
-| 03 | TBD | Wire the reserved narration bar (play/pause, waveform) | Not Started |
+| 03 | TBD | Wire the reserved narration bar (play/pause, waveform) - shipped with 01 | Complete |
 | 04 | TBD | Safety: only vetted, family-safe text is spoken | Not Started |
 | 05 | TBD | Gate behind the ai.voice entitlement | Not Started |
 

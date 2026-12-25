@@ -165,6 +165,12 @@ import {
   // display; faUnlock (already registered above for the billing paywall) is reused
   // for the "Recover" CTA.
   faKey,
+  // Reveal playback + sound (ai-voice-narration/01, reveal-delight/05) and the
+  // host's "Skip" control (group-play/06). faPlay is already registered above.
+  faPause,
+  faVolumeHigh,
+  faVolumeXmark,
+  faForward,
 } from '@fortawesome/free-solid-svg-icons';
 // FavoriteStarButton (story-selection/06, AC-01): the OUTLINE star for the
 // not-favorited state. The FILLED star reuses the faStar already registered
@@ -172,6 +178,10 @@ import {
 import { faStar as faStarRegular } from '@fortawesome/free-regular-svg-icons';
 
 library.add(
+  faPause,
+  faVolumeHigh,
+  faVolumeXmark,
+  faForward,
   faBolt,
   faPlug,
   faCircleCheck,
