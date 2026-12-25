@@ -11,8 +11,9 @@ public class AiFeatureSwitchTests
 {
     [Theory]
     [InlineData(SettingsCatalog.AiStoriesEnabled)]
+    [InlineData(SettingsCatalog.AiStoriesPlayEnabled)]
     [InlineData(SettingsCatalog.AiAwardsEnabled)]
-    public async Task Both_features_are_off_by_default(string key)
+    public async Task Every_AI_feature_is_off_by_default(string key)
     {
         var status = await AiFeatureTestKit.Switch(new SelfCheckedFilter()).GetStatusAsync(key);
 

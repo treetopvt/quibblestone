@@ -15,6 +15,7 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using QuibbleStone.Api.Admin;
 using QuibbleStone.Api.Ai;
+using QuibbleStone.Api.Content;
 using QuibbleStone.Api.Content.Factory;
 using QuibbleStone.Api.Entitlements;
 using QuibbleStone.Api.Safety;
@@ -140,6 +141,39 @@ public class StoryFactoryApiTests
         Assert.Equal(HttpStatusCode.Unauthorized, await StartAsync(anonymous, count: 1));
     }
 
+    [Fact]
+    public async Task An_approved_story_is_played_only_while_switched_on_and_can_be_withdrawn()
+    {
+        await using var app = new FactoryApp(new ScriptedModel(StoryScriptTests.Valid));
+        var client = await app.OperatorAsync();
+        var catalog = app.Services.GetRequiredService<TemplateCatalog>();
+        var id = Assert.Single((await RunBatchAsync(client, count: 1)).Stories).Id;
+
+        // Approved but not switched on: nobody gets it.
+        await client.PostAsync($"{Path}/{id}/approve", null);
+        Assert.False((await QueueAsync(client)).InPlay);
+        Assert.Empty(await SoloStoriesAsync(app));
+        Assert.DoesNotContain(catalog.Entries, entry => entry.Id == id);
+
+        // Switched on: solo and group both have it, as a free story.
+        await app.SetAsync(SettingsCatalog.AiStoriesPlayEnabled, "true");
+        await app.Services.GetRequiredService<ApprovedStoryLibrary>().RefreshAsync();
+        Assert.Equal(id, Assert.Single(await SoloStoriesAsync(app)).Id);
+        Assert.Null(Assert.Single(catalog.Entries, entry => entry.Id == id).PackId);
+
+        // Withdrawn: out of both at once and waiting for review, but a round in progress keeps its text.
+        Assert.Equal(id, Assert.Single((await QueueAsync(client)).Approved).Id);
+        Assert.Equal(HttpStatusCode.OK, (await client.PostAsync($"{Path}/{id}/withdraw", null)).StatusCode);
+        Assert.Empty(await SoloStoriesAsync(app));
+        Assert.DoesNotContain(catalog.Entries, entry => entry.Id == id);
+        Assert.NotNull(catalog.FindServerStory(id));
+        Assert.Equal(id, Assert.Single((await QueueAsync(client)).Stories).Id);
+        Assert.Equal(HttpStatusCode.NotFound, (await client.PostAsync($"{Path}/{id}/withdraw", null)).StatusCode);
+    }
+
+    private static async Task<StoryTemplate[]> SoloStoriesAsync(FactoryApp app) =>
+        (await app.CreateClient().GetFromJsonAsync<StoryTemplate[]>("/api/stories"))!;
+
     private static async Task<HttpStatusCode> StartAsync(HttpClient client, int count, string? theme = null) =>
         (await client.PostAsJsonAsync($"{Path}/batches", new StartStoryBatchRequest(count, theme))).StatusCode;
 
@@ -186,8 +220,7 @@ public class StoryFactoryApiTests
         {
             if (switchedOn)
             {
-                await Services.GetRequiredService<IRuntimeSettingsService>()
-                    .SetOverrideAsync(SettingsCatalog.AiStoriesEnabled, "true", Operator, DateTimeOffset.UtcNow);
+                await SetAsync(SettingsCatalog.AiStoriesEnabled, "true");
             }
 
             var credential = Services.GetRequiredService<IDataProtectionProvider>()
@@ -198,6 +231,9 @@ public class StoryFactoryApiTests
             client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", credential);
             return client;
         }
+
+        public Task SetAsync(string key, string value) =>
+            Services.GetRequiredService<IRuntimeSettingsService>().SetOverrideAsync(key, value, Operator, DateTimeOffset.UtcNow);
 
         public Task<IReadOnlyList<StoryCandidate>> ListAsync(StoryCandidateStatus status) =>
             Services.GetRequiredService<IStoryCandidateStore>().ListAsync(status);
