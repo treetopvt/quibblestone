@@ -287,7 +287,7 @@ rotation, unmetered telemetry endpoints; the Google Fonts dependency was removed
   the connection-string flag) + the TTL sweep (#150); the report/takedown queue
   is already live.
 - **Paid plan** (`billing-entitlements`, `story-packs/02-03`): the Family Plan is enforced
-  on the server and the Spooky Pack has 12 tales. What is left is the owner's checklist,
+  on the server, and the Spooky and Road Trip packs have 12 tales each. What is left is the owner's checklist,
   [`paid-plan-go-live.md`](runbooks/paid-plan-go-live.md), including a real Stripe
   test-mode pass.
 - **Go live on Stripe**: real keys + price ids via the runbook (the dual-mode

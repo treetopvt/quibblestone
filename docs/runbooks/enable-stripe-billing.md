@@ -89,7 +89,7 @@ real operator sign-in (the `Operator__AllowedEmails` allowlist below). The old
 gh variable set STRIPE_ENABLED --body true
 gh variable set STRIPE_TEST_TIP_PRICE_ID --body 'price_...'   # the TEST tip price
 gh variable set STRIPE_LIVE_TIP_PRICE_ID --body 'price_...'   # the LIVE tip price
-# paid plan, per mode: STRIPE_{TEST,LIVE}_FAMILY_PLAN_YEARLY_PRICE_ID / _FAMILY_PLAN_PRICE_ID (monthly) / _PACK_SPOOKY_PRICE_ID
+# paid plan, per mode: STRIPE_{TEST,LIVE}_FAMILY_PLAN_YEARLY_PRICE_ID / _FAMILY_PLAN_PRICE_ID (monthly) / _PACK_SPOOKY_PRICE_ID / _PACK_ROAD_TRIP_PRICE_ID
 ```
 
 You still create the products + a **webhook per mode** in the Stripe dashboard (Parts
@@ -173,6 +173,7 @@ Actions -> Variables) - they are not secret:
 | `STRIPE_TIP_PRICE_ID` | `price_...` (the tip) | yes when enabled |
 | `STRIPE_FAMILY_PLAN_PRICE_ID` | `price_...` | optional (paywall plan) |
 | `STRIPE_PACK_SPOOKY_PRICE_ID` | `price_...` | optional (example pack) |
+| `STRIPE_PACK_ROAD_TRIP_PRICE_ID` | `price_...` | optional (Road Trip Pack) |
 
 ```bash
 gh variable set STRIPE_ENABLED --body true

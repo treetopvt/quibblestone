@@ -113,3 +113,7 @@ safety applies to pack content exactly as it does to base content).
   `StoryPackAccess.MayPlay`, applied in `GameHub.StartRound` for rooms and
   `GET /api/packs` for solo. An unlocked pack simply joins the random pool. Still open:
   the Vault browser (01), choosing a pack to play from, and the Holiday and Road-Trip packs.
+- 2026-12-25: Added the Road Trip Pack (12 tales, `api/src/Content/Packs/road-trip.json`),
+  sold alone or opened by the Family Plan. The single price is $2.99. The shop
+  no longer lists a pack that has no price id, unless the family already has it. The Holiday
+  pack is still open.
