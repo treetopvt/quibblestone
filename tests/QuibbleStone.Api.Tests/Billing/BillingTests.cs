@@ -64,16 +64,18 @@ public class BillingTests
         Assert.True(plan.IsPurchasable);
     }
 
-    [Fact]
-    public void Pack_maps_to_its_single_capability_key_as_a_one_time_payment()
+    [Theory]
+    [InlineData("pack.spooky")]
+    [InlineData("pack.road-trip")]
+    public void Pack_maps_to_its_single_capability_key_as_a_one_time_payment(string productId)
     {
         var catalog = new ProductCatalog();
 
-        var pack = catalog.Resolve("pack.spooky", ConfiguredModeConfig());
+        var pack = catalog.Resolve(productId, ConfiguredModeConfig());
 
         Assert.NotNull(pack);
         Assert.Equal(CheckoutMode.Payment, pack!.Mode);
-        Assert.Equal(new[] { "pack.spooky" }, pack.CapabilityKeys);
+        Assert.Equal(new[] { productId }, pack.CapabilityKeys);
     }
 
     [Fact]

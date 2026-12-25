@@ -43,6 +43,7 @@
 
 using Azure.Data.Tables;
 using Microsoft.Extensions.Logging;
+using QuibbleStone.Api.Retention;
 
 namespace QuibbleStone.Api.Telemetry;
 
@@ -55,13 +56,20 @@ namespace QuibbleStone.Api.Telemetry;
 /// fire-and-forget caller is never faulted and gameplay is never gated
 /// (AC-03/AC-05). Carries NO PII (AC-04).
 /// </summary>
-public sealed class TableStorageTelemetrySink : ITelemetrySink
+public sealed class TableStorageTelemetrySink : ITelemetrySink, IExpiringStore
 {
     /// <summary>The table name the serve log lands in (created on first write if absent).</summary>
     public const string TableName = "StoryServes";
 
     /// <summary>The table name the feedback votes land in (created on first write if absent).</summary>
     public const string FeedbackTableName = "StoryFeedback";
+
+    /// <summary>
+    /// How long play and thumbs records are kept: 12 months, enough to compare one year's
+    /// holidays with the next. The privacy policy states this number
+    /// (web/src/legal/legalContent.ts), so change both together.
+    /// </summary>
+    public const int RetentionDays = 365;
 
     private readonly TableClient _table;
     private readonly TableClient _feedbackTable;
@@ -172,6 +180,18 @@ public sealed class TableStorageTelemetrySink : ITelemetrySink
                 "Feedback-log write failed for template {TemplateId} (swallowed - telemetry never gates gameplay).",
                 feedbackEvent.TemplateId);
         }
+    }
+
+    /// <inheritdoc />
+    public async Task<IReadOnlyList<DeletedCount>> DeleteExpiredAsync(DateTimeOffset now, CancellationToken ct = default)
+    {
+        var cutoff = now.AddDays(-RetentionDays);
+        var filter = TableClient.CreateQueryFilter($"TimestampUtc le {cutoff}");
+
+        var plays = await TableSweep.DeleteUnchangedAsync(_table, await TableSweep.FindAsync(_table, filter, ct), ct);
+        var votes = await TableSweep.DeleteUnchangedAsync(
+            _feedbackTable, await TableSweep.FindAsync(_feedbackTable, filter, ct), ct);
+        return [new("play records", plays), new("thumbs records", votes)];
     }
 
     /// <summary>

@@ -22,8 +22,8 @@
 //  Expiry (AC-05): a published tale is an ephemeral keepsake, not a system of
 //  record (README section 4). ExpiresUtc caps its life; the read side treats a
 //  tale at or past that instant as GONE (lazy expiry-on-read via IsExpired),
-//  mirroring the room registry's lazy idle sweep. No background reaper is needed
-//  at toy scale.
+//  mirroring the room registry's lazy idle sweep. RetentionSweepService deletes the
+//  row itself within about a day, whether or not anyone opens the link again.
 //
 //  MODERATION TAKEDOWN IS A SOFT-DELETE (keepsake-vault/04, issue #231): the
 //  operator "confirm-hidden" action (sysadmin-console/03) no longer HARD-deletes

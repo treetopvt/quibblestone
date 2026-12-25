@@ -40,12 +40,7 @@ public static class StoryPackLibrary
         Packs = Load();
         StoriesById = Packs.SelectMany(pack => pack.Stories).ToDictionary(story => story.Id, StringComparer.Ordinal);
         CatalogEntries = Packs
-            .SelectMany(pack => pack.Stories.Select(story => new TemplateCatalogEntry(
-                story.Id,
-                story.Tags.FamilySafe,
-                story.Blanks.Count,
-                HasWordBank: story.WordBank is { Count: > 0 },
-                PackId: pack.PackId)))
+            .SelectMany(pack => pack.Stories.Select(story => TemplateCatalogEntry.For(story, pack.PackId)))
             .ToList();
     }
 

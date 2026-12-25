@@ -12,6 +12,8 @@ public, so anything in it is free to read.
 3. Follow the writing guide in [`web/src/content/README.md`](../../../../web/src/content/README.md):
    three spark words per blank, 4 to 6 blanks for a quick tale or 8 to 12 for a full one, and
    the family-safe bar.
+   Players answer blind, so avoid "a" or "an" right before a blank ("one", "the" and "my"
+   work with any word), and do not open a sentence with a blank.
 4. Give a few stories a `wordBank` with words for every blank type they use, so the pack also
    plays in Word Bank mode. Include some stories with 10 or more blanks for 10-player rooms.
 5. Add the product `pack.<packId>` in `../../Billing/ProductCatalog.cs`, its price id in

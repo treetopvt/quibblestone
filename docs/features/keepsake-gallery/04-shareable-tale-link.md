@@ -154,9 +154,8 @@ child-safety and privacy guardrails. See [feature.md](./feature.md).
   - **Deploy hardening note:** behind App Service the true client IP arrives in
     `X-Forwarded-For`; wire ForwardedHeaders middleware so
     `Connection.RemoteIpAddress` reflects it (else all callers may share the proxy
-    bucket) - a one-liner recorded on the provisioning runbook. A periodic reaper /
-    Storage lifecycle policy for never-read expired rows is a softer follow-up
-    (lazy expiry-on-read only deletes rows that get fetched).
+    bucket) - a one-liner recorded on the provisioning runbook. Expired rows
+    that nobody opens again are deleted daily by `platform-devops/09` (#150).
 - **noindex (AC-03):** `X-Robots-Tag: noindex, nofollow` header on every `/t/{slug}`
   response plus `<meta name="robots" content="noindex, nofollow">`.
 - **Web (host-gated, opt-in):** `web/src/gallery/publishTale.ts`

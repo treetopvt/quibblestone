@@ -9,6 +9,7 @@
 //    PUT  {id}              -> save an edited story (still pending)
 //    POST {id}/approve      -> mark it fit to publish
 //    POST {id}/reject       -> turn it down
+//    POST {id}/withdraw     -> take an approved story out of the game, back to pending
 //
 //  APPROVAL IS THE ONLY WAY FORWARD: nothing else in the codebase sets Approved. Edits
 //  and approvals re-run the same moderation as generation, so a story cannot be edited
@@ -17,6 +18,9 @@
 //
 //  AGE TIER IS FIXED: it comes from the batch and cannot be changed here, because each
 //  tier was written and moderated to its own rules.
+//
+//  WITHDRAWING always works, even with every AI switch off: taking a story away from
+//  players must never be the thing that is refused.
 //
 //  Writes go through the operator action log BEFORE they take effect, like every other
 //  admin controller.
@@ -53,18 +57,25 @@ public sealed record StoryCandidateDto(
     IReadOnlyList<StoryPreviewPartDto> Preview,
     string Script);
 
+/// <summary>An approved story, as the console lists it.</summary>
+public sealed record ApprovedStoryDto(string Id, string Title, bool FamilySafe);
+
 /// <summary>Everything the console needs to draw the story queue.</summary>
 /// <param name="SwitchedOn">The operator's stored choice.</param>
 /// <param name="SafetyReady">Whether the safety filter passes its self-check.</param>
 /// <param name="AiAvailable">Whether AI is configured and not switched off system-wide.</param>
 /// <param name="Batch">The latest batch, or null.</param>
 /// <param name="Stories">Stories waiting for a decision, newest first.</param>
+/// <param name="InPlay">Whether approved stories are being dealt to players.</param>
+/// <param name="Approved">Approved stories, newest first.</param>
 public sealed record StoryQueueDto(
     bool SwitchedOn,
     bool SafetyReady,
     bool AiAvailable,
     StoryBatchProgress? Batch,
-    IReadOnlyList<StoryCandidateDto> Stories);
+    IReadOnlyList<StoryCandidateDto> Stories,
+    bool InPlay,
+    IReadOnlyList<ApprovedStoryDto> Approved);
 
 /// <summary>Body of POST batches.</summary>
 public sealed record StartStoryBatchRequest(int Count, string? Theme, bool FamilySafe = true);
@@ -88,6 +99,7 @@ public sealed class StoryCandidatesController : ControllerBase
     private readonly SystemFlagEvaluator _systemFlags;
     private readonly IAiOutputModerator _moderator;
     private readonly IOperatorActionLog _actionLog;
+    private readonly ApprovedStoryLibrary _library;
 
     public StoryCandidatesController(
         IStoryCandidateStore store,
@@ -95,7 +107,8 @@ public sealed class StoryCandidatesController : ControllerBase
         AiFeatureSwitch featureSwitch,
         SystemFlagEvaluator systemFlags,
         IAiOutputModerator moderator,
-        IOperatorActionLog actionLog)
+        IOperatorActionLog actionLog,
+        ApprovedStoryLibrary library)
     {
         _store = store;
         _batches = batches;
@@ -103,6 +116,7 @@ public sealed class StoryCandidatesController : ControllerBase
         _systemFlags = systemFlags;
         _moderator = moderator;
         _actionLog = actionLog;
+        _library = library;
     }
 
     /// <summary>The switch status, the latest batch, and every pending story.</summary>
@@ -111,13 +125,16 @@ public sealed class StoryCandidatesController : ControllerBase
     {
         var status = await _switch.GetStatusAsync(SettingsCatalog.AiStoriesEnabled, cancellationToken);
         var aiAvailable = await _systemFlags.IsEffectivelyEnabledAsync(SettingsCatalog.AiEnabled, cancellationToken);
+        var approved = await _store.ListAsync(StoryCandidateStatus.Approved, cancellationToken);
         var pending = await _store.ListAsync(StoryCandidateStatus.Pending, cancellationToken);
         return Ok(new StoryQueueDto(
             status.SwitchedOn,
             status.SafetyReady,
             aiAvailable,
             _batches.Latest,
-            pending.Select(ToDto).OfType<StoryCandidateDto>().ToArray()));
+            pending.Select(ToDto).OfType<StoryCandidateDto>().ToArray(),
+            await IsInPlayAsync(cancellationToken),
+            approved.Select(ToApprovedDto).ToArray()));
     }
 
     /// <summary>Starts a batch. Refused while the feature is off or another batch is running.</summary>
@@ -208,7 +225,10 @@ public sealed class StoryCandidatesController : ControllerBase
 
         await LogAsync("story.approve", id, "approved", cancellationToken);
         await DecideAsync(candidate, StoryCandidateStatus.Approved, cancellationToken);
-        return Ok(new StoryActionResult("Approved."));
+        await _library.RefreshAsync(cancellationToken);
+        return Ok(new StoryActionResult(await IsInPlayAsync(cancellationToken)
+            ? "Approved. Players can get this story within a minute."
+            : "Approved. Players will get it once approved stories are switched on."));
     }
 
     /// <summary>Rejects a pending story. Allowed even while the feature is off, since it only removes content.</summary>
@@ -224,6 +244,28 @@ public sealed class StoryCandidatesController : ControllerBase
         await DecideAsync(candidate, StoryCandidateStatus.Rejected, cancellationToken);
         return Ok(new StoryActionResult("Rejected. It will not be shown again."));
     }
+
+    /// <summary>Takes an approved story out of the game. It goes back to pending, where it can be edited, re-approved or rejected.</summary>
+    [HttpPost("{id}/withdraw")]
+    public async Task<IActionResult> Withdraw(string id, CancellationToken cancellationToken)
+    {
+        if (await _store.GetAsync(id, cancellationToken) is not { Status: StoryCandidateStatus.Approved } candidate)
+        {
+            return NotFound(new StoryActionResult("That story is not in the game."));
+        }
+
+        await LogAsync("story.withdraw", id, "withdrawn", cancellationToken);
+        await _store.SaveAsync(candidate with { Status = StoryCandidateStatus.Pending, ReviewedUtc = null }, cancellationToken);
+        await _library.RefreshAsync(cancellationToken);
+        return Ok(new StoryActionResult("This story leaves the game within a minute. It is waiting for review again."));
+    }
+
+    private async Task<bool> IsInPlayAsync(CancellationToken cancellationToken) =>
+        (await _switch.GetStatusAsync(SettingsCatalog.AiStoriesPlayEnabled, cancellationToken)).Enabled;
+
+    /// <summary>Lists even a script that no longer parses (by id), so it can still be withdrawn.</summary>
+    private static ApprovedStoryDto ToApprovedDto(StoryCandidate candidate) =>
+        new(candidate.Id, StoryScript.Parse(candidate.Script).Draft?.Title ?? candidate.Id, candidate.FamilySafe);
 
     private Task DecideAsync(StoryCandidate candidate, StoryCandidateStatus status, CancellationToken cancellationToken) =>
         _store.SaveAsync(candidate with { Status = status, ReviewedUtc = DateTimeOffset.UtcNow }, cancellationToken);

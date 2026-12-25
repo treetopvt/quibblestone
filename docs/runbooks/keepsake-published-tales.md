@@ -60,10 +60,10 @@ W-001):
   (place it BEFORE `app.UseRateLimiter()`; App Service terminates TLS at a trusted
   proxy). Consider tightening `KnownNetworks`/`KnownProxies` if you want to reject
   spoofed forwarded headers.
-- [ ] **(Softer) A reaper / Storage lifecycle policy** for never-read expired
-  rows. Expiry-on-read only deletes tales that get fetched; unread expired rows
-  linger. At toy scale on cheap Table Storage this is fine, but a periodic sweep
-  makes "does not accumulate unbounded" (AC-05) airtight.
+- [x] **Expired rows are deleted daily** by `RetentionSweepService`
+  (`platform-devops/09`, #150), whether or not the link is opened again. Nothing to
+  set up. It needs the app to be running: on a plan without Always On it runs about a
+  minute after each wake instead.
 - [ ] **(If a CDN / Front Door fronts `/t/*`)** confirm it preserves the
   `X-Robots-Tag: noindex, nofollow` response header and does not cache a tale
   past its TTL.

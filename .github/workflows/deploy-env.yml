@@ -389,6 +389,7 @@ jobs:
             [ -n "${{ vars.STRIPE_FAMILY_PLAN_PRICE_ID }}" ] && settings+=("Stripe__PriceIds__family-plan=${{ vars.STRIPE_FAMILY_PLAN_PRICE_ID }}")
             [ -n "${{ vars.STRIPE_FAMILY_PLAN_YEARLY_PRICE_ID }}" ] && settings+=("Stripe__PriceIds__family-plan-yearly=${{ vars.STRIPE_FAMILY_PLAN_YEARLY_PRICE_ID }}")
             [ -n "${{ vars.STRIPE_PACK_SPOOKY_PRICE_ID }}" ] && settings+=("Stripe__PriceIds__pack.spooky=${{ vars.STRIPE_PACK_SPOOKY_PRICE_ID }}")
+            [ -n "${{ vars.STRIPE_PACK_ROAD_TRIP_PRICE_ID }}" ] && settings+=("Stripe__PriceIds__pack.road-trip=${{ vars.STRIPE_PACK_ROAD_TRIP_PRICE_ID }}")
             have_price=1
           fi
 
@@ -402,6 +403,7 @@ jobs:
             [ -n "${{ vars.STRIPE_TEST_FAMILY_PLAN_PRICE_ID }}" ] && settings+=("Stripe__Test__PriceIds__family-plan=${{ vars.STRIPE_TEST_FAMILY_PLAN_PRICE_ID }}")
             [ -n "${{ vars.STRIPE_TEST_FAMILY_PLAN_YEARLY_PRICE_ID }}" ] && settings+=("Stripe__Test__PriceIds__family-plan-yearly=${{ vars.STRIPE_TEST_FAMILY_PLAN_YEARLY_PRICE_ID }}")
             [ -n "${{ vars.STRIPE_TEST_PACK_SPOOKY_PRICE_ID }}" ] && settings+=("Stripe__Test__PriceIds__pack.spooky=${{ vars.STRIPE_TEST_PACK_SPOOKY_PRICE_ID }}")
+            [ -n "${{ vars.STRIPE_TEST_PACK_ROAD_TRIP_PRICE_ID }}" ] && settings+=("Stripe__Test__PriceIds__pack.road-trip=${{ vars.STRIPE_TEST_PACK_ROAD_TRIP_PRICE_ID }}")
             have_price=1
           fi
 
@@ -415,6 +417,7 @@ jobs:
             [ -n "${{ vars.STRIPE_LIVE_FAMILY_PLAN_PRICE_ID }}" ] && settings+=("Stripe__Live__PriceIds__family-plan=${{ vars.STRIPE_LIVE_FAMILY_PLAN_PRICE_ID }}")
             [ -n "${{ vars.STRIPE_LIVE_FAMILY_PLAN_YEARLY_PRICE_ID }}" ] && settings+=("Stripe__Live__PriceIds__family-plan-yearly=${{ vars.STRIPE_LIVE_FAMILY_PLAN_YEARLY_PRICE_ID }}")
             [ -n "${{ vars.STRIPE_LIVE_PACK_SPOOKY_PRICE_ID }}" ] && settings+=("Stripe__Live__PriceIds__pack.spooky=${{ vars.STRIPE_LIVE_PACK_SPOOKY_PRICE_ID }}")
+            [ -n "${{ vars.STRIPE_LIVE_PACK_ROAD_TRIP_PRICE_ID }}" ] && settings+=("Stripe__Live__PriceIds__pack.road-trip=${{ vars.STRIPE_LIVE_PACK_ROAD_TRIP_PRICE_ID }}")
             have_price=1
           fi
 

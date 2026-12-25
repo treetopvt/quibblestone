@@ -44,6 +44,7 @@ using QuibbleStone.Api.Entitlements;
 using QuibbleStone.Api.Hubs;
 using QuibbleStone.Api.Invite;
 using QuibbleStone.Api.PublishedTales;
+using QuibbleStone.Api.Retention;
 using QuibbleStone.Api.Rooms;
 using QuibbleStone.Api.Safety;
 using QuibbleStone.Api.Settings;
@@ -649,6 +650,10 @@ else
 // counter; no storage, no config.
 builder.Services.AddSingleton<ClaimRedemptionCeiling>();
 
+// platform-devops/09 (#150): the daily background job that deletes expired public links,
+// expired unclaimed saved stories, and old play / thumbs records from the stores above.
+builder.Services.AddHostedService<RetentionSweepService>();
+
 // keepsake-gallery/04 (W-001, deployment hardening): make the per-IP publish
 // limiter actually per-IP behind App Service. The platform terminates TLS at its
 // front end, so Connection.RemoteIpAddress is the load balancer unless we honor
@@ -821,6 +826,11 @@ else
 builder.Services.AddSingleton<StoryWriter>();
 builder.Services.AddSingleton<StoryBatchService>();
 builder.Services.AddHostedService(sp => sp.GetRequiredService<StoryBatchService>());
+
+// ai-content-factory/03 (#80): the approved stories, kept in memory for TemplateCatalog (group
+// play) and GET /api/stories (solo play). Empty until ai.stories.play.enabled is turned on.
+builder.Services.AddSingleton<ApprovedStoryLibrary>();
+builder.Services.AddHostedService(sp => sp.GetRequiredService<ApprovedStoryLibrary>());
 
 // billing-entitlements/03 (#72): the Stripe billing seam. StripeOptions binds the
 // "Stripe" config section (SecretKey + WebhookSigningSecret are Key Vault-backed

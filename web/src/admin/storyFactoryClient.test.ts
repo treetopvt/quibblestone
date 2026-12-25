@@ -18,7 +18,7 @@ const story = {
   ],
   script: 'TITLE: The Runaway Pancake',
 };
-const queue = { switchedOn: true, safetyReady: true, aiAvailable: true, batch: null, stories: [story] };
+const queue = { switchedOn: true, safetyReady: true, aiAvailable: true, batch: null, stories: [story], inPlay: true, approved: [{ id: 'ai-2', title: 'Loud Soup', familySafe: true }] };
 
 function stubFetch(status: number, body: unknown) {
   const fetchMock = vi.fn().mockResolvedValue(new Response(JSON.stringify(body), { status }));
@@ -37,6 +37,11 @@ describe('asStoryQueue', () => {
     const noTier = { ...story, familySafe: undefined };
     const badPreview = { ...story, preview: [{ text: 'A ' }] };
     expect(asStoryQueue({ ...queue, stories: [noTier, badPreview, story] })?.stories).toEqual([story]);
+  });
+
+  it('treats missing or broken approved data as nothing in play', () => {
+    const read = asStoryQueue({ ...queue, inPlay: undefined, approved: [{ id: 'ai-2' }] });
+    expect(read).toMatchObject({ inPlay: false, approved: [] });
   });
 
   it('refuses a body that is not a queue', () => {

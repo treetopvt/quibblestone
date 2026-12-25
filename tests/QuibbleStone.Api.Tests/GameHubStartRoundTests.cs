@@ -535,31 +535,36 @@ public class GameHubStartRoundTests
         }
     }
 
-    [Fact]
-    public async Task A_free_room_cannot_ask_for_a_pack_story_by_id()
+    [Theory]
+    [InlineData("spooky-nervous-ghost")]
+    [InlineData("road-trip-gps-feelings")]
+    [InlineData("road-trip-gps-feelings", "pack.spooky")] // one pack does not open another
+    public async Task A_room_without_the_pack_cannot_ask_for_its_story_by_id(string storyId, params string[] unlocked)
     {
         var (hub, registry, _, _, _) = BuildHub("conn-host");
-        var room = RoomWith(registry);
+        var room = RoomWith(registry, unlocked);
 
-        var result = await hub.StartRound(room.Code, familySafe: true, lengthPref: "any", templateId: "spooky-nervous-ghost");
+        var result = await hub.StartRound(room.Code, familySafe: true, lengthPref: "any", templateId: storyId);
 
         Assert.False(result.Ok);
         Assert.Null(room.CurrentRound);
     }
 
     [Theory]
-    [InlineData(EntitlementCatalog.LibraryFull)]
-    [InlineData("pack.spooky")]
-    public async Task An_unlocked_room_plays_a_pack_story_and_every_player_receives_its_text(string capability)
+    [InlineData(EntitlementCatalog.LibraryFull, "spooky-nervous-ghost", "The Ghost Who Was Afraid of Everything")]
+    [InlineData("pack.spooky", "spooky-nervous-ghost", "The Ghost Who Was Afraid of Everything")]
+    [InlineData(EntitlementCatalog.LibraryFull, "road-trip-gps-feelings", "The GPS Has Feelings Too")]
+    [InlineData("pack.road-trip", "road-trip-gps-feelings", "The GPS Has Feelings Too")]
+    public async Task An_unlocked_room_plays_a_pack_story_and_every_player_receives_its_text(string capability, string storyId, string title)
     {
         var (hub, registry, clients, _, _) = BuildHub("conn-host");
         var room = RoomWith(registry, capability);
 
-        var result = await hub.StartRound(room.Code, familySafe: true, lengthPref: "any", templateId: "spooky-nervous-ghost");
+        var result = await hub.StartRound(room.Code, familySafe: true, lengthPref: "any", templateId: storyId);
 
         Assert.True(result.Ok, result.Error);
-        Assert.Equal("spooky-nervous-ghost", clients.LastRoundStarted!.TemplateId);
-        Assert.Equal("The Ghost Who Was Afraid of Everything", clients.LastRoundStarted.Story!.Title);
+        Assert.Equal(storyId, clients.LastRoundStarted!.TemplateId);
+        Assert.Equal(title, clients.LastRoundStarted.Story!.Title);
     }
 
     [Fact]

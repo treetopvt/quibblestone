@@ -2,7 +2,7 @@
 // rendered but never joins the solo pool, an owned one does both.
 import { beforeEach, describe, expect, it } from 'vitest';
 import { blank, text, type Template } from '../engine/template';
-import { asTemplate, findStory, playableStories, rememberDeliveredStory, setOwnedStories } from './storyRegistry';
+import { asTemplate, findStory, playableStories, rememberDeliveredStory, setExtraStories, setOwnedStories } from './storyRegistry';
 import { seedLibrary } from './seedLibrary';
 
 const story = (id: string): Template => ({
@@ -23,7 +23,10 @@ const story = (id: string): Template => ({
 });
 
 describe('storyRegistry', () => {
-  beforeEach(() => setOwnedStories([]));
+  beforeEach(() => {
+    setOwnedStories([]);
+    setExtraStories([]);
+  });
 
   it('finds bundled stories and nothing unknown', () => {
     expect(findStory(seedLibrary[0].id)).toBe(seedLibrary[0]);
@@ -43,6 +46,14 @@ describe('storyRegistry', () => {
     setOwnedStories([]);
     expect(playableStories()).toHaveLength(seedLibrary.length);
     expect(findStory('owned-tale')).toBeUndefined();
+  });
+
+  it('adds extra free stories to the solo pool next to owned ones', () => {
+    setExtraStories([story('ai-tale'), story(seedLibrary[0].id)]);
+    setOwnedStories([story('owned-tale')]);
+    expect(findStory('ai-tale')?.title).toBe('Title of ai-tale');
+    // The copy of a bundled story is ignored, so nothing is dealt twice.
+    expect(playableStories()).toHaveLength(seedLibrary.length + 2);
   });
 
   it('ignores a malformed payload', () => {
