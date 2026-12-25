@@ -34,7 +34,7 @@ namespace QuibbleStone.Api.Controllers;
 
 /// <summary>One owned entitlement for the restore view: no player / session reference (AC-05).</summary>
 /// <param name="Key">The capability key (e.g. "library.full", "pack.spooky").</param>
-/// <param name="Label">A friendly display name (e.g. "Full Library", "Spooky Pack").</param>
+/// <param name="Label">A friendly display name (e.g. "Every story pack", "Spooky Pack").</param>
 /// <param name="Source">How it was obtained ("Subscription", "OneTime", "Operator").</param>
 /// <param name="ValidThrough">The lease end (null = permanent); lets the UI show "active until ...".</param>
 public sealed record EntitlementView(string Key, string Label, string Source, DateTimeOffset? ValidThrough);
@@ -69,7 +69,7 @@ public sealed class EntitlementsController : ControllerBase
     [HttpGet("entitlements")]
     public async Task<IActionResult> Entitlements(CancellationToken cancellationToken)
     {
-        var email = _credential.ResolvePurchaserEmail(ReadCredential());
+        var email = _credential.ResolvePurchaserEmail(RequestCredential.Read(Request));
         if (email is null)
         {
             // Not signed in / expired / tampered - show nothing, direct to sign in (AC-06).
@@ -96,22 +96,5 @@ public sealed class EntitlementsController : ControllerBase
             .ToList();
 
         return Ok(new EntitlementsResult(entitlements));
-    }
-
-    // The credential: prefer the Authorization: Bearer value (the cross-origin path the
-    // SPA holds from sign-in), fall back to the HttpOnly cookie (same-site deployment).
-    private string? ReadCredential()
-    {
-        var authorization = Request.Headers.Authorization.ToString();
-        const string bearerPrefix = "Bearer ";
-        if (authorization.StartsWith(bearerPrefix, StringComparison.OrdinalIgnoreCase))
-        {
-            var value = authorization[bearerPrefix.Length..].Trim();
-            if (value.Length > 0)
-            {
-                return value;
-            }
-        }
-        return Request.Cookies.TryGetValue(PurchaserCredentialService.CookieName, out var cookie) ? cookie : null;
     }
 }

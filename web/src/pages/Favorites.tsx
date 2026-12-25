@@ -40,7 +40,7 @@ import { Box, IconButton, Stack, Typography } from '@mui/material';
 import { AppBar } from '../components';
 import { classifyLength } from '../content/length';
 import { loadFavorites, removeFavorite, type FavoriteEntry } from '../content/favorites';
-import { seedLibrary } from '../content/seedLibrary';
+import { findStory, useStoryRegistry } from '../content/storyRegistry';
 
 export interface FavoritesProps {
   /** Return to Home (the app-bar back action). */
@@ -96,7 +96,8 @@ interface FavoriteRowProps {
 
 function FavoriteRow({ entry, onPick, onRemove }: FavoriteRowProps) {
   const theme = useTheme();
-  const template = seedLibrary.find((t) => t.id === entry.templateId);
+  useStoryRegistry(); // re-render when an owned pack's stories arrive
+  const template = findStory(entry.templateId);
   const lengthHint = template ? (classifyLength(template) === 'quick' ? 'Quick tale' : 'Full tale') : null;
 
   return (

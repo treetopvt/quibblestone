@@ -121,7 +121,9 @@ import {
   type StartRoundResult,
 } from './signalr/useGameHub';
 import { loadReconnectHandle } from './reconnect';
-import { seedLibrary } from './content/seedLibrary';
+import { findStory } from './content/storyRegistry';
+import { usePackShelf } from './content/usePackShelf';
+import { usePurchaserSession } from './account/PurchaserSession';
 import { assemble, type SubmittedWord } from './engine/assemble';
 import { getBlanks } from './engine/template';
 import { listRemixableBlanks } from './engine/remixHelpers';
@@ -149,7 +151,10 @@ import type { LengthPreference } from './content/length';
 import { DEFAULT_VARIANT, ReactionRow } from './components';
 import { toGuardianVariant, type GuardianVariant } from './components';
 import type { ReactionCounts, ReactionType } from './components';
+import { AnalyticsChoice } from './components';
 import { loadIdentity, saveIdentity } from './identity';
+import { LegalPage } from './legal/LegalPage';
+import { PRIVACY_POLICY, TERMS_OF_USE } from './legal/legalContent';
 import { trackEvent, trackPageView } from './telemetry/analytics';
 import { ANALYTICS_EVENTS } from './telemetry/analyticsEvents';
 
@@ -279,7 +284,7 @@ function GroupReveal({
   // OFF locally to mirror what the server does, then fires the hub invoke.
   const [myReaction, setMyReaction] = useState<ReactionType | null>(null);
 
-  const template = seedLibrary.find((t) => t.id === reveal.templateId);
+  const template = findStory(reveal.templateId);
 
   if (!template) {
     // A catalog / library drift (the round used a template this device does not
@@ -608,6 +613,8 @@ export default function App() {
     isRejoining,
     rejoinFailedNotice,
   } = useGameHub();
+  const { credential } = usePurchaserSession();
+  const packs = usePackShelf(credential);
 
   const navigate = useNavigate();
   const location = useLocation();
@@ -983,7 +990,7 @@ export default function App() {
   const recapElement =
     showRoundComplete && reveal && round && room ? (
       (() => {
-        const template = seedLibrary.find((t) => t.id === reveal.templateId);
+        const template = findStory(reveal.templateId);
         const { crew, totalWords } = buildCrew(reveal.words);
         // replay-remix/03 (AC-03): enrich the reveal-derived crew with `isHost`,
         // cross-referenced from the LIVE roster by nickname (the reveal payload
@@ -1061,6 +1068,16 @@ export default function App() {
           kid's device is never signed in. A plain route change like /account,
           no hub call, no room; free play never depends on it. */}
       <Route path="/link-device" element={<RedeemDevice onBack={handleGoHome} />} />
+      {/* The draft legal pages: plain entry screens, linked from Home and Account. */}
+      <Route
+        path="/privacy"
+        element={
+          <LegalPage document={PRIVACY_POLICY} onBack={handleGoHome}>
+            <AnalyticsChoice />
+          </LegalPage>
+        }
+      />
+      <Route path="/terms" element={<LegalPage document={TERMS_OF_USE} onBack={handleGoHome} />} />
       <Route path="/get-more" element={<GetMore onBack={handleGoHome} />} />
       <Route path="/support" element={<Support onBack={handleGoHome} />} />
       <Route
@@ -1098,7 +1115,7 @@ export default function App() {
       ))}
       <Route
         path="/solo"
-        element={<Solo onExit={handleGoHome} initialFavorite={pendingFavorite ?? undefined} />}
+        element={<Solo packs={packs} onExit={handleGoHome} initialFavorite={pendingFavorite ?? undefined} />}
       />
       {/* Live game screens: guarded so a refresh with no live room redirects home
           (AC-05). The real-time effect above keeps the URL in sync while playing. */}
@@ -1107,6 +1124,7 @@ export default function App() {
         element={
           room ? (
             <Lobby
+              packs={packs}
               room={room}
               isHost={isHost}
               crownedNickname={crownedNickname}

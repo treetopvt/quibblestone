@@ -16,7 +16,7 @@
 //
 //  FIT-TO-VIEWPORT REDESIGN (screen de-clutter, 2026-07): the previous layout
 //  stacked the family-safe toggle, story-length choice, and mode picker inline
-//  in a scrollable area, and drew all MAX_PLAYERS seats as a grid (present
+//  in a scrollable area, and drew every possible seat as a grid (present
 //  tiles plus empty "waiting..." placeholders). On a real phone that produced a
 //  long page scroll before the Start CTA was even visible. This version fits
 //  ONE phone viewport (~390x844) with NO page scroll:
@@ -53,10 +53,10 @@
 //      card layout, kept per product-owner preference (an earlier pass tried a
 //      compact left/right row without the helper; the centered look was
 //      preferred and still fits now that round setup lives in the sheet).
-//    - "Carvers gathered" with a live teal count chip "{n} of {MAX_PLAYERS}" (AC-01).
+//    - "Carvers gathered" with a live teal count chip "{n} of {room.capacity}" (AC-01).
 //    - A single horizontal row of compact (~60px) avatar circles for players
 //      PRESENT ONLY - the empty-seat grid from the original design is gone (it
-//      previously drew up to MAX_PLAYERS placeholders whether or not anyone
+//      previously drew one placeholder per free seat whether or not anyone
 //      would ever fill them). Each present player is a carved stone tile
 //      (theme rosterTile tokens) with their Guardian, name, and a role chip:
 //      host = gold "HOST" chip + crown badge + a pulsing gold RING; everyone
@@ -139,6 +139,7 @@ import {
   BottomActionBarSpacer,
   FamilySafeToggle,
   GameSettingsSheet,
+  PackShelfNote,
   Guardian,
   StoryLengthChoice,
 } from '../components';
@@ -152,18 +153,20 @@ import { FavoritesList } from './Favorites';
 import { ModePicker } from './ModePicker';
 import { DEFAULT_GROUP_MODE, GROUP_MODES, type GameMode } from './modeRegistry';
 import { useRoomInvite } from './useRoomInvite';
+import type { StoryPack } from '../content/packsClient';
 import type { EmailInviteSendResult } from './emailInvite';
 
-// Room capacity for Slice 1: the roster tops out at six carvers (AC-01). The
-// live count chip still reads "{n} of {MAX_PLAYERS}" even though the redesign
-// no longer pre-draws the remaining empty seats as placeholder tiles.
-const MAX_PLAYERS = 6;
+// The free room size. The room's real size comes from the server (room.capacity); this is
+// only how a host learns that a bigger room exists.
+const FREE_ROOM_SIZE = 6;
 
 // How long the "[Name] pulled up a stone" toast stays on screen (AC-02): matches
 // the qsToastIn animation duration so it slides out exactly as it is removed.
 const TOAST_DURATION_MS = 2600;
 
 export interface LobbyProps {
+  /** The story packs on the shelf, shown as quiet lines in the host's settings sheet. */
+  packs: readonly StoryPack[];
   /** The current room (code + live roster). Roster updates flow in via the hook's RosterChanged handler. */
   room: RoomState;
   /** Whether THIS client is the host - gates the Start CTA + host note (AC-05). */
@@ -497,7 +500,7 @@ function ReconnectingChip() {
  * `useRoomInvite` hook - see ./useRoomInvite.ts). Previously (design-system/05)
  * this was a purely decorative dashed circle with no `onClick`: the roster grid
  * used to pre-draw one dashed "waiting..." placeholder PER remaining seat (up
- * to MAX_PLAYERS), and the fit-to-viewport redesign collapsed that down to
+ * to the room's size), and the fit-to-viewport redesign collapsed that down to
  * exactly ONE trailing slot, but left it inert. Now tapping it DOES the thing
  * its label promises (AC-01/AC-02): Share-first when the Web Share API is
  * available (the single highest-value tap for a big "+ invite" affordance),
@@ -822,6 +825,7 @@ function ShareWidget({ code }: { code: string }) {
 }
 
 export function Lobby({
+  packs,
   room,
   isHost,
   crownedNickname,
@@ -968,6 +972,7 @@ export function Lobby({
   // e.g. "Full tale - Classic - Family-safe on". Recomputed on every render
   // (cheap string join) rather than memoized - these three values change
   // rarely and only via direct user taps.
+  const roomIsFull = players.length >= room.capacity;
   const lengthLabel = lengthPref === 'quick' ? 'Quick tale' : 'Full tale';
   const settingsSummary = `${lengthLabel} - ${mode.config.label} - Family-safe ${familySafe ? 'on' : 'off'}`;
 
@@ -1076,7 +1081,7 @@ export function Lobby({
               }}
             >
               <FontAwesomeIcon icon="users" style={{ width: 14, height: 14 }} />
-              {players.length} of {MAX_PLAYERS}
+              {players.length} of {room.capacity}
             </Box>
           </Stack>
 
@@ -1115,8 +1120,17 @@ export function Lobby({
                 }
               />
             ))}
-            <InviteSlot code={room.code} />
+            {!roomIsFull && <InviteSlot code={room.code} />}
           </Stack>
+          {/* The one upgrade moment in a live room: only the host sees it, only once a free
+              room is full, and it asks for nothing now. The plan applies to the next room. */}
+          {isHost && roomIsFull && (
+            <Typography sx={{ mt: 1.5, fontWeight: 700, fontSize: 13, color: 'text.secondary' }}>
+              {room.capacity === FREE_ROOM_SIZE
+                ? 'Full house! Bigger crew next time? The Family Plan seats 10: a grown-up can find it under Get more on the home screen.'
+                : 'Full house! Time to start.'}
+            </Typography>
+          )}
           {/* replay-remix/03: a transient, friendly rejection message (mirrors
               favoriteError's inline posture below) - most taps succeed instantly
               via the reused RosterChanged broadcast, so this only shows on the
@@ -1314,6 +1328,7 @@ export function Lobby({
             familySafe={familySafe}
             label="Choose a mode"
           />
+          <PackShelfNote packs={packs} />
 
           {/* Host-only "Play a favorite" inline picker (story-selection/06,
               AC-03), moved into the sheet from its old inline spot on the main

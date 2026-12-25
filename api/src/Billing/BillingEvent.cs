@@ -19,8 +19,8 @@ using QuibbleStone.Api.Entitlements;
 namespace QuibbleStone.Api.Billing;
 
 /// <summary>
-/// The kind of billing event, normalized from Stripe's event types to the four the
-/// subscription lifecycle cares about (AC-08) plus initial checkout. Anything else
+/// The kind of billing event, normalized from Stripe's event types to the ones
+/// the purchase lifecycle cares about: checkout, renewal, past due, cancel and refund. Anything else
 /// maps to <see cref="Ignored"/> and is a no-op.
 /// </summary>
 public enum BillingEventKind
@@ -39,6 +39,9 @@ public enum BillingEventKind
 
     /// <summary>A subscription was canceled (or grace lapsed) - let the lease pass so the next session falls back to free.</summary>
     SubscriptionCanceled,
+
+    /// <summary>A one-time purchase was refunded in full (charge.refunded) - lapse that pack.</summary>
+    PurchaseRefunded,
 }
 
 /// <summary>

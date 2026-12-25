@@ -234,4 +234,15 @@ public interface IVaultStore
     /// </summary>
     /// <param name="vaultId">The vault id to read claim state for (resolved through any alias first).</param>
     Task<VaultClaim?> GetClaimAsync(string vaultId, CancellationToken ct = default);
+
+    /// <summary>
+    /// Permanently deletes every vault the account has CLAIMED (accounts-identity/11):
+    /// the tales (soft-deleted ones too), the claim, its recovery code, and the links from
+    /// recovered devices. Claiming is what makes a vault the family's account data, so an
+    /// unclaimed vault is untouched here and expires on its own. Idempotent; throws on a
+    /// real storage failure.
+    /// </summary>
+    /// <param name="accountId">The account whose claimed vaults are erased.</param>
+    /// <param name="ct">Cancellation for the storage work.</param>
+    Task DeleteAllForAccountAsync(Guid accountId, CancellationToken ct = default);
 }

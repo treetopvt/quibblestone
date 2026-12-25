@@ -216,9 +216,8 @@ async function postAction(
  * open-ended pack family (pack.<id>) is entered as free text alongside these fixed keys.
  */
 export const GRANTABLE_CAPABILITIES: readonly { key: string; label: string }[] = [
-  { key: 'library.full', label: 'Full Library' },
-  { key: 'play.remote', label: 'Remote Play' },
-  { key: 'play.largeGroup', label: 'Large Groups' },
+  { key: 'library.full', label: 'Every story pack' },
+  { key: 'play.largeGroup', label: 'Rooms for 10' },
   { key: 'ai.onDemand', label: 'AI Word Bank' },
 ];
 

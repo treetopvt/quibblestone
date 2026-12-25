@@ -61,9 +61,8 @@ createRoot(rootElement).render(
           </PurchaserSessionProvider>
         </BrowserRouter>
       </ErrorBoundary>
-      {/* analytics/01 (AC-05): the one-time consent banner. Self-gating (renders
-          nothing until enabled + configured + unchosen), so it is DORMANT for the
-          initial monitoring-live rollout. A themed fixed overlay - needs no router. */}
+      {/* analytics/01 (AC-05): the one-time opt-in consent banner. Self-gating (renders
+          nothing unless analytics is configured and nobody has chosen yet). A themed fixed overlay - needs no router. */}
       <ConsentBanner />
     </ThemeProvider>
   </StrictMode>,

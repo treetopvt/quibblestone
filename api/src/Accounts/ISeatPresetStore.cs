@@ -84,4 +84,10 @@ public interface ISeatPresetStore
     /// <param name="presetId">The preset to delete.</param>
     /// <param name="ct">Cancellation for the (storage-bound) delete.</param>
     Task<bool> DeleteAsync(Guid accountId, Guid presetId, CancellationToken ct = default);
+
+    /// <summary>
+    /// Permanently deletes every kid seat preset for the account (accounts-identity/11). Idempotent;
+    /// throws on a real storage failure so a deletion is never reported early.
+    /// </summary>
+    Task DeleteAllForAccountAsync(Guid accountId, CancellationToken ct = default);
 }

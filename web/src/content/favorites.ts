@@ -61,8 +61,10 @@ const STORAGE_KEY = 'qs.favorites.v1';
  * should ever reach; recomputed from the live library rather than a
  * hardcoded number so it never needs a manual bump when a template is added
  * or removed.
+ *
+ * The extra 200 leaves room for several paid packs, which are not in seedLibrary.
  */
-export const MAX_FAVORITES = seedLibrary.length;
+export const MAX_FAVORITES = seedLibrary.length + 200;
 
 /** One favorited story template: its id plus a cached title for display (AC-05 - no other fields). */
 export interface FavoriteEntry {

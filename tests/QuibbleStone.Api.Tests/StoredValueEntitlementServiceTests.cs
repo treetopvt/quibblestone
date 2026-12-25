@@ -292,5 +292,8 @@ public class StoredValueEntitlementServiceTests
 
         public Task<Account?> GetByIdAsync(Guid accountId, CancellationToken ct = default)
             => _inner.GetByIdAsync(accountId, ct);
+
+        public Task DeleteAsync(Account account, CancellationToken ct = default)
+            => _inner.DeleteAsync(account, ct);
     }
 }

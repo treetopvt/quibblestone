@@ -48,7 +48,7 @@ public class GameHubStartRoundTests
     {
         var registry = new RoomRegistry();
         var sink = telemetry ?? new FakeTelemetrySink();
-        var hub = new GameHub(registry, new ContentSafetyFilter(), Catalog, new FamilySafeContentSelector(), new LengthContentSelector(), new FreshnessContentSelector(), sink, TestTelemetry.NoOp, new DefaultUnlockedEntitlementService(), TestSeatGrace.NoOp(registry), new PurchaserCredentialService(new EphemeralDataProtectionProvider()), new ConnectionEntitlementStore(), new FamilyDeviceLinkService(new InMemoryFamilyLinkCodeStore(), new InMemoryFamilyDeviceTokenStore()), new InMemoryAccountStore(), NullLogger<GameHub>.Instance);
+        var hub = new GameHub(registry, new ContentSafetyFilter(), Catalog, new FamilySafeContentSelector(), new LengthContentSelector(), new FreshnessContentSelector(), sink, TestTelemetry.NoOp, new DefaultUnlockedEntitlementService(), TestSeatGrace.NoOp(registry), new PurchaserCredentialService(new EphemeralDataProtectionProvider()), new ConnectionEntitlementStore(), new FamilyDeviceLinkService(new InMemoryFamilyLinkCodeStore(), new InMemoryFamilyDeviceTokenStore()), new InMemoryAccountStore(), new AdultSignalResolutionService(new PurchaserCredentialService(new EphemeralDataProtectionProvider()), new FamilyDeviceLinkService(new InMemoryFamilyLinkCodeStore(), new InMemoryFamilyDeviceTokenStore())), NullLogger<GameHub>.Instance);
 
         var clients = new RecordingClients();
         var groups = new RecordingGroups();
@@ -142,7 +142,7 @@ public class GameHubStartRoundTests
         Assert.True(room.TryAddPlayer("Maple", "gold", "conn-joiner"));
 
         var quickIds = Catalog.Entries
-            .Where(e => e.FamilySafe && e.BlankCount <= LengthContentSelector.QuickMaxBlanks)
+            .Where(e => e.PackId is null && e.FamilySafe && e.BlankCount <= LengthContentSelector.QuickMaxBlanks)
             .Select(e => e.Id)
             .ToHashSet();
         Assert.True(quickIds.Count > 1); // sanity: need more than one to prove no-repeat
@@ -507,6 +507,77 @@ public class GameHubStartRoundTests
         Assert.Equal("word-bank", room.CurrentRound!.Mode);
     }
 
+    // --- Paid packs: the room's session decides, on the server ---------------------
+
+    private static Room RoomWith(RoomRegistry registry, params string[] unlocked)
+    {
+        var room = registry.CreateRoom("conn-host", "Mossy", "teal");
+        room.CaptureEntitlements(new SessionEntitlements(unlocked));
+        Assert.True(room.TryAddPlayer("Maple", "gold", "conn-joiner"));
+        return room;
+    }
+
+    [Fact]
+    public async Task A_free_room_never_draws_a_pack_story()
+    {
+        var (hub, registry, clients, _, _) = BuildHub("conn-host");
+        var room = RoomWith(registry);
+        var free = Catalog.Entries.Where(e => e.PackId is null && e.FamilySafe).Select(e => e.Id).ToHashSet();
+
+        // One full pass over the free pool: with the freshness stage on, a pack story that
+        // leaked into the pool would have to come up before anything repeats.
+        for (var i = 0; i <= free.Count; i++)
+        {
+            Assert.True((await hub.StartRound(room.Code, familySafe: true, lengthPref: "any")).Ok);
+            Assert.Contains(room.CurrentRound!.TemplateId, free);
+            Assert.Null(clients.LastRoundStarted!.Story);
+            room.BackToLobby();
+        }
+    }
+
+    [Fact]
+    public async Task A_free_room_cannot_ask_for_a_pack_story_by_id()
+    {
+        var (hub, registry, _, _, _) = BuildHub("conn-host");
+        var room = RoomWith(registry);
+
+        var result = await hub.StartRound(room.Code, familySafe: true, lengthPref: "any", templateId: "spooky-nervous-ghost");
+
+        Assert.False(result.Ok);
+        Assert.Null(room.CurrentRound);
+    }
+
+    [Theory]
+    [InlineData(EntitlementCatalog.LibraryFull)]
+    [InlineData("pack.spooky")]
+    public async Task An_unlocked_room_plays_a_pack_story_and_every_player_receives_its_text(string capability)
+    {
+        var (hub, registry, clients, _, _) = BuildHub("conn-host");
+        var room = RoomWith(registry, capability);
+
+        var result = await hub.StartRound(room.Code, familySafe: true, lengthPref: "any", templateId: "spooky-nervous-ghost");
+
+        Assert.True(result.Ok, result.Error);
+        Assert.Equal("spooky-nervous-ghost", clients.LastRoundStarted!.TemplateId);
+        Assert.Equal("The Ghost Who Was Afraid of Everything", clients.LastRoundStarted.Story!.Title);
+    }
+
+    [Fact]
+    public async Task A_big_room_gets_a_story_with_a_word_for_everyone_even_when_quick_was_asked_for()
+    {
+        var (hub, registry, _, _, _) = BuildHub("conn-host");
+        var room = RoomWith(registry, EntitlementCatalog.PlayLargeGroup);
+        while (room.PlayerCount < Room.LargeGroupMaxPlayers)
+        {
+            Assert.Equal(AddPlayerResult.Added, room.AddPlayer($"Carver{room.PlayerCount}", "teal", $"conn-{room.PlayerCount}"));
+        }
+
+        Assert.True((await hub.StartRound(room.Code, familySafe: true, lengthPref: "quick")).Ok);
+
+        Assert.All(room.CurrentRound!.Assignments, a => Assert.NotEmpty(a.BlankIndices));
+        Assert.Equal(Room.LargeGroupMaxPlayers, room.CurrentRound.Assignments.Count);
+    }
+
     // --- Minimal SignalR fakes (copied from GameHubJoinTests.cs / GameHubSubmitWordTests.cs) ---
 
     private sealed class RecordingClients : IHubCallerClients
@@ -514,6 +585,7 @@ public class GameHubStartRoundTests
         public string? LastGroupName { get; private set; }
         public string? LastMethod { get; private set; }
         public object?[]? LastArgs { get; private set; }
+        public RoundStartedDto? LastRoundStarted { get; private set; }
 
         private IClientProxy MakeProxy(string? groupName) => new RecordingProxy(this, groupName);
 
@@ -538,6 +610,7 @@ public class GameHubStartRoundTests
                 owner.LastGroupName = groupName;
                 owner.LastMethod = method;
                 owner.LastArgs = args;
+                owner.LastRoundStarted = args.OfType<RoundStartedDto>().SingleOrDefault() ?? owner.LastRoundStarted;
                 return Task.CompletedTask;
             }
 

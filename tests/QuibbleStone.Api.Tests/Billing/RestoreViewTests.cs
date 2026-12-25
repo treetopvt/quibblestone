@@ -65,7 +65,7 @@ public class RestoreViewTests
 
         var result = Ok(await h.Controller.Entitlements(CancellationToken.None));
 
-        Assert.Contains(result.Entitlements, e => e.Key == EntitlementCatalog.LibraryFull && e.Label == "Full Library");
+        Assert.Contains(result.Entitlements, e => e.Key == EntitlementCatalog.LibraryFull && e.Label == "Every story pack");
         Assert.Contains(result.Entitlements, e => e.Key == "pack.spooky" && e.Label == "Spooky Pack");
     }
 
