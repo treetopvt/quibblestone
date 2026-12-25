@@ -617,7 +617,7 @@ export function RoundComplete({
                 textAlign: 'center',
               }}
             >
-              {playAgainError ?? 'You need at least one more carver - head back to the lobby and wait for them.'}
+              {playAgainError ?? 'You need one more person. Go back to the waiting room and invite them.'}
             </Typography>
           )}
           <Button

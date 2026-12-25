@@ -22,6 +22,12 @@
 // ----------------------------------------------------------------------------
 
 // App shell: the single AppBar recipe (centered title + 42x42 icon slots).
+export { FriendlyNote } from './FriendlyNote';
+export type { FriendlyNoteProps } from './FriendlyNote';
+
+export { LeaveGameDialog } from './LeaveGameDialog';
+export type { LeaveGameDialogProps } from './LeaveGameDialog';
+
 export { AppBar } from './AppBar';
 export type { AppBarAction, AppBarProps } from './AppBar';
 
@@ -47,7 +53,7 @@ export type { HeroGuardianProps } from '../assets/HeroGuardian';
 export { FamilySafeToggle } from './FamilySafeToggle';
 export type { FamilySafeToggleProps } from './FamilySafeToggle';
 
-// The shared identity controls (build/host-identity): the "Display name" field +
+// The shared identity controls (build/host-identity): the "Your name" field +
 // "Choose your guardian" avatar grid, used by BOTH Join (a joiner names itself)
 // and HostSetup (the host names itself before the room is minted). Controlled /
 // presentational; also the one source of the shared identity constants.
