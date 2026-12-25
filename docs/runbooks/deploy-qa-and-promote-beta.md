@@ -136,6 +136,7 @@ az role assignment create --assignee-object-id "$SP_ID" --assignee-principal-typ
 #     "Registered"); it is permanent per subscription.
 az provider register -n Microsoft.SignalRService --subscription "$PLAY"
 az provider register -n Microsoft.ContainerInstance --subscription "$PLAY"
+az provider register -n Microsoft.Communication --subscription "$PLAY"   # qa's own email service
 # NOTE: the BETA lane's subscription (the student sub, $SUB) needs the SAME
 # Microsoft.ContainerInstance registration before Wave 1 (story 08) is promoted to beta,
 # or the first beta promotion carrying the deploymentScript fails identically:
@@ -161,7 +162,7 @@ GitHub -> Settings -> Environments -> **New environment** `qa`, then add these
 | `AZURE_LOCATION` | `westus2` | Playground App Service quota is regional; westus2 has it (eastus2 = 0) |
 | `APP_SERVICE_PLAN_SKU` | `F1` | Free/$0. Bump to `B1` (~$13/mo) for a real 6-player load test |
 | `STRIPE_ENABLED` | `false` | QA stays minimal - overrides the repo `true` so QA needs no Stripe KV secrets |
-| `EMAIL_ENABLED` | `false` | Same - no magic-link/ACS email footprint in QA |
+| `EMAIL_ENABLED` | `true` | Sign-in email on qa. `deploy-qa.yml` sets `ownEmailService: true`, so qa provisions and sends from its own service and ignores `EMAIL_ENDPOINT` / `EMAIL_FROM_ADDRESS`. Needs `Microsoft.Communication` registered (1c) |
 | `AI_MONTHLY_BUDGET_USD` | `10` | QA's own AI budget, isolated from beta's $20 |
 | `AI_CONTENT_SAFETY_SKU` | unset (qa uses `F0` from `deploy-qa.yml`) | Optional. `F0` creates the free Content Safety resource that stories on request need. It stops at its monthly allowance instead of billing. Azure allows one free resource per subscription, so a second lane in the same subscription needs `S0`, which bills |
 | `VITE_GA4_MEASUREMENT_ID` | `" "` (single space) | Disables GA4 on qa (`readId` trims it to empty) so qa test traffic never pollutes analytics |

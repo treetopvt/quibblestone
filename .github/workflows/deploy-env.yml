@@ -70,6 +70,11 @@ on:
         required: false
         type: string
         default: ''
+      ownEmailService:
+        description: "Give this lane its own email service, ignoring vars.EMAIL_ENDPOINT and vars.EMAIL_FROM_ADDRESS (which name another lane's). Still needs vars.EMAIL_ENABLED."
+        required: false
+        type: boolean
+        default: false
       ref:
         description: 'Optional git ref to check out. Empty = the ref that triggered the caller (main for qa, the tag for a promotion). Set to roll beta back to an earlier tag/SHA.'
         required: false
@@ -174,9 +179,10 @@ jobs:
 
           # enableEmail (accounts-identity/04): provision the managed-domain ACS Email
           # footprint only when email is on for this lane (vars.EMAIL_ENABLED) AND no
-          # external ACS is supplied (vars.EMAIL_ENDPOINT). A minimal lane leaves
+          # external ACS is supplied (vars.EMAIL_ENDPOINT), or the caller asked for
+          # the lane's own service (inputs.ownEmailService). A minimal lane leaves
           # EMAIL_ENABLED unset/false and gets NONE of the email footprint.
-          enable_email=${{ vars.EMAIL_ENABLED == 'true' && vars.EMAIL_ENDPOINT == '' }}
+          enable_email=${{ vars.EMAIL_ENABLED == 'true' && (inputs.ownEmailService || vars.EMAIL_ENDPOINT == '') }}
 
           echo "Provisioning infra/main.bicep (env $BICEP_ENV_NAME, SKU $sku, $PROVISION_LOCATION; email=$enable_email) into $rg..."
           outputs="$(az deployment group create \
@@ -486,7 +492,9 @@ jobs:
       # re-applies the Email settings AFTER the provision replaced the appSettings
       # array. OVERRIDES: vars.EMAIL_FROM_ADDRESS (verified custom sender) and
       # vars.EMAIL_ENDPOINT (a different ACS you manage) win over the provisioned
-      # defaults. NOTE (platform-devops/08, #199): the durable Key Vault
+      # defaults, unless inputs.ownEmailService says this lane sends from its own
+      # service: then both overrides are ignored, as another lane's service would
+      # refuse this lane's API. NOTE (platform-devops/08, #199): the durable Key Vault
       # Accounts__TokenSigningKey is now AUTO-PROVISIONED by infra/main.bicep (a
       # CSPRNG deploymentScript sets the secret create-if-absent, and the provision
       # step already wires the app setting), so it is no longer a required manual Key
@@ -497,8 +505,8 @@ jobs:
       - name: Wire magic-link email delivery (optional)
         if: ${{ vars.EMAIL_ENABLED == 'true' }}
         env:
-          EMAIL_ENDPOINT_OVERRIDE: ${{ vars.EMAIL_ENDPOINT }}
-          EMAIL_FROM_ADDRESS_OVERRIDE: ${{ vars.EMAIL_FROM_ADDRESS }}
+          EMAIL_ENDPOINT_OVERRIDE: ${{ !inputs.ownEmailService && vars.EMAIL_ENDPOINT || '' }}
+          EMAIL_FROM_ADDRESS_OVERRIDE: ${{ !inputs.ownEmailService && vars.EMAIL_FROM_ADDRESS || '' }}
           PROVISIONED_ENDPOINT: ${{ steps.provision.outputs.email_acs_endpoint }}
           PROVISIONED_FROM_ADDRESS: ${{ steps.provision.outputs.email_sender_address }}
         run: |
