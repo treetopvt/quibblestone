@@ -144,3 +144,5 @@ export type { GameSettingsSheetProps } from './GameSettingsSheet';
 // grown-up could add. No prices or buttons, because children see that sheet.
 export { PackShelfNote } from './PackShelfNote';
 export type { PackShelfNoteProps } from './PackShelfNote';
+export { ReportStory } from './ReportStory';
+export type { ReportStoryProps } from './ReportStory';

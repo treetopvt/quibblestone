@@ -121,6 +121,7 @@ import {
   type StartRoundResult,
 } from './signalr/useGameHub';
 import { loadReconnectHandle } from './reconnect';
+import { isRequestedStory } from './content/requestedStory';
 import { findStory } from './content/storyRegistry';
 import { usePackShelf } from './content/usePackShelf';
 import { useExtraStories } from './content/useExtraStories';
@@ -149,7 +150,7 @@ import { publishTale, revokeTale, slugFromTaleUrl, type PublishTalePart } from '
 import { RoundComplete, type RoundCompleteCrewMember } from './pages/RoundComplete';
 import { FAMILY_SAFE_DEFAULT } from './content/familySafe';
 import type { LengthPreference } from './content/length';
-import { DEFAULT_VARIANT, LeaveGameDialog, ReactionRow } from './components';
+import { DEFAULT_VARIANT, LeaveGameDialog, ReactionRow, ReportStory } from './components';
 import { countReaders } from './pages/reveal/countReaders';
 import { toGuardianVariant, type GuardianVariant } from './components';
 import type { ReactionCounts, ReactionType } from './components';
@@ -253,6 +254,7 @@ function GroupReveal({
   onCastGoldenGuardianVote,
   onCloseGoldenGuardianVoting,
   onRemixWord,
+  onReportStory,
   onPlayAgain,
   onHome,
 }: {
@@ -277,6 +279,8 @@ function GroupReveal({
    * Reveal picker hands back to its body-order index before calling this.
    */
   onRemixWord: (blankIndex: number, word: string) => Promise<{ accepted: boolean; message?: string }>;
+  /** Reports a story made on request (ai-on-demand-generation/01). */
+  onReportStory: (storyId: string) => Promise<boolean>;
   onPlayAgain: () => void;
   onHome: () => void;
 }) {
@@ -347,7 +351,9 @@ function GroupReveal({
   // server (which re-vets the coral words + byline and mints the unguessable slug);
   // `revoke` deletes the tale so its link stops resolving (AC-07). Passed to Reveal
   // ONLY for the host (opt-in, never automatic, AC-03); non-hosts and solo omit it.
-  const publicShare = isHost && !adultsOnly
+  // A story made on request gets no public link: no person has checked it.
+  const requested = isRequestedStory(reveal.templateId);
+  const publicShare = isHost && !adultsOnly && !requested
     ? {
         publish: async (): Promise<string | null> => {
           const parts: PublishTalePart[] = buildRevealParts(template, assembled)
@@ -415,6 +421,7 @@ function GroupReveal({
       saveImageByline={saveImageByline}
       publicShare={publicShare}
       keepsakes={!adultsOnly}
+      storyNote={requested ? <ReportStory onReport={() => onReportStory(reveal.templateId)} /> : undefined}
       remix={remix}
       // reveal-delight/01 (AC-04) + reactions v2: counts are server-authoritative
       // (from the hub's ReactionCountsChanged broadcast, where the server de-dupes
@@ -602,6 +609,7 @@ export default function App() {
     react,
     roundAwards,
     requestRoundAwards,
+    storyMaker,
     crownedNickname,
     goldenGuardianVotedCount,
     goldenGuardianResolved,
@@ -1064,6 +1072,7 @@ export default function App() {
             onBackToLobby={handleBackToLobby}
             onLeave={handleGoHome}
             templateId={reveal.templateId}
+            onReportStory={isRequestedStory(reveal.templateId) ? () => storyMaker.report(reveal.templateId) : undefined}
             onPassHost={passHost}
           />
         );
@@ -1171,6 +1180,7 @@ export default function App() {
               onPassHost={passHost}
               notice={roundNotice}
               onDismissNotice={dismissRoundNotice}
+              storyMaker={storyMaker}
             />
           ) : resumePending ? (
             <ResumingLiveScreen onGoHome={handleGoHome} />
@@ -1232,6 +1242,7 @@ export default function App() {
               onCastGoldenGuardianVote={castGoldenGuardianVote}
               onCloseGoldenGuardianVoting={closeGoldenGuardianVoting}
               onRemixWord={remixWord}
+              onReportStory={storyMaker.report}
               onPlayAgain={() => setShowRoundComplete(true)}
               onHome={handleGoHome}
             />

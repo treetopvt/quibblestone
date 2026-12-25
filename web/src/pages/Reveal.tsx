@@ -188,6 +188,8 @@ export interface RevealProps {
    * RoundComplete.tsx instead, so a single round is never asked about twice.
    */
   taleFeedback?: { templateId: string; mode: string };
+  /** Optional note under the story, such as <ReportStory> for a story made on request. */
+  storyNote?: ReactNode;
   /**
    * Optional reaction-row slot (reveal-delight/01, AC-01): rendered in the bottom
    * region, ABOVE the pinned <BottomActionBar> and inside the same
@@ -509,6 +511,7 @@ export function Reveal({
   exitAction,
   revealPaceMs = DEFAULT_PACE_MS,
   taleFeedback,
+  storyNote,
   reactionRow,
   goldenGuardian,
   wordAttribution,
@@ -1006,6 +1009,7 @@ export function Reveal({
         {taleFeedback && (
           <TaleFeedback templateId={taleFeedback.templateId} mode={taleFeedback.mode} />
         )}
+        {carved && storyNote && <Box sx={{ pt: 2 }}>{storyNote}</Box>}
       </Stack>
 
       {/* Bottom cluster (the UX de-clutter): an IN-FLOW footer, NOT the absolute

@@ -171,6 +171,25 @@ public class StoryFactoryApiTests
         Assert.Equal(HttpStatusCode.NotFound, (await client.PostAsync($"{Path}/{id}/withdraw", null)).StatusCode);
     }
 
+    [Fact]
+    public async Task A_reported_story_can_be_read_and_deleted_but_never_approved()
+    {
+        await using var app = new FactoryApp(new ScriptedModel(StoryScriptTests.Valid));
+        var client = await app.OperatorAsync();
+        await app.Services.GetRequiredService<IStoryCandidateStore>().SaveAsync(new StoryCandidate(
+            "asked-1", "on-request", StoryScriptTests.Valid, true, StoryCandidateStatus.Reported, "test-model", DateTimeOffset.UtcNow, null));
+
+        Assert.Equal("asked-1", Assert.Single((await QueueAsync(client)).Reported).Id);
+        Assert.Equal(HttpStatusCode.NotFound, (await client.PostAsync($"{Path}/asked-1/approve", null)).StatusCode);
+
+        Assert.Equal(HttpStatusCode.Unauthorized, (await app.CreateClient().DeleteAsync($"{Path}/asked-1")).StatusCode);
+        Assert.Equal(HttpStatusCode.OK, (await client.DeleteAsync($"{Path}/asked-1")).StatusCode);
+        Assert.Empty((await QueueAsync(client)).Reported);
+        // Delete only ever reaches reported stories.
+        var pending = Assert.Single((await RunBatchAsync(client, count: 1)).Stories).Id;
+        Assert.Equal(HttpStatusCode.NotFound, (await client.DeleteAsync($"{Path}/{pending}")).StatusCode);
+    }
+
     private static async Task<StoryTemplate[]> SoloStoriesAsync(FactoryApp app) =>
         (await app.CreateClient().GetFromJsonAsync<StoryTemplate[]>("/api/stories"))!;
 

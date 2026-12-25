@@ -205,6 +205,7 @@ import {
 } from '../account/familyDeviceToken';
 import { deviceTokenSettled, trackTokenRotation } from '../account/deviceTokenGate';
 import { rememberDeliveredStory } from '../content/storyRegistry';
+import { useStoryMaker, type StoryMaker, type StoryMakerInfo } from './useStoryMaker';
 import { refreshFamilyDeviceToken } from '../account/deviceRedeemClient';
 
 const HUB_URL = import.meta.env.VITE_SIGNALR_HUB_URL;
@@ -733,6 +734,8 @@ export interface UseGameHub {
   roundAwards: RoundAward[];
   /** Asks the server for this round's awards. Safe to call repeatedly: the room shares one result. */
   requestRoundAwards: () => void;
+  /** "Make us a story": the host asks for a story in the family's own words (ai-on-demand-generation/01). */
+  storyMaker: StoryMaker;
   /**
    * reveal-delight/03 (AC-04): the nickname wearing the Golden Guardian crown for
    * the CURRENT round (the previous round's funniest-word winner), or null when no
@@ -1039,6 +1042,17 @@ export function useGameHub(): UseGameHub {
   // player has already gone Home (the post-leave re-entry bug).
   const inRoomRef = useRef(false);
   const roomCodeRef = useRef<string | null>(null);
+  // ai-on-demand-generation/01: only the host uses it, and only between rounds.
+  const getCredential = useCallback(
+    () => credential ?? familyDeviceTokenRef.current,
+    [credential],
+  );
+  const { receive: receiveStoryMaker, ...storyMaker } = useStoryMaker(
+    connectionRef,
+    roomCodeRef,
+    status === 'connected' && room !== null && isHost && round === null,
+    getCredential,
+  );
   // replay-remix/03: the ONE identity handle this client holds for "which roster
   // row is me" - the (trimmed) nickname it created/joined the room with. Set on a
   // successful createRoom/joinRoom, cleared on clearRoom. Nicknames are unique
@@ -1457,6 +1471,14 @@ export function useGameHub(): UseGameHub {
     };
     connection.on('RoundAwards', handleRoundAwards);
 
+    // "Make us a story" (ai-on-demand-generation/01): a requested story finished, or could
+    // not be made. Sent to the host who asked, so it needs no room check beyond being in one.
+    const handleStoryMakerChanged = (payload: StoryMakerInfo) => {
+      if (cancelled || !inRoomRef.current) return;
+      receiveStoryMaker(payload);
+    };
+    connection.on('StoryMakerChanged', handleStoryMakerChanged);
+
     // Back to lobby (group-play/04, AC-05): the host ended the round, so the hub
     // broadcasts a BARE "BackToLobby" to the whole room group. Every player drops
     // the round/reveal/progress/assignment locally and falls back to the Lobby it
@@ -1626,6 +1648,7 @@ export function useGameHub(): UseGameHub {
       connection.off('GoldenGuardianVoteCast', handleGoldenGuardianVoteCast);
       connection.off('GoldenGuardianResolved', handleGoldenGuardianResolved);
       connection.off('RoundAwards', handleRoundAwards);
+      connection.off('StoryMakerChanged', handleStoryMakerChanged);
       connection.off('BackToLobby', handleBackToLobby);
       connection.off('RoundAborted', handleRoundAborted);
       void connection.stop();
@@ -2109,6 +2132,7 @@ export function useGameHub(): UseGameHub {
     react,
     roundAwards,
     requestRoundAwards,
+    storyMaker,
     crownedNickname,
     goldenGuardianVotedCount,
     goldenGuardianResolved,

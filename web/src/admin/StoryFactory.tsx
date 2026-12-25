@@ -7,6 +7,9 @@
 //  filter, and working AI. When any is missing the section says which one instead of
 //  offering a button that would be refused.
 //
+//  REPORTED STORIES come first: a player asked us to look at one that was made on request
+//  (ai-on-demand-generation/01). It can only be read and deleted.
+//
 //  POLLS ONLY WHILE A BATCH RUNS, so an idle console makes no background requests.
 //
 //  Part of the separate admin bundle: theme and FontAwesome only, nothing from the kid
@@ -30,6 +33,7 @@ import {
 } from '@mui/material';
 import {
   decideStory,
+  deleteReportedStory,
   loadStoryQueue,
   saveStory,
   startStoryBatch,
@@ -117,6 +121,60 @@ function BatchStatus({ batch }: { batch: StoryBatch }) {
   );
 }
 
+/** A story filled in with its example words, which stand out. */
+function StoryText({ story }: { story: StoryCandidate }) {
+  return (
+    <Typography sx={{ fontWeight: 600, fontSize: 15.5, lineHeight: 1.7, color: 'text.primary' }}>
+      {story.preview.map((part, index) => (
+        <Box key={index} component="span" sx={part.isWord ? { color: 'coral.main', fontWeight: 800 } : undefined}>
+          {part.text}
+        </Box>
+      ))}
+    </Typography>
+  );
+}
+
+/** Stories players reported, to read and then delete. */
+function ReportedStories({
+  stories,
+  busy,
+  credential,
+  run,
+}: {
+  stories: StoryCandidate[];
+  busy: boolean;
+  credential: string | null;
+  run: RunAction;
+}) {
+  return (
+    <Stack spacing={2}>
+      <Typography component="h3" sx={{ fontWeight: 800, fontSize: 18, color: 'text.primary' }}>
+        Reported by players ({stories.length})
+      </Typography>
+      <Typography sx={{ fontWeight: 600, fontSize: 14, color: 'text.secondary' }}>
+        Made on request and already gone from the game. If one is unsafe, turn requests off (setting:
+        ai.stories.requests.enabled). Delete each one after reading it: it may hold a child's first name.
+      </Typography>
+      {stories.map((story) => (
+        <Stack key={story.id} component="article" spacing={1.5} sx={{ p: 3, borderRadius: '24px', bgcolor: 'card.main' }}>
+          <Typography component="h4" sx={{ fontWeight: 800, color: 'text.primary' }}>
+            {story.title}
+          </Typography>
+          <StoryText story={story} />
+          <Button
+            variant="outlined"
+            disabled={busy}
+            onClick={() => void run(() => deleteReportedStory(story.id, credential))}
+            startIcon={<FontAwesomeIcon icon="trash-can" />}
+          >
+            Delete
+          </Button>
+        </Stack>
+      ))}
+    </Stack>
+  );
+}
+
 /** One story: its preview, or its source while being edited, plus the decisions. */
 function StoryCard({
   story,
@@ -162,17 +220,7 @@ function StoryCard({
       </Stack>
 
       {draft === null ? (
-        <Typography sx={{ fontWeight: 600, fontSize: 15.5, lineHeight: 1.7, color: 'text.primary' }}>
-          {story.preview.map((part, index) => (
-            <Box
-              key={index}
-              component="span"
-              sx={part.isWord ? { color: 'coral.main', fontWeight: 800 } : undefined}
-            >
-              {part.text}
-            </Box>
-          ))}
-        </Typography>
+        <StoryText story={story} />
       ) : (
         <TextField
           multiline
@@ -330,6 +378,9 @@ export function StoryFactory({ credential }: { credential: string | null }) {
 
       {queue && (
         <>
+          {queue.reported.length > 0 && (
+            <ReportedStories stories={queue.reported} busy={busy} credential={credential} run={run} />
+          )}
           {reason ? (
             <Typography sx={{ fontWeight: 600, color: 'text.secondary' }}>{reason}</Typography>
           ) : (
