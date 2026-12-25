@@ -169,8 +169,8 @@ blocker/high item (B1-B5) and W5 are resolved - the alpha gate is closed.**
 | W5 | Warn | With no `Email:*` config, magic-link flows silently send nothing - so the operator console (incl. the tale review queue) is unreachable on UAT | configure ACS email per the runbook before the test, or accept no admin console during it | **Resolved** - ACS email is live on UAT, confirmed via a tested magic-link round trip |
 
 Notes-tier items (hub-method rate limits, tale-link revoke ownership, quota-key
-rotation, unmetered telemetry endpoints, Google Fonts as the one external runtime
-dependency) are recorded in the audit and can ride until after the test.
+rotation, unmetered telemetry endpoints; the Google Fonts dependency was removed by
+`design-system/06`) are recorded in the audit and can ride until after the test.
 
 ## The paths, by horizon
 
