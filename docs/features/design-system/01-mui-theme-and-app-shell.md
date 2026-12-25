@@ -20,7 +20,8 @@ it, no screen matches the design. See [feature.md](./feature.md).
       (weights 500/600/700); given any body or label text, then it renders in
       Nunito (weights 400/600/700/800). Both fonts load from Google Fonts via the
       app's font-loading mechanism (not inline in component files).
-      Confirmed via the Google Fonts `<link>` in `web/index.html` and the
+      (Since `06-home-explains-the-game.md` both are bundled by `web/src/fonts.ts`
+      and nothing loads from Google.) Confirmed via the
       typography section of `web/src/theme.ts`.
 - [x] AC-03: Given a screen uses the shared `<AppBar>` component, then it
       renders exactly: `height` per design spec, icon buttons at 42x42 with

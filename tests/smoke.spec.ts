@@ -32,7 +32,7 @@ test('app loads and reaches the Connected state', async ({ page }) => {
     page.getByRole('heading', { name: 'QuibbleStone' }),
   ).toBeVisible();
 
-  // The real assertion: the gold "Create a game" CTA becomes enabled once the
+  // The real assertion: the "Create a game" button becomes enabled once the
   // SignalR round trip to the API hub succeeds (Home gates it on the connected
   // state). expect.toBeEnabled polls up to the configured expect timeout, so
   // this waits on visible state rather than sleeping a fixed interval. With the
