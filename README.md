@@ -69,10 +69,10 @@ The category exists (which validates demand) but has a clear, exploitable gap:
 Monetization is an early priority, layered as a thin entitlement check on top of the
 core engine (decided at *session-creation* time, not per-request).
 
-- **Free tier:** generous — single-player and same-code group play, base content.
-- **Paid (leaning toward a "family plan" subscription):** the full content library,
-  remote cross-device play, premium AI features (illustrations, voices, on-demand
-  generation), larger groups.
+- **Free tier:** generous — single-player and same-code group play for up to 6, together or
+  in different houses, with the whole base library.
+- **Paid ("Family Plan" subscription):** every story pack and larger groups (10 players),
+  plus premium AI features (illustrations, voices, on-demand generation) as they ship.
 - **Add-on packs:** themed content (holiday, sci-fi, road-trip edition) as an
   alternative or supplement to subscription. Same billing plumbing.
 

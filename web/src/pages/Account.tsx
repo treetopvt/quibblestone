@@ -78,6 +78,7 @@ import {
 import { fetchEntitlements, type OwnedEntitlement } from '../account/entitlementsClient';
 import { usePurchaserSession } from '../account/PurchaserSession';
 import { DeleteAccountSection } from '../account/DeleteAccountSection';
+import { PlanActions } from '../account/PlanActions';
 import { SeatPresetsManager } from '../account/SeatPresetsManager';
 import {
   fetchLinkedDevices,
@@ -157,8 +158,8 @@ function OutcomePanel({ icon, tint, title, body, children }: OutcomePanelProps) 
 /**
  * The restore/manage list (billing-entitlements/05): fetches the signed-in purchaser's
  * active entitlements with their credential and renders a plain-language list, a
- * friendly empty state (AC-03), or a "sign in again" note (AC-06 / expired). Read-only -
- * no plan management here. Shows what the purchaser OWNS, never a play history (AC-05).
+ * friendly empty state (AC-03), or a "sign in again" note (AC-06 / expired). The
+ * actions (manage, cancel, use here) are ../account/PlanActions. Shows what the purchaser OWNS, never a play history (AC-05).
  */
 function PurchaseList({ credential }: { credential: string }) {
   const [loading, setLoading] = useState(true);
@@ -196,10 +197,13 @@ function PurchaseList({ credential }: { credential: string }) {
   if (entitlements.length === 0) {
     // AC-03: friendly empty state - a tip-only or never-purchased account is not an error.
     return (
-      <Typography sx={{ fontSize: 13.5, fontWeight: 700, color: 'text.secondary', textAlign: 'center' }}>
-        Nothing unlocked yet - and free play is always on. Visit the shop to unlock extras, and
-        anything you buy will show up here, on every device you sign in on.
-      </Typography>
+      <Stack spacing={2} sx={{ width: '100%' }}>
+        <Typography sx={{ fontSize: 13.5, fontWeight: 700, color: 'text.secondary', textAlign: 'center' }}>
+          Nothing unlocked yet - and free play is always on. Visit the shop to unlock extras, and
+          anything you buy will show up here, on every device you sign in on.
+        </Typography>
+        <PlanActions credential={credential} entitlements={entitlements} />
+      </Stack>
     );
   }
 
@@ -227,6 +231,7 @@ function PurchaseList({ credential }: { credential: string }) {
           </Typography>
         </Stack>
       ))}
+      <PlanActions credential={credential} entitlements={entitlements} />
     </Stack>
   );
 }

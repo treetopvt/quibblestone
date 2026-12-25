@@ -13,7 +13,10 @@
 //  Prose: hyphens / colons / parentheses, never em dashes.
 // ----------------------------------------------------------------------------
 
+using Microsoft.AspNetCore.DataProtection;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
+using QuibbleStone.Api.Accounts;
 using QuibbleStone.Api.Billing;
 using QuibbleStone.Api.Controllers;
 using QuibbleStone.Api.Entitlements;
@@ -28,6 +31,7 @@ public class BillingTests
         PriceIds = new Dictionary<string, string>
         {
             ["family-plan"] = "price_family",
+            ["family-plan-yearly"] = "price_family_yearly",
             ["pack.spooky"] = "price_spooky",
             ["tip"] = "price_tip",
         },
@@ -55,7 +59,7 @@ public class BillingTests
         Assert.NotNull(plan);
         Assert.Equal(CheckoutMode.Subscription, plan!.Mode);
         Assert.Equal(
-            new[] { EntitlementCatalog.LibraryFull, EntitlementCatalog.PlayRemote, EntitlementCatalog.PlayLargeGroup },
+            new[] { EntitlementCatalog.LibraryFull, EntitlementCatalog.PlayLargeGroup },
             plan.CapabilityKeys);
         Assert.True(plan.IsPurchasable);
     }
@@ -100,7 +104,7 @@ public class BillingTests
         var checkout = new CapturingCheckoutService();
         var controller = NewController(checkout);
 
-        var action = await controller.Checkout(new CheckoutRequestBody("family-plan", "buyer@example.com"), CancellationToken.None);
+        var action = await controller.Checkout(new CheckoutRequestBody("family-plan"), CancellationToken.None);
 
         var ok = Assert.IsType<OkObjectResult>(action);
         var result = Assert.IsType<CheckoutStartResult>(ok.Value);
@@ -108,11 +112,11 @@ public class BillingTests
         Assert.NotNull(checkout.LastRequest);
         Assert.Equal(CheckoutMode.Subscription, checkout.LastRequest!.Mode);
         Assert.Equal(
-            new[] { EntitlementCatalog.LibraryFull, EntitlementCatalog.PlayRemote, EntitlementCatalog.PlayLargeGroup },
+            new[] { EntitlementCatalog.LibraryFull, EntitlementCatalog.PlayLargeGroup },
             checkout.LastRequest.CapabilityKeys);
         Assert.Equal("buyer@example.com", checkout.LastRequest.PurchaserEmail);
         // Return URLs must target the paywall route that reads ?purchase (GetMore).
-        Assert.EndsWith("/get-more?purchase=success", checkout.LastRequest.SuccessUrl);
+        Assert.EndsWith("/get-more?purchase=success&item=family-plan", checkout.LastRequest.SuccessUrl);
         Assert.EndsWith("/get-more?purchase=cancel", checkout.LastRequest.CancelUrl);
     }
 
@@ -121,7 +125,7 @@ public class BillingTests
     {
         var controller = NewController(new CapturingCheckoutService());
 
-        var action = await controller.Checkout(new CheckoutRequestBody("no-such-product", null), CancellationToken.None);
+        var action = await controller.Checkout(new CheckoutRequestBody("no-such-product"), CancellationToken.None);
 
         Assert.IsType<NotFoundObjectResult>(action);
     }
@@ -132,7 +136,7 @@ public class BillingTests
         var checkout = new CapturingCheckoutService();
         var controller = NewController(checkout);
 
-        var action = await controller.Checkout(new CheckoutRequestBody("tip", null), CancellationToken.None);
+        var action = await controller.Checkout(new CheckoutRequestBody("tip"), CancellationToken.None);
 
         Assert.IsType<NotFoundObjectResult>(action);
         Assert.Null(checkout.LastRequest); // never started a session
@@ -178,7 +182,7 @@ public class BillingTests
     {
         var controller = NewController(new DisabledStripeCheckoutService());
 
-        var action = await controller.Checkout(new CheckoutRequestBody("family-plan", null), CancellationToken.None);
+        var action = await controller.Checkout(new CheckoutRequestBody("family-plan"), CancellationToken.None);
 
         var ok = Assert.IsType<OkObjectResult>(action);
         var result = Assert.IsType<CheckoutStartResult>(ok.Value);
@@ -201,10 +205,142 @@ public class BillingTests
 
     // ---- helpers ----------------------------------------------------------------
 
-    private static BillingController NewController(IStripeCheckoutService checkout, IContentSafetyFilter? safety = null)
+    private const string Buyer = "buyer@example.com";
+
+    private static BillingController NewController(
+        IStripeCheckoutService checkout,
+        IContentSafetyFilter? safety = null,
+        string? signedInAs = Buyer,
+        InMemoryAccountStore? accounts = null,
+        InMemoryEntitlementGrantStore? grants = null,
+        IStripePortalService? portal = null)
     {
         var options = ConfiguredOptions();
-        return new BillingController(checkout, new ProductCatalog(), safety ?? new AllowAllSafetyFilter(), Context(options), options);
+        accounts ??= new InMemoryAccountStore();
+        grants ??= new InMemoryEntitlementGrantStore();
+        var credentials = new PurchaserCredentialService(new EphemeralDataProtectionProvider());
+        var entitlements = new StoredValueEntitlementService(new DefaultUnlockedEntitlementService(), accounts, grants, TestSystemFlags.AllEnabled());
+        var http = new DefaultHttpContext();
+        if (signedInAs is not null)
+        {
+            http.Request.Headers.Authorization = "Bearer " + credentials.Protect(signedInAs);
+        }
+        return new BillingController(
+            checkout, new ProductCatalog(), safety ?? new AllowAllSafetyFilter(), Context(options), options,
+            credentials, entitlements, accounts, grants, new FixedPriceSource(), portal ?? new RecordingPortal())
+        {
+            ControllerContext = new ControllerContext { HttpContext = http },
+        };
+    }
+
+    private static async Task<InMemoryEntitlementGrantStore> GrantsFor(InMemoryAccountStore accounts, params EntitlementGrant[] held)
+    {
+        var account = await accounts.CreateOrGetAsync(Buyer);
+        var grants = new InMemoryEntitlementGrantStore();
+        foreach (var grant in held)
+        {
+            await grants.PutGrantAsync(account.Id, grant);
+        }
+        return grants;
+    }
+
+    private static CheckoutStartResult Body(IActionResult action) =>
+        Assert.IsType<CheckoutStartResult>(Assert.IsAssignableFrom<ObjectResult>(action).Value);
+
+    // ---- buying needs a sign-in, and nothing is sold twice ------------------------
+
+    [Fact]
+    public async Task Checkout_without_a_sign_in_is_refused_and_never_reaches_Stripe()
+    {
+        var checkout = new CapturingCheckoutService();
+
+        var action = await NewController(checkout, signedInAs: null).Checkout(new CheckoutRequestBody("pack.spooky"), CancellationToken.None);
+
+        Assert.IsType<UnauthorizedObjectResult>(action);
+        Assert.Null(checkout.LastRequest);
+    }
+
+    [Theory]
+    [InlineData("family-plan")]
+    [InlineData("family-plan-yearly")]
+    [InlineData("pack.spooky")] // the plan already opens every pack
+    public async Task A_family_plan_holder_is_not_sold_anything_they_already_have(string productId)
+    {
+        var accounts = new InMemoryAccountStore();
+        var nextMonth = DateTimeOffset.UtcNow.AddDays(30);
+        var grants = await GrantsFor(accounts,
+            new EntitlementGrant(EntitlementCatalog.LibraryFull, nextMonth, GrantSource.Subscription),
+            new EntitlementGrant(EntitlementCatalog.PlayLargeGroup, nextMonth, GrantSource.Subscription));
+        var checkout = new CapturingCheckoutService();
+
+        var action = await NewController(checkout, accounts: accounts, grants: grants).Checkout(new CheckoutRequestBody(productId), CancellationToken.None);
+
+        Assert.IsType<ConflictObjectResult>(action);
+        Assert.Null(checkout.LastRequest);
+    }
+
+    [Fact]
+    public async Task A_pack_owner_can_still_buy_the_family_plan()
+    {
+        var accounts = new InMemoryAccountStore();
+        var grants = await GrantsFor(accounts, new EntitlementGrant(EntitlementCatalog.Pack("spooky"), null, GrantSource.OneTime));
+        var checkout = new CapturingCheckoutService();
+
+        await NewController(checkout, accounts: accounts, grants: grants).Checkout(new CheckoutRequestBody("family-plan-yearly"), CancellationToken.None);
+
+        Assert.NotNull(checkout.LastRequest);
+    }
+
+    [Fact]
+    public async Task Products_show_the_price_Stripe_reports()
+    {
+        var action = await NewController(new CapturingCheckoutService()).Products(CancellationToken.None);
+
+        var result = Assert.IsType<ProductsResult>(Assert.IsType<OkObjectResult>(action).Value);
+        Assert.Contains(result.Products, p => p is { Purchasable: true, Price.AmountMinor: 499 });
+    }
+
+    // ---- the self-serve portal ----------------------------------------------------
+
+    [Fact]
+    public async Task Portal_opens_the_buyers_own_subscription_even_after_it_lapsed()
+    {
+        var accounts = new InMemoryAccountStore();
+        var grants = await GrantsFor(accounts,
+            new EntitlementGrant(EntitlementCatalog.LibraryFull, DateTimeOffset.UtcNow.AddDays(-1), GrantSource.Subscription,
+                StripeSubscriptionId: "sub_mine", Mode: StripeMode.Live));
+        var portal = new RecordingPortal();
+
+        var action = await NewController(new CapturingCheckoutService(), accounts: accounts, grants: grants, portal: portal).Portal(CancellationToken.None);
+
+        Assert.Equal("https://stripe.test/portal", Body(action).Url);
+        Assert.Equal(("sub_mine", StripeMode.Live), portal.Opened);
+    }
+
+    [Fact]
+    public async Task Portal_needs_a_sign_in_and_a_subscription()
+    {
+        Assert.IsType<UnauthorizedObjectResult>(
+            await NewController(new CapturingCheckoutService(), signedInAs: null).Portal(CancellationToken.None));
+        Assert.IsType<NotFoundObjectResult>(
+            await NewController(new CapturingCheckoutService()).Portal(CancellationToken.None));
+    }
+
+    private sealed class FixedPriceSource : IStripePriceSource
+    {
+        public Task<ProductPrice?> GetAsync(string priceId, string secretKey, CancellationToken ct = default) =>
+            Task.FromResult<ProductPrice?>(new ProductPrice(499, "usd", "month"));
+    }
+
+    private sealed class RecordingPortal : IStripePortalService
+    {
+        public (string, StripeMode)? Opened { get; private set; }
+
+        public Task<string?> CreatePortalUrlAsync(string subscriptionId, StripeMode mode, string returnUrl, CancellationToken ct = default)
+        {
+            Opened = (subscriptionId, mode);
+            return Task.FromResult<string?>("https://stripe.test/portal");
+        }
     }
 
     /// <summary>An enabled checkout that captures the last request instead of calling Stripe.</summary>

@@ -121,7 +121,9 @@ import {
   type StartRoundResult,
 } from './signalr/useGameHub';
 import { loadReconnectHandle } from './reconnect';
-import { seedLibrary } from './content/seedLibrary';
+import { findStory } from './content/storyRegistry';
+import { usePackShelf } from './content/usePackShelf';
+import { usePurchaserSession } from './account/PurchaserSession';
 import { assemble, type SubmittedWord } from './engine/assemble';
 import { getBlanks } from './engine/template';
 import { listRemixableBlanks } from './engine/remixHelpers';
@@ -282,7 +284,7 @@ function GroupReveal({
   // OFF locally to mirror what the server does, then fires the hub invoke.
   const [myReaction, setMyReaction] = useState<ReactionType | null>(null);
 
-  const template = seedLibrary.find((t) => t.id === reveal.templateId);
+  const template = findStory(reveal.templateId);
 
   if (!template) {
     // A catalog / library drift (the round used a template this device does not
@@ -609,6 +611,8 @@ export default function App() {
     isRejoining,
     rejoinFailedNotice,
   } = useGameHub();
+  const { credential } = usePurchaserSession();
+  const packs = usePackShelf(credential);
 
   const navigate = useNavigate();
   const location = useLocation();
@@ -978,7 +982,7 @@ export default function App() {
   const recapElement =
     showRoundComplete && reveal && round && room ? (
       (() => {
-        const template = seedLibrary.find((t) => t.id === reveal.templateId);
+        const template = findStory(reveal.templateId);
         const { crew, totalWords } = buildCrew(reveal.words);
         // replay-remix/03 (AC-03): enrich the reveal-derived crew with `isHost`,
         // cross-referenced from the LIVE roster by nickname (the reveal payload
@@ -1102,7 +1106,7 @@ export default function App() {
       ))}
       <Route
         path="/solo"
-        element={<Solo onExit={handleGoHome} initialFavorite={pendingFavorite ?? undefined} />}
+        element={<Solo packs={packs} onExit={handleGoHome} initialFavorite={pendingFavorite ?? undefined} />}
       />
       {/* Live game screens: guarded so a refresh with no live room redirects home
           (AC-05). The real-time effect above keeps the URL in sync while playing. */}
@@ -1111,6 +1115,7 @@ export default function App() {
         element={
           room ? (
             <Lobby
+              packs={packs}
               room={room}
               isHost={isHost}
               crownedNickname={crownedNickname}

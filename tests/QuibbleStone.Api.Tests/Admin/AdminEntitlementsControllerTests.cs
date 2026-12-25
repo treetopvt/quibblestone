@@ -114,7 +114,7 @@ public sealed class AdminEntitlementsControllerTests
         Assert.Equal(account.Email, lookup.Email);
         var grant = Assert.Single(lookup.Grants);
         Assert.Equal(EntitlementCatalog.LibraryFull, grant.CapabilityKey);
-        Assert.Equal("Full Library", grant.Label);
+        Assert.Equal("Every story pack", grant.Label);
         Assert.Null(grant.ValidThrough);
         Assert.Equal(GrantSource.Operator, grant.Source);
         Assert.True(grant.Active);

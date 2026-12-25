@@ -11,6 +11,7 @@
 //  Prose: hyphens / colons / parentheses, never em dashes.
 // ----------------------------------------------------------------------------
 
+using QuibbleStone.Api.Entitlements;
 using QuibbleStone.Api.Rooms;
 
 namespace QuibbleStone.Api.Tests;
@@ -85,5 +86,29 @@ public class RoomCapacityTests
 
         Assert.True(room.TryAddPlayer("BeyondCap", "gold", "conn-beyond"));
         Assert.Equal(Room.MaxPlayers + 1, room.PlayerCount);
+    }
+
+    [Fact]
+    public void A_family_plan_room_seats_ten_and_no_more()
+    {
+        var room = Room.CreateHosted("ABCD", "conn-0", "Host", "teal");
+        room.CaptureEntitlements(new SessionEntitlements([EntitlementCatalog.PlayLargeGroup]));
+
+        for (var i = 1; i < Room.LargeGroupMaxPlayers; i++)
+        {
+            Assert.Equal(AddPlayerResult.Added, room.AddPlayer($"Player{i}", "teal", $"conn-{i}"));
+        }
+
+        Assert.Equal(Room.LargeGroupMaxPlayers, room.Capacity);
+        Assert.Equal(AddPlayerResult.RoomFull, room.AddPlayer("OneTooMany", "coral", "conn-overflow"));
+    }
+
+    [Fact]
+    public void Owning_only_a_pack_does_not_open_a_bigger_room()
+    {
+        var room = Room.CreateHosted("ABCD", "conn-0", "Host", "teal");
+        room.CaptureEntitlements(new SessionEntitlements([EntitlementCatalog.Pack("spooky")]));
+
+        Assert.Equal(Room.MaxPlayers, room.Capacity);
     }
 }

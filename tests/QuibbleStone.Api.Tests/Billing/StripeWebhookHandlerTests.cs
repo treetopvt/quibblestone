@@ -129,7 +129,8 @@ public class StripeWebhookHandlerTests
             "evt_renew", BillingEventKind.SubscriptionRenewed, GrantSource.Subscription, Purchaser, [EntitlementCatalog.PlayRemote], renewedEnd));
 
         var grant = Assert.Single(await GrantsFor(h));
-        Assert.Equal(renewedEnd, grant.ValidThrough);
+        // Two days past the period end: Stripe collects about an hour AFTER it (BillingLeaseMath).
+        Assert.Equal(renewedEnd.AddDays(BillingLeaseMath.RenewalSlackDays), grant.ValidThrough);
     }
 
     // AC-08: past_due extends the lease by the grace window rather than expiring it,
