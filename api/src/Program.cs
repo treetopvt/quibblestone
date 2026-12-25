@@ -668,6 +668,7 @@ builder.Services.Configure<ForwardedHeadersOptions>(options =>
 // state - there is no database (CLAUDE.md section 10); rooms live in memory for
 // the length of a play session and expire when idle (AC-05).
 builder.Services.AddSingleton<RoomRegistry>();
+builder.Services.AddSingleton<QuibbleStone.Api.Party.PartyRoomPolicy>();
 
 // accounts-identity/06 (ADR 0002 Decision F, finally wired - #210): the per-connection
 // bridge from GameHub.OnConnectedAsync's one-time purchaser-credential resolution to a

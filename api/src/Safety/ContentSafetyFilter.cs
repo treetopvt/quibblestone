@@ -15,6 +15,10 @@
 //       blocked anywhere in a word, phrases, and innocent exceptions.
 //    3. PersonalInfoDetector looks for phone numbers, addresses, emails, and links.
 //
+//  ADULTS-ONLY PARTY ROOMS (child-safety/05) ask for SafetyAudience.AdultParty: the same
+//  steps, minus the list's mild entries, plus MinorReferenceDetector. Every other caller
+//  gets the full list.
+//
 //  A hit returns a friendly, non-shaming, kid-readable retry message (AC-02). The
 //  offending text is NEVER echoed back, logged, or stored.
 //
@@ -48,6 +52,10 @@ public sealed class ContentSafetyFilter : IContentSafetyFilter
     private const string PersonalInfoMessage =
         "Let's keep phone numbers, addresses, and links private. Try a different word!";
 
+    // Used only in an adults-only party room.
+    private const string NoMinorsMessage =
+        "Party stories are for grown-ups only, so let's leave kids out of it. Try a different word!";
+
     // The embedded resource holding the baseline blocklist. The logical name is
     // "<RootNamespace>.<folder>.<file>" because the .csproj embeds it under that
     // path: QuibbleStone.Api + Safety + blocklist.txt.
@@ -77,14 +85,23 @@ public sealed class ContentSafetyFilter : IContentSafetyFilter
     // The parsed blocklist. Immutable, built once.
     private readonly SafetyTermList _terms;
 
+    // The same list without its mild entries, for adults-only party rooms.
+    private readonly SafetyTermList _partyTerms;
+
     /// <summary>Loads and parses the embedded blocklist once.</summary>
     public ContentSafetyFilter()
     {
-        _terms = LoadBlocklist();
+        _terms = LoadBlocklist(allowMild: false);
+        _partyTerms = LoadBlocklist(allowMild: true);
     }
 
     /// <inheritdoc />
-    public ValueTask<ContentSafetyResult> CheckAsync(string? candidate, CancellationToken cancellationToken = default)
+    public ValueTask<ContentSafetyResult> CheckAsync(string? candidate, CancellationToken cancellationToken = default) =>
+        CheckAsync(candidate, SafetyAudience.Everyone, cancellationToken);
+
+    /// <inheritdoc />
+    public ValueTask<ContentSafetyResult> CheckAsync(
+        string? candidate, SafetyAudience audience, CancellationToken cancellationToken = default)
     {
         cancellationToken.ThrowIfCancellationRequested();
 
@@ -95,7 +112,9 @@ public sealed class ContentSafetyFilter : IContentSafetyFilter
             return new ValueTask<ContentSafetyResult>(ContentSafetyResult.Allowed);
         }
 
-        return new ValueTask<ContentSafetyResult>(Check(candidate, _terms));
+        return new ValueTask<ContentSafetyResult>(audience == SafetyAudience.AdultParty
+            ? CheckParty(candidate, _partyTerms)
+            : Check(candidate, _terms));
     }
 
     // --- Pure matching core (no I/O, no instance state) --------------------------
@@ -110,6 +129,16 @@ public sealed class ContentSafetyFilter : IContentSafetyFilter
         return PersonalInfoDetector.ContainsContactDetails(canonical)
             ? ContentSafetyResult.Blocked(PersonalInfoMessage)
             : ContentSafetyResult.Allowed;
+    }
+
+    // The party check is the everyone check with the mild entries left out, plus one rule
+    // of its own: children stay out of adults-only stories.
+    private static ContentSafetyResult CheckParty(string candidate, SafetyTermList partyTerms)
+    {
+        var verdict = Check(candidate, partyTerms);
+        return verdict.IsAllowed && MinorReferenceDetector.MentionsMinor(SafetyTextNormalizer.Canonicalize(candidate))
+            ? ContentSafetyResult.Blocked(NoMinorsMessage)
+            : verdict;
     }
 
     /// <summary>
@@ -185,7 +214,7 @@ public sealed class ContentSafetyFilter : IContentSafetyFilter
     // --- Resource loading --------------------------------------------------------
 
     // Reads the embedded blocklist.txt and parses it (SafetyTermList owns the format).
-    private static SafetyTermList LoadBlocklist()
+    private static SafetyTermList LoadBlocklist(bool allowMild)
     {
         var assembly = Assembly.GetExecutingAssembly();
         using var stream = assembly.GetManifestResourceStream(BlocklistResourceName)
@@ -195,6 +224,6 @@ public sealed class ContentSafetyFilter : IContentSafetyFilter
 
         using var reader = new StreamReader(stream);
 
-        return SafetyTermList.Parse(reader.ReadToEnd().Split('\n'));
+        return SafetyTermList.Parse(reader.ReadToEnd().Split('\n'), allowMild);
     }
 }

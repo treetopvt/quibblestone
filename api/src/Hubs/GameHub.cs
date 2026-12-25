@@ -62,10 +62,12 @@
 using System.Text.Json.Serialization;
 using Microsoft.ApplicationInsights;
 using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.SignalR;
 using QuibbleStone.Api.Accounts;
 using QuibbleStone.Api.Content;
 using QuibbleStone.Api.Entitlements;
+using QuibbleStone.Api.Party;
 using QuibbleStone.Api.Rooms;
 using QuibbleStone.Api.Safety;
 using QuibbleStone.Api.Telemetry;
@@ -92,7 +94,8 @@ public sealed record PlayerDto(string Nickname, string Variant, bool IsHost, boo
 /// <param name="Code">The short, human-friendly join code (4 chars, unambiguous alphabet).</param>
 /// <param name="Players">The current roster, host first.</param>
 /// <param name="Capacity">How many players this room seats, host included: 6, or 10 when the host's family plan opened a bigger room.</param>
-public sealed record RoomStateDto(string Code, IReadOnlyList<PlayerDto> Players, int Capacity);
+/// <param name="AdultsOnly">child-safety/05: true for an adults-only party room. Fixed when the room is created.</param>
+public sealed record RoomStateDto(string Code, IReadOnlyList<PlayerDto> Players, int Capacity, bool AdultsOnly = false);
 
 /// <summary>
 /// The outcome of <see cref="GameHub.JoinRoom"/> (session-engine/02). This is a
@@ -107,7 +110,8 @@ public sealed record RoomStateDto(string Code, IReadOnlyList<PlayerDto> Players,
 /// <param name="Room">The room's state (code + roster) on success; null on failure.</param>
 /// <param name="Error">A friendly, kid-readable message on failure; null on success.</param>
 /// <param name="ReconnectToken">session-engine/07 (AC-06): the caller's own opaque, server-minted reconnect handle on success (null on failure). Returned ONLY here, in the joiner's own envelope - NEVER on <see cref="RoomStateDto"/>/<see cref="PlayerDto"/> (the whole-room roster), so no other player can see or spend it. Story 08's Rejoin is the only consumer.</param>
-public sealed record JoinResultDto(bool Ok, RoomStateDto? Room, string? Error, string? ReconnectToken = null);
+/// <param name="NeedsAgeCheck">child-safety/05: true when the room is an adults-only party room and the caller has not passed the age question yet. The client asks it, then calls <see cref="GameHub.JoinPartyRoom"/>.</param>
+public sealed record JoinResultDto(bool Ok, RoomStateDto? Room, string? Error, string? ReconnectToken = null, bool NeedsAgeCheck = false);
 
 /// <summary>
 /// The outcome of <see cref="GameHub.CreateRoom"/> (build/host-identity). Same
@@ -571,7 +575,33 @@ public sealed class GameHub : Hub
     /// </summary>
     /// <param name="displayName">The host's free-text in-session name (max 14 chars, safety-checked - same gate as joiners).</param>
     /// <param name="variant">The chosen Guardian variant; normalized server-side to one of the six known values, defaulting to "teal" when null/empty/unknown.</param>
-    public async Task<CreateRoomResultDto> CreateRoom(string displayName, string variant)
+    public Task<CreateRoomResultDto> CreateRoom(string displayName, string variant) =>
+        CreateRoomCore(displayName, variant, adultsOnly: false);
+
+    /// <summary>
+    /// child-safety/05: open an ADULTS-ONLY party room. Same steps as <see cref="CreateRoom"/>,
+    /// after <see cref="PartyRoomPolicy"/> confirms the caller is a grown-up (and holds a plan,
+    /// when one is required). A separate method rather than a flag on CreateRoom, so an older
+    /// client keeps working and an ordinary create can never open a party room by accident.
+    /// </summary>
+    /// <param name="displayName">The host's in-session name, vetted by the everyone filter as always.</param>
+    /// <param name="variant">The chosen Guardian variant.</param>
+    /// <param name="policy">The party rule, supplied by the server's container (never by the client).</param>
+    public async Task<CreateRoomResultDto> CreatePartyRoom(
+        string displayName, string variant, [FromServices] PartyRoomPolicy policy)
+    {
+        var hosting = await policy.EvaluateAsync(
+            _connectionEntitlements.TryGet(Context.ConnectionId), Context.ConnectionAborted);
+        return hosting switch
+        {
+            PartyHosting.Allowed => await CreateRoomCore(displayName, variant, adultsOnly: true),
+            PartyHosting.NeedsAdult => new CreateRoomResultDto(false, null, "A grown-up needs to sign in to open a party room."),
+            PartyHosting.NeedsPlan => new CreateRoomResultDto(false, null, "Party rooms come with the Family Plan."),
+            _ => new CreateRoomResultDto(false, null, "Party rooms are not available on this device."),
+        };
+    }
+
+    private async Task<CreateRoomResultDto> CreateRoomCore(string displayName, string variant, bool adultsOnly)
     {
         // 1. Basic shape of the display name (AC-03), mirroring JoinRoom's fixed
         //    order. Trim first so " " is empty and trailing spaces do not count.
@@ -600,7 +630,7 @@ public sealed class GameHub : Hub
         var chosenVariant = NormalizeVariant(variant);
 
         // 4. Mint the room with the host carrying the vetted name + variant.
-        var room = _rooms.CreateRoom(Context.ConnectionId, name, chosenVariant);
+        var room = _rooms.CreateRoom(Context.ConnectionId, name, chosenVariant, adultsOnly);
 
         // 5. Capture the session's entitlements on the room for its lifetime
         //    (ai-cost-gate/02 AC-01: captured once at session-creation, never
@@ -674,7 +704,25 @@ public sealed class GameHub : Hub
     /// <param name="code">The room's join code (case-insensitive).</param>
     /// <param name="displayName">The player's free-text in-session name (max 14 chars, safety-checked).</param>
     /// <param name="variant">The chosen Guardian variant; normalized server-side to one of the six known values, defaulting to "teal" when null/empty/unknown (session-engine/05).</param>
-    public async Task<JoinResultDto> JoinRoom(string code, string displayName, string variant)
+    public Task<JoinResultDto> JoinRoom(string code, string displayName, string variant) =>
+        JoinRoomCore(code, displayName, variant, saysAdult: false);
+
+    /// <summary>
+    /// child-safety/05: join after the person passed the age question. For an adults-only
+    /// party room this is the only way in; for any other room it behaves like
+    /// <see cref="JoinRoom"/>. The client asks for a birth month and year, works out the
+    /// answer itself and sends none of it, so no age data ever reaches the server.
+    ///
+    /// The answer is the person's own word. What the server adds is that a family device not
+    /// marked as an adult's is refused whatever it says.
+    /// </summary>
+    /// <param name="code">The room's join code.</param>
+    /// <param name="displayName">The player's in-session name.</param>
+    /// <param name="variant">The chosen Guardian variant.</param>
+    public Task<JoinResultDto> JoinPartyRoom(string code, string displayName, string variant) =>
+        JoinRoomCore(code, displayName, variant, saysAdult: true);
+
+    private async Task<JoinResultDto> JoinRoomCore(string code, string displayName, string variant, bool saysAdult)
     {
         // 1. Look the room up first (AC-04). An unknown or expired code means
         //    there is nothing to join - fail before touching the name.
@@ -685,6 +733,22 @@ public sealed class GameHub : Hub
                 false,
                 null,
                 RoomNotFoundMessage);
+        }
+
+        // 1a. child-safety/05: an adults-only party room lets nobody past this point without
+        //     the age question. It comes before the mid-round check below, so a child waiting
+        //     for "the next round" is turned away now rather than seated later. The refusal
+        //     says nothing about who is inside.
+        if (room.AdultsOnly)
+        {
+            if (PartyRoomPolicy.IsChildDevice(_connectionEntitlements.TryGet(Context.ConnectionId)))
+            {
+                return new JoinResultDto(false, null, "That room is for grown-ups only. Ask for a family game instead!");
+            }
+            if (!saysAdult)
+            {
+                return new JoinResultDto(false, null, "That room is for grown-ups only.", NeedsAgeCheck: true);
+            }
         }
 
         // 1b. session-engine/13 (AC-02/W4): a round already live (either
@@ -1138,13 +1202,16 @@ public sealed class GameHub : Hub
         //    not the client, is the boundary. The client's value is honored ONLY once an adult
         //    has already unlocked the room. This one-line call-site change is the entire
         //    child-safety touch; FamilySafeContentSelector's own filtering logic is untouched.
-        var effectiveFamilySafe = room.AdultUnlocked ? familySafe : true;
+        //
+        //    child-safety/05: a party room is never family-safe, whatever the client sends. It
+        //    draws only party stories, and no other room can draw one.
+        var effectiveFamilySafe = !room.AdultsOnly && (!room.AdultUnlocked || familySafe);
 
         //    Stage 1 - FAMILY-SAFE GATE (always first, AC-04): the EFFECTIVE family-safe
         //    value (above) decides which catalog entries are allowed. Filtering happens
         //    HERE, server-side, so the toggle is authoritative - the client never sends a
         //    template id.
-        var familySafePool = _familySafe.SelectAllowed(_catalog.Entries, effectiveFamilySafe);
+        var familySafePool = _familySafe.SelectForRoom(_catalog.Entries, room.AdultsOnly, effectiveFamilySafe);
         if (familySafePool.Count == 0)
         {
             // Defensive: every current seed template is family-safe, so this is
@@ -1780,7 +1847,7 @@ public sealed class GameHub : Hub
         //    skip) passes the filter and records an empty placeholder to keep the
         //    reveal aligned (the web engine's skipBlank rule, server-authoritative).
         var candidate = word ?? string.Empty;
-        var verdict = await _safety.CheckAsync(candidate, Context.ConnectionAborted);
+        var verdict = await _safety.CheckAsync(candidate, AudienceOf(room), Context.ConnectionAborted);
         if (!verdict.IsAllowed)
         {
             // Never record; hand back the filter's friendly retry message so the
@@ -1898,7 +1965,7 @@ public sealed class GameHub : Hub
         foreach (var (word, index) in (sparkWords ?? []).Take(blankCount).Select((word, index) => (word, index)))
         {
             var candidate = word ?? string.Empty;
-            var verdict = await _safety.CheckAsync(candidate, Context.ConnectionAborted);
+            var verdict = await _safety.CheckAsync(candidate, AudienceOf(room), Context.ConnectionAborted);
             fillers[index] = verdict.IsAllowed ? candidate : string.Empty;
         }
 
@@ -1956,7 +2023,7 @@ public sealed class GameHub : Hub
         // SAFETY FILTER FIRST (AC-06), exactly like SubmitWord: a blocked word is
         // never recorded or shown, regardless of who is remixing.
         var candidate = word ?? string.Empty;
-        var verdict = await _safety.CheckAsync(candidate, Context.ConnectionAborted);
+        var verdict = await _safety.CheckAsync(candidate, AudienceOf(room), Context.ConnectionAborted);
         if (!verdict.IsAllowed)
         {
             return new SubmitWordResultDto(false, verdict.Message);
@@ -2148,6 +2215,11 @@ public sealed class GameHub : Hub
     private RoundStartedDto ToRoundStarted(RoundState round) => new(
         round.TemplateId, round.Mode, round.RoundNumber, round.CrownedNickname, _catalog.FindServerStory(round.TemplateId));
 
+    // How strict the word filter is for words typed into this room (child-safety/05). Names
+    // always take the everyone check, because a device keeps a name for its next game.
+    private static SafetyAudience AudienceOf(Room room) =>
+        room.AdultsOnly ? SafetyAudience.AdultParty : SafetyAudience.Everyone;
+
     // Map the in-memory Room to the wire DTO (drops the server-only connectionId AND
     // the server-only reconnect token - session-engine/07 AC-06: the token is NEVER on
     // the roster the whole room receives). The Connected flag DOES ride along (web
@@ -2158,6 +2230,6 @@ public sealed class GameHub : Hub
             .Select(p => new PlayerDto(p.Nickname, p.Variant, p.IsHost, p.Connected))
             .ToArray();
 
-        return new RoomStateDto(room.Code, players, room.Capacity);
+        return new RoomStateDto(room.Code, players, room.Capacity, room.AdultsOnly);
     }
 }

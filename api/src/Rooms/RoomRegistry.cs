@@ -116,14 +116,15 @@ public sealed class RoomRegistry
     /// <param name="hostConnectionId">The host's SignalR connection.</param>
     /// <param name="nickname">The vetted, trimmed host display name.</param>
     /// <param name="variant">The host's already-normalized Guardian variant.</param>
-    public Room CreateRoom(string hostConnectionId, string nickname, string variant)
+    /// <param name="adultsOnly">True opens an adults-only party room (child-safety/05). Fixed for the room's life.</param>
+    public Room CreateRoom(string hostConnectionId, string nickname, string variant, bool adultsOnly = false)
     {
         SweepExpired();
 
         for (var attempt = 0; attempt < MaxCodeAttempts; attempt++)
         {
             var code = GenerateCode();
-            var room = Room.CreateHosted(code, hostConnectionId, nickname, variant);
+            var room = Room.CreateHosted(code, hostConnectionId, nickname, variant, adultsOnly);
 
             // TryAdd fails only if this exact code is already an active room,
             // in which case we regenerate (AC-03 - unique among active rooms).

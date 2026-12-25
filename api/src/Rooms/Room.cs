@@ -526,9 +526,10 @@ public sealed class Room
     // throwing on a genuine value change). Guarded by _gate.
     private bool _adultUnlockedCaptured;
 
-    private Room(string code)
+    private Room(string code, bool adultsOnly)
     {
         Code = code;
+        AdultsOnly = adultsOnly;
         // story-selection/04 (anonymous serve log, AC-01): mint an OPAQUE instance
         // id ONCE per room. This is deliberately NOT the join code - the serve log
         // must be able to say "these serves came from the same room instance"
@@ -542,6 +543,14 @@ public sealed class Room
 
     /// <summary>The short, human-friendly join code (4 chars, unambiguous alphabet).</summary>
     public string Code { get; }
+
+    /// <summary>
+    /// child-safety/05: true for an adults-only party room. Set when the room is created and
+    /// never changed, not even when the host leaves, so a family room can never turn into a
+    /// party room (or back) around the people already in it. It decides who may join, which
+    /// stories are dealt, and how strict the word filter is.
+    /// </summary>
+    public bool AdultsOnly { get; }
 
     /// <summary>
     /// An OPAQUE, per-room instance id (story-selection/04, AC-01): a GUID minted
@@ -690,9 +699,10 @@ public sealed class Room
     /// <param name="hostConnectionId">The host's SignalR connection.</param>
     /// <param name="nickname">The vetted, trimmed host display name.</param>
     /// <param name="variant">The host's already-normalized Guardian variant.</param>
-    public static Room CreateHosted(string code, string hostConnectionId, string nickname, string variant)
+    /// <param name="adultsOnly">True for an adults-only party room (child-safety/05).</param>
+    public static Room CreateHosted(string code, string hostConnectionId, string nickname, string variant, bool adultsOnly = false)
     {
-        var room = new Room(code);
+        var room = new Room(code, adultsOnly);
         room._players.Add(new Player(
             Nickname: nickname,
             Variant: variant,

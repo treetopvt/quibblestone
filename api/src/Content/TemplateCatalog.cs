@@ -50,7 +50,8 @@ namespace QuibbleStone.Api.Content;
 /// <param name="BlankCount">Number of blanks in the template - carried for group-play/02's distribution; unused by group-play/01.</param>
 /// <param name="HasWordBank">True when the template carries a curated word bank (seedLibrary `wordBank`). group-play/05: the ONLY signal the Word Bank mode's per-mode eligibility gate reads, mirroring the web's offerWordBankTemplates rule - a bank-less template is never offered for Word Bank, so the mode can never draw one and render an empty tap list. Defaults to false, so a template not tagged here is simply never a Word Bank pick.</param>
 /// <param name="PackId">The paid pack this story belongs to, or null for the free library. A room draws a pack's stories only when its session unlocked that pack (<see cref="StoryPackAccess"/>).</param>
-public sealed record TemplateCatalogEntry(string Id, bool FamilySafe, int BlankCount, bool HasWordBank = false, string? PackId = null);
+/// <param name="AdultsOnly">True for a party story. Only an adults-only party room ever draws one, and it draws nothing else (<see cref="QuibbleStone.Api.Safety.FamilySafeContentSelector.SelectForRoom"/>).</param>
+public sealed record TemplateCatalogEntry(string Id, bool FamilySafe, int BlankCount, bool HasWordBank = false, string? PackId = null, bool AdultsOnly = false);
 
 /// <summary>
 /// The minimal server-side template catalog: one <see cref="TemplateCatalogEntry"/>
@@ -140,15 +141,16 @@ public sealed class TemplateCatalog
     /// <summary>The full catalog (host first ordering is irrelevant - selection is random).</summary>
     public IReadOnlyList<TemplateCatalogEntry> Entries => All;
 
-    // The hand-mirrored free library plus every pack story. Pack entries are DERIVED from
-    // the pack's own text (blank count, word bank), so they need no mirroring.
-    private static readonly IReadOnlyList<TemplateCatalogEntry> All = [.. Catalog, .. StoryPackLibrary.CatalogEntries];
+    // The hand-mirrored free library plus every pack and party story. Those are DERIVED from
+    // their own text (blank count, word bank), so they need no mirroring.
+    private static readonly IReadOnlyList<TemplateCatalogEntry> All = [.. Catalog, .. StoryPackLibrary.CatalogEntries, .. PartyStoryLibrary.CatalogEntries];
 
     /// <summary>
-    /// The full text of a story that only the server holds (a pack story), or null when the
+    /// The full text of a story that only the server holds (a pack or party story), or null when the
     /// web app already has it in its bundle. The hub sends this along with a round so every
     /// player can render it.
     /// </summary>
     /// <param name="templateId">The chosen template's id.</param>
-    public StoryTemplate? FindServerStory(string templateId) => StoryPackLibrary.FindStory(templateId);
+    public StoryTemplate? FindServerStory(string templateId) =>
+        StoryPackLibrary.FindStory(templateId) ?? PartyStoryLibrary.FindStory(templateId);
 }
