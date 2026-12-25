@@ -32,10 +32,10 @@ section 3 (top paid tier).
 <!-- Status: Not Started | In Progress | Complete | Blocked | Dropped -->
 | Story | Issue | Title | Status |
 |---|---|---|---|
-| 01 | TBD | Generate a template live from a player prompt (sketch - Phase 4) | Not Started |
+| 01 | TBD | [Make us a story](./01-make-us-a-story.md) (a story from the family's own idea) | Complete, switched off |
 | 02 | #127 | [Live moderation gate](./02-live-moderation-gate.md) (jumble-scoped) | Complete |
 | 03 | TBD | AI "Guardian's Verdict" - optional playful funniest-pick judge (sketch - Phase 4) | Not Started |
-| 04 | TBD | Gate behind the ai.onDemand entitlement (sketch; see `ai-cost-gate/02`) | Not Started |
+| 04 | TBD | Move `ai.storyOnRequest` into a paid plan (sketch; the capability exists and is free today) | Not Started |
 | 05 | #126 | [Generate word-bank options on demand](./05-ai-word-bank-jumble.md) (the jumble backend) | Complete |
 
 ## Dependencies
@@ -144,3 +144,7 @@ section 3 (top paid tier).
   Stories 01, 03, 04 stay sketch rows until Phase 4 proper - this feature overall still
   ships last, but its lightest payload leads so the gate is proved before the heavy
   ones arrive.
+- 2026-12-25: **Built story 01, switched off by default.** Families type an idea in their own words
+  (chosen over picking from a list). Because no person reads the result first, every check that
+  cannot answer counts as a no, only a signed-in adult host can ask, and any player can report. It
+  is free for now and expected to become a paid extra. Go-live conditions are in the story.

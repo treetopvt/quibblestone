@@ -66,6 +66,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.SignalR;
 using QuibbleStone.Api.Accounts;
 using QuibbleStone.Api.Ai.Awards;
+using QuibbleStone.Api.Ai.OnDemand;
 using QuibbleStone.Api.Content;
 using QuibbleStone.Api.Entitlements;
 using QuibbleStone.Api.Party;
@@ -371,7 +372,7 @@ public sealed record GoldenGuardianVoteCastDto(int VotedCount, int TotalVoters);
 /// <param name="PlayerSessionId">The winning contributor's nickname (the anonymous in-session id the web attributes words by), or null when there was no winner.</param>
 public sealed record GoldenGuardianResolvedDto(string? WinningBlankId, string? PlayerSessionId);
 
-public sealed class GameHub : Hub
+public sealed partial class GameHub : Hub
 {
     // The largest a display name may be (AC-03). Kept in sync with the web
     // client's "n/14" counter (web/src/pages/Join.tsx). Names are trimmed first.
@@ -442,6 +443,7 @@ public sealed class GameHub : Hub
     private readonly FamilyCapabilityResolver _familyCapabilities;
     private readonly StepCounter? _steps;
     private readonly ILogger<GameHub> _logger;
+    private readonly StoryMakerService? _storyMaker;
 
     public GameHub(
         RoomRegistry rooms,
@@ -460,7 +462,8 @@ public sealed class GameHub : Hub
         IAccountStore accounts,
         IAdultSignalResolver adultSignal,
         ILogger<GameHub> logger,
-        StepCounter? steps = null)
+        StepCounter? steps = null,
+        StoryMakerService? storyMaker = null)
     {
         _rooms = rooms;
         _safety = safety;
@@ -508,6 +511,9 @@ public sealed class GameHub : Hub
         // analytics/02: totals of how many games reach each step. Always registered in the app;
         // optional only so a test that does not care about counting need not supply one.
         _steps = steps;
+        // ai-on-demand-generation/01: this room's own requested stories. Optional so a hub built
+        // by hand (unit tests) works without the AI services.
+        _storyMaker = storyMaker;
     }
 
     /// <summary>
@@ -978,7 +984,7 @@ public sealed class GameHub : Hub
             // broadcast does. CrownedNickname here is already-public, decided round metadata,
             // distinct from the parked LIVE vote/reaction-tally rehydration (which may show
             // reset counters until the next broadcast - see 08's Out of Scope).
-            roundDto = ToRoundStarted(round);
+            roundDto = ToRoundStarted(room, round);
 
             // Note: reclaim.Phase is a point-in-time snapshot captured atomically under the
             // room lock during ReclaimSeat; the projection reads below re-acquire the lock, so
@@ -1280,7 +1286,11 @@ public sealed class GameHub : Hub
         //    value (above) decides which catalog entries are allowed. Filtering happens
         //    HERE, server-side, so the toggle is authoritative - the client never sends a
         //    template id.
-        var familySafePool = _familySafe.SelectForRoom(_catalog.Entries, room.AdultsOnly, effectiveFamilySafe);
+        //    A story made for this room joins the pool only when the host asked for it by id, so
+        //    it is never dealt at random before the host has had the chance to read it.
+        var requested = _storyMaker is null ? null : await _storyMaker.FindPlayableAsync(room, templateId);
+        var familySafePool = _familySafe.SelectForRoom(
+            requested is null ? _catalog.Entries : [.. _catalog.Entries, requested], room.AdultsOnly, effectiveFamilySafe);
         if (familySafePool.Count == 0)
         {
             // Defensive: every current seed template is family-safe, so this is
@@ -1402,13 +1412,15 @@ public sealed class GameHub : Hub
             room.MarkTemplatePlayed(chosen.Id);
         }
 
+        _storyMaker?.MarkPlayed(room, chosen.Id);
+
         // 6. Broadcast to the WHOLE room group (host included) so all players
         //    transition into word collection together (AC-01, AC-02). Full
         //    template content is resolved client-side from seedLibrary by id - the
         //    server ships only the id + mode + round number.
         await Clients.Group(room.Code).SendAsync(
             "RoundStarted",
-            ToRoundStarted(round));
+            ToRoundStarted(room, round));
 
         // 7. Deal each player ONLY its own blanks (group-play/02, AC-02). This is a
         //    per-connection send (NOT a group broadcast): a player never learns
@@ -2348,8 +2360,12 @@ public sealed class GameHub : Hub
 
     // The round as every player sees it, including the full text of a story the web bundle
     // does not carry. Shared by the broadcast and Rejoin so a returning player gets it too.
-    private RoundStartedDto ToRoundStarted(RoundState round) => new(
-        round.TemplateId, round.Mode, round.RoundNumber, round.CrownedNickname, _catalog.FindServerStory(round.TemplateId));
+    private RoundStartedDto ToRoundStarted(Room room, RoundState round) => new(
+        round.TemplateId,
+        round.Mode,
+        round.RoundNumber,
+        round.CrownedNickname,
+        _catalog.FindServerStory(round.TemplateId) ?? _storyMaker?.FindStory(room, round.TemplateId));
 
     // How strict the word filter is for words typed into this room (child-safety/03). Names
     // always take the everyone check, because a device keeps a name for its next game.

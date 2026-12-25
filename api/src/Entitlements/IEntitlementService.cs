@@ -69,13 +69,20 @@ public static class EntitlementCatalog
     public const string AiOnDemand = "ai.onDemand";
 
     /// <summary>
+    /// Asking for a story made from the family's own idea (ai-on-demand-generation/01).
+    /// Unlocked for everyone today. To make it part of a paid plan, take it out of
+    /// <see cref="DefaultUnlockedCapabilities"/> and grant it with that plan.
+    /// </summary>
+    public const string AiStoryOnRequest = "ai.storyOnRequest";
+
+    /// <summary>
     /// All reserved <c>ai.*</c> capability keys - the set the default-unlocked
     /// BASELINE grants (still unlocked-for-everyone in alpha, ADR 0001 decision C).
     /// <see cref="StoredValueEntitlementService"/> composes exactly this set as its
     /// "no grant" baseline (billing-entitlements/01 AC-03), so shipping the real
     /// stored-value evaluation changes zero observed behavior for these keys.
     /// </summary>
-    public static readonly IReadOnlyList<string> AiCapabilities = new[] { AiOnDemand };
+    public static readonly IReadOnlyList<string> AiCapabilities = new[] { AiOnDemand, AiStoryOnRequest };
 
     /// <summary>
     /// The cloud-synced keepsake gallery capability (keepsake-gallery/05, #154). A

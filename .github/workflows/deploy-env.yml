@@ -248,6 +248,8 @@ jobs:
         env:
           AI_ALERT_EMAIL: ${{ secrets.AI_ALERT_EMAIL }}
           AI_MONTHLY_BUDGET_USD: ${{ vars.AI_MONTHLY_BUDGET_USD }}
+          # Optional: F0 (free, one per subscription) or S0. Unset = no Content Safety.
+          AI_CONTENT_SAFETY_SKU: ${{ vars.AI_CONTENT_SAFETY_SKU }}
         run: |
           set -euo pipefail
           app_sub="$APP_SUBSCRIPTION_ID"
@@ -270,6 +272,7 @@ jobs:
             echo "::warning::AI_ALERT_EMAIL not set - the AI budget + action group will be skipped."
           fi
           [ -n "${AI_MONTHLY_BUDGET_USD:-}" ] && extra+=(-p "monthlyBudgetUsd=${AI_MONTHLY_BUDGET_USD}")
+          [ -n "${AI_CONTENT_SAFETY_SKU:-}" ] && extra+=(-p "deployContentSafety=true" "contentSafetySku=${AI_CONTENT_SAFETY_SKU}")
 
           echo "Provisioning infra/ai.bicep into $AI_RESOURCE_GROUP ($AI_SUBSCRIPTION_ID) for env '$BICEP_ENV_NAME'..."
           outputs="$(az deployment group create \
@@ -281,13 +284,14 @@ jobs:
 
           ai_endpoint="$(echo "$outputs" | jq -r '.aiEndpoint.value')"
           ai_deployment="$(echo "$outputs" | jq -r '.aiDeploymentNameOut.value')"
+          safety_endpoint="$(echo "$outputs" | jq -r '.contentSafetyEndpoint.value')"
 
           # Back to the app subscription for the rest of the deploy, and wire the
           # endpoint + deployment name onto the API app (re-applying what the
           # main.bicep provision dropped).
           az account set -s "$app_sub"
           az webapp config appsettings set -g "$AZURE_RESOURCE_GROUP" -n "$api" \
-            --settings "Ai__Endpoint=${ai_endpoint}" "Ai__Deployment=${ai_deployment}" \
+            --settings "Ai__Endpoint=${ai_endpoint}" "Ai__Deployment=${ai_deployment}" "ContentSafety__Endpoint=${safety_endpoint}" \
             --output none
           echo "AI gate provisioned: ${ai_deployment} @ ${ai_endpoint}"
 

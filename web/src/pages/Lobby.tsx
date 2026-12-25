@@ -149,7 +149,9 @@ import { ModePicker } from './ModePicker';
 import { DEFAULT_GROUP_MODE, GROUP_MODES, type GameMode } from './modeRegistry';
 import { useRoomInvite } from './useRoomInvite';
 import type { StoryPack } from '../content/packsClient';
+import type { StoryMaker } from '../signalr/useStoryMaker';
 import { InvitePanel } from './lobby/InvitePanel';
+import { StoryMakerCard } from './lobby/StoryMakerCard';
 import { WaitingForHost } from './lobby/WaitingForHost';
 
 // The free room size. The room's real size comes from the server (room.capacity); this is
@@ -222,6 +224,8 @@ export interface LobbyProps {
    * above the button, because a tap with no visible result reads as a broken button.
    */
   startError?: string | null;
+  /** "Make us a story" (ai-on-demand-generation/01). Shows nothing unless the server offers it. */
+  storyMaker: StoryMaker;
   /** Dismiss the notice banner (optional; only wired when a notice can appear). */
   onDismissNotice?: () => void;
 }
@@ -599,6 +603,7 @@ export function Lobby({
   onPassHost,
   notice,
   onDismissNotice,
+  storyMaker,
   joinedMidRound = false,
   startError = null,
 }: LobbyProps) {
@@ -941,6 +946,17 @@ export function Lobby({
               {room.code}
             </Box>
           </Typography>
+        )}
+
+        {isHost && (
+          <StoryMakerCard
+            maker={storyMaker}
+            alone={alone}
+            onPlay={async (storyId) => {
+              const result = await onPlayFavorite(storyId, familySafe, mode.config.id);
+              return result.ok ? null : (result.error ?? 'Could not start that story. Please try again.');
+            }}
+          />
         )}
 
         {/* Host-only collapsed "Game settings" row (fit-to-viewport redesign):

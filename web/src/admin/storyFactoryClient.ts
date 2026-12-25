@@ -57,6 +57,8 @@ export interface StoryQueue {
   /** Whether approved stories are being dealt to players. */
   inPlay: boolean;
   approved: ApprovedStory[];
+  /** Stories made on request that a player reported. They can be read and deleted, nothing else. */
+  reported: StoryCandidate[];
 }
 
 /** The outcome of an action, with a message fit to show. */
@@ -128,6 +130,9 @@ export function asStoryQueue(value: unknown): StoryQueue | null {
     approved: Array.isArray(value.approved)
       ? value.approved.map(asApproved).filter((story): story is ApprovedStory => story !== null)
       : [],
+    reported: Array.isArray(value.reported)
+      ? value.reported.map(asStory).filter((story): story is StoryCandidate => story !== null)
+      : [],
   };
 }
 
@@ -186,4 +191,9 @@ export function decideStory(
   credential: string | null,
 ): Promise<StoryActionResult> {
   return act(`/${encodeURIComponent(id)}/${decision}`, 'POST', credential);
+}
+
+/** Deletes a reported story for good. */
+export function deleteReportedStory(id: string, credential: string | null): Promise<StoryActionResult> {
+  return act(`/${encodeURIComponent(id)}`, 'DELETE', credential);
 }

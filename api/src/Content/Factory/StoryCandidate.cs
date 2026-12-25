@@ -31,6 +31,9 @@ public enum StoryCandidateStatus
 
     /// <summary>An operator turned it down. Kept so it is not shown again, never playable.</summary>
     Rejected,
+
+    /// <summary>A player reported a story made on request. Kept for an operator to read, never playable.</summary>
+    Reported,
 }
 
 /// <summary>One generated story plus its review state.</summary>
@@ -63,6 +66,9 @@ public interface IStoryCandidateStore
 
     /// <summary>Creates or replaces a candidate by id.</summary>
     Task SaveAsync(StoryCandidate candidate, CancellationToken cancellationToken = default);
+
+    /// <summary>Deletes a candidate for good. Does nothing when the id is unknown.</summary>
+    Task DeleteAsync(string id, CancellationToken cancellationToken = default);
 }
 
 /// <summary>The working store used when no storage account is configured. Lost on restart.</summary>
@@ -83,6 +89,13 @@ public sealed class InMemoryStoryCandidateStore : IStoryCandidateStore
     public Task SaveAsync(StoryCandidate candidate, CancellationToken cancellationToken = default)
     {
         _candidates[candidate.Id] = candidate;
+        return Task.CompletedTask;
+    }
+
+    /// <inheritdoc />
+    public Task DeleteAsync(string id, CancellationToken cancellationToken = default)
+    {
+        _candidates.TryRemove(id, out _);
         return Task.CompletedTask;
     }
 }

@@ -37,6 +37,8 @@ using QuibbleStone.Api.Ai;
 using QuibbleStone.Api.Ai.Awards;
 using QuibbleStone.Api.Billing;
 using QuibbleStone.Api.Ai.Jumble;
+using QuibbleStone.Api.Ai.OnDemand;
+using QuibbleStone.Api.Ai.TextSafety;
 using QuibbleStone.Api.CloudGallery;
 using QuibbleStone.Api.Content;
 using QuibbleStone.Api.Content.Factory;
@@ -269,11 +271,25 @@ if (string.IsNullOrWhiteSpace(contentSafetyEndpoint))
 }
 else
 {
-    // Story 06 drop-in point: swap the real AzureAiContentSafetyScreen (endpoint +
-    // Key Vault-backed key / managed identity) in here. Until it lands, keep the hard
-    // filter + family-safe as the whole gate (fail to the safe, no-second-layer side)
-    // rather than reference an SDK that is not yet validated on net10.0.
+    // Still the no-op on purpose: this seam runs per LINE, which would use up the free
+    // tier. Content Safety is used per whole text instead: see ITextSafety below.
     builder.Services.AddSingleton<IAiContentSafetyScreen, NoOpAiContentSafetyScreen>();
+}
+
+// ai-on-demand-generation/01: whole-text checks by Azure AI Content Safety. Separate from the
+// per-line screen above, which would make about thirty remote calls for one story. With no
+// endpoint, NoTextSafety vouches for nothing and stories on request stay off.
+if (string.IsNullOrWhiteSpace(contentSafetyEndpoint))
+{
+    builder.Services.AddSingleton<ITextSafety, NoTextSafety>();
+}
+else
+{
+    builder.Services.AddSingleton<ITextSafety>(sp => new AzureTextSafety(
+        new HttpClient { BaseAddress = new Uri(contentSafetyEndpoint.TrimEnd('/') + "/"), Timeout = TimeSpan.FromSeconds(10) },
+        builder.Configuration["ContentSafety:Key"],
+        new DefaultAzureCredential(),
+        sp.GetRequiredService<ILogger<AzureTextSafety>>()));
 }
 
 // ai-cost-gate/05 (moderate-before-display): the REAL last-stage moderator replaces
@@ -825,6 +841,14 @@ else
             sp.GetRequiredService<ILogger<TableStorageStoryCandidateStore>>()));
 }
 builder.Services.AddSingleton<StoryWriter>();
+
+// ai-on-demand-generation/01: "Make us a story". Off until ai.stories.requests.enabled is
+// turned on AND Content Safety is connected. Checked by machine only, so it runs every check
+// there is: see CheckedStoryWriter.
+builder.Services.AddSingleton<ChildFitJudge>();
+builder.Services.AddSingleton<CheckedStoryWriter>();
+builder.Services.AddSingleton(_ => new StoryAllowance());
+builder.Services.AddSingleton<StoryMakerService>();
 builder.Services.AddSingleton<StoryBatchService>();
 builder.Services.AddHostedService(sp => sp.GetRequiredService<StoryBatchService>());
 
