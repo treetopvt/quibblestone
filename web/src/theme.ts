@@ -15,8 +15,7 @@
 //  pull from `theme.palette` / `theme.spacing` / `theme.shape` instead.
 //
 //  Fonts: Fredoka (headings/buttons/numbers) and Nunito (body/labels/captions)
-//  are loaded from Google Fonts via <link> tags in web/index.html - this file
-//  only references the family names, it does not load font files itself.
+//  are bundled by web/src/fonts.ts. This file only references the family names.
 //
 //  Custom palette additions (parchmentGradient, gold CTA, coral, teal, stone
 //  tones) live under `theme.palette` via TypeScript module augmentation below,
