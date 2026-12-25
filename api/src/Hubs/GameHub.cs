@@ -1724,19 +1724,7 @@ public sealed class GameHub : Hub
             return;
         }
 
-        // Broadcast the live "N of M voted" status to the whole room group (AC-02).
-        await Clients.Group(room.Code).SendAsync(
-            "GoldenGuardianVoteCast",
-            new GoldenGuardianVoteCastDto(result.VotedCount, result.TotalVoters));
-
-        // If this cast completed the vote, announce the single winner to everyone
-        // (AC-03) - the winning word + its contributor (the crown's next-round wearer).
-        if (result.Resolved)
-        {
-            await Clients.Group(room.Code).SendAsync(
-                "GoldenGuardianResolved",
-                new GoldenGuardianResolvedDto(result.WinningBlankId, result.WinnerNickname));
-        }
+        await BroadcastGoldenGuardianAsync(Clients, room, result);
     }
 
     /// <summary>
@@ -1774,13 +1762,30 @@ public sealed class GameHub : Hub
             return;
         }
 
-        // Push the final "N of M" figures, then the resolved winner, to everyone.
-        await Clients.Group(room.Code).SendAsync(
+        await BroadcastGoldenGuardianAsync(Clients, room, result);
+    }
+
+    /// <summary>
+    /// Broadcasts the live "N of M voted" figures (AC-02) and, once the vote has
+    /// resolved, the single winner (AC-03). Shared by a cast, a host close, and a
+    /// mid-reveal departure. Takes <see cref="IHubClients"/> because the departure
+    /// path can run outside a hub invocation (see BroadcastPlayerLeftAsync).
+    /// </summary>
+    private static async Task BroadcastGoldenGuardianAsync(
+        IHubClients<IClientProxy> clients,
+        Room room,
+        GoldenGuardianVoteResult result)
+    {
+        await clients.Group(room.Code).SendAsync(
             "GoldenGuardianVoteCast",
             new GoldenGuardianVoteCastDto(result.VotedCount, result.TotalVoters));
-        await Clients.Group(room.Code).SendAsync(
-            "GoldenGuardianResolved",
-            new GoldenGuardianResolvedDto(result.WinningBlankId, result.WinnerNickname));
+
+        if (result.Resolved)
+        {
+            await clients.Group(room.Code).SendAsync(
+                "GoldenGuardianResolved",
+                new GoldenGuardianResolvedDto(result.WinningBlankId, result.WinnerNickname));
+        }
     }
 
     /// <summary>
@@ -1862,8 +1867,25 @@ public sealed class GameHub : Hub
                 "That word can't be placed here - please try again.");
         }
 
-        // 4. Broadcast progress to the whole room group (AC-03). NEVER the words
-        //    (AC-01) - only who is done and who is still writing.
+        // 4 + 5. Tell the room who is done and, on the last blank, reveal (AC-03, AC-05).
+        await BroadcastCollectionAsync(room, round, outcome);
+
+        return new SubmitWordResultDto(true, null);
+    }
+
+    /// <summary>
+    /// The SHARED epilogue for any change to the collected words (a submission or a
+    /// host skip): broadcast progress to the room and, when the change completed the
+    /// round, broadcast the ordered reveal and record the usage event. One path, so a
+    /// skipped round reveals exactly like a fully carved one.
+    /// </summary>
+    /// <param name="room">The room whose round just changed.</param>
+    /// <param name="round">The caller's snapshot of that round (template id + start time).</param>
+    /// <param name="outcome">Recorded or RoundComplete, straight from the room mutation.</param>
+    private async Task BroadcastCollectionAsync(Room room, RoundState round, Room.SubmitOutcome outcome)
+    {
+        // Broadcast progress to the whole room group (AC-03). NEVER the words
+        // (AC-01) - only who is done and who is still writing.
         var (doneCount, playerCount) = room.GetProgressCounts();
         var progress = room.GetProgress()
             .Select(p => new PlayerProgressDto(p.Nickname, p.Variant, p.Done))
@@ -1872,13 +1894,13 @@ public sealed class GameHub : Hub
             "CollectProgress",
             new CollectProgressDto(doneCount, playerCount, progress));
 
-        // 5. If that was the last outstanding blank, transition to the reveal for
-        //    EVERYONE (AC-05). Build the ordered payload and broadcast it; clients
-        //    resolve the template + assemble locally (the server never assembles).
+        // If that was the last outstanding blank, transition to the reveal for
+        // EVERYONE (AC-05). Build the ordered payload and broadcast it; clients
+        // resolve the template + assemble locally (the server never assembles).
         if (outcome == Room.SubmitOutcome.RoundComplete)
         {
-            // RecordSubmission already advanced the phase to "reveal" atomically
-            // under the room lock when it saw the last blank land - so a late
+            // The room already advanced the phase to "reveal" atomically
+            // under the room lock when the last blank landed - so a late
             // submission racing this reveal is rejected by the prompting-phase
             // guard, and only this one call builds/broadcasts the reveal.
             var words = room.BuildReveal()
@@ -1896,7 +1918,65 @@ public sealed class GameHub : Hub
             var durationMs = (DateTimeOffset.UtcNow - round.StartedUtc).TotalMilliseconds;
             TrackUsageRoundCompleted(round, durationMs);
         }
+    }
 
+    /// <summary>
+    /// group-play/06: the HOST moves the round on without an idle player by filling
+    /// the blanks that player still owes with the template's own spark words.
+    ///
+    /// Expected failures return a friendly <see cref="SubmitWordResultDto"/>, like
+    /// <see cref="SubmitWord"/>:
+    ///   1. Unknown / expired code -> friendly fail.
+    ///   2. HOST-ONLY, server-enforced: the UI hides the control from everyone else,
+    ///      but this check is the authority.
+    ///   3. SAFETY FILTER FIRST: template prose lives client-side (see TemplateCatalog),
+    ///      so the host's client supplies the spark words. They are therefore treated
+    ///      like any other submitted text and vetted here. A word that fails becomes an
+    ///      empty placeholder, never an error, so a skip always unblocks the room.
+    ///   4. <see cref="Room.SkipPlayer"/> fills only what that player still owes.
+    ///   5. The shared progress / reveal broadcast.
+    /// </summary>
+    /// <param name="code">The room's join code (case-insensitive).</param>
+    /// <param name="targetNickname">The idle player's in-room nickname.</param>
+    /// <param name="sparkWords">One filler word per template blank, in blank order.</param>
+    public async Task<SubmitWordResultDto> SkipPlayer(string code, string targetNickname, IReadOnlyList<string>? sparkWords)
+    {
+        var room = _rooms.TryGet(code);
+        if (room is null)
+        {
+            return new SubmitWordResultDto(false, RoomNotFoundMessage);
+        }
+
+        if (!room.IsHost(Context.ConnectionId))
+        {
+            return new SubmitWordResultDto(false, "Only the host can skip a carver.");
+        }
+
+        var round = room.CurrentRound;
+        if (round is null)
+        {
+            return new SubmitWordResultDto(false, "There's no round to move along right now.");
+        }
+
+        // Only look at as many fillers as the round has blanks, so a crafted client
+        // cannot make the server vet an unbounded list.
+        var blankCount = round.Assignments.Sum(a => a.BlankIndices.Count);
+        var fillers = new Dictionary<int, string>();
+        foreach (var (word, index) in (sparkWords ?? []).Take(blankCount).Select((word, index) => (word, index)))
+        {
+            var candidate = word ?? string.Empty;
+            var verdict = await _safety.CheckAsync(candidate, Context.ConnectionAborted);
+            fillers[index] = verdict.IsAllowed ? candidate : string.Empty;
+        }
+
+        var outcome = room.SkipPlayer(targetNickname ?? string.Empty, fillers);
+        if (outcome == Room.SubmitOutcome.Rejected)
+        {
+            // They finished (or left) in the moment before the tap landed.
+            return new SubmitWordResultDto(false, "They're already done - no need to skip.");
+        }
+
+        await BroadcastCollectionAsync(room, round, outcome);
         return new SubmitWordResultDto(true, null);
     }
 
@@ -2053,6 +2133,14 @@ public sealed class GameHub : Hub
         }
 
         await clients.Group(room.Code).SendAsync("RosterChanged", ToRoomState(room));
+
+        // A departure during the reveal changes both halves of "N of M voted", and can
+        // leave everyone still here having voted - so refresh the vote for the room.
+        var vote = room.RefreshGoldenGuardianAfterLeave();
+        if (vote.Accepted)
+        {
+            await BroadcastGoldenGuardianAsync(clients, room, vote);
+        }
 
         // room-start-duplicate-members: if this leave migrated the host flag to a remaining
         // seat (Room.EnsureHostLocked runs inside the seat removal on BOTH the deliberate-

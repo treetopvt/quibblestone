@@ -27,7 +27,8 @@
 //      is a box-shadow/transform keyframe on the BADGE, never opacity on the tile
 //      itself - opacity is the dim state, so animating it would fight the dim).
 //    - NO countdown (a product stance, not a gap - the crew finishes when it
-//      finishes; group-play/03 out-of-scope explicitly parks a host skip/timeout).
+//      finishes). The HOST alone also gets a quiet "Skip" control for a player who
+//      has wandered off (group-play/06, ./waiting/HostSkipPanel.tsx).
 //
 //  Child safety / no PII: this screen shows only already-filtered nicknames +
 //  Guardian variants (filtered at join, README section 6) and this client's OWN
@@ -47,6 +48,7 @@ import { alpha, keyframes, useTheme } from '@mui/material/styles';
 import { Box, Button, Stack, Typography } from '@mui/material';
 import { AppBar, BottomActionBar, BottomActionBarSpacer, Guardian, HeroGuardian } from '../components';
 import type { GuardianVariant } from '../components';
+import { HostSkipPanel } from './waiting/HostSkipPanel';
 import type { CollectProgress } from '../signalr/useGameHub';
 
 /** One of this client's own submitted words, for the read-only "Review my words" view. */
@@ -76,6 +78,8 @@ export interface WaitingProps {
    * The matching player's Guardian in the progress row shows the crown overlay.
    */
   crownedNickname?: string | null;
+  /** group-play/06: skips one idle player. Host only; omit to hide the control. */
+  onSkipPlayer?: (nickname: string) => Promise<{ ok: boolean; error: string | null }>;
   /** Leave the round and return Home. */
   onLeave: () => void;
 }
@@ -311,7 +315,7 @@ function ReviewMyWords({ myWords, onBack, onLeave }: { myWords: MyWord[]; onBack
   );
 }
 
-export function Waiting({ progress, myWords, crownedNickname, onLeave }: WaitingProps) {
+export function Waiting({ progress, myWords, crownedNickname, onSkipPlayer, onLeave }: WaitingProps) {
   // Local, client-side toggle for the read-only "Review my words" view (AC-04) -
   // no server round-trip, no routing change; this screen owns it.
   const [reviewing, setReviewing] = useState(false);
@@ -366,11 +370,18 @@ export function Waiting({ progress, myWords, crownedNickname, onLeave }: Waiting
           </Stack>
         )}
 
+        {onSkipPlayer && (
+          <HostSkipPanel
+            waitingOn={players.filter((player) => !player.done).map((player) => player.nickname)}
+            onSkip={onSkipPlayer}
+          />
+        )}
+
         <BottomActionBarSpacer />
       </Stack>
 
       <BottomActionBar>
-        {/* The ONLY action: a secondary, outlined-purple "Review my words" (AC-04).
+        {/* The only action for most players: an outlined-purple "Review my words" (AC-04).
             Opens the client-side read-only view above - no gold CTA, intentionally
             passive. */}
         <Button

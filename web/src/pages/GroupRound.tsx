@@ -59,6 +59,7 @@ import { AppBar, BottomActionBar } from '../components';
 import { findStory } from '../content/storyRegistry';
 import { createAiJumbleRequester } from '../ai/jumbleClient';
 import { createCollection } from '../engine/engine';
+import { pickSparkWords } from '../engine/sparkFill';
 import { getBlanks, type Blank } from '../engine/template';
 import type { CollectProgress } from '../signalr/useGameHub';
 import { FillBlank } from './FillBlank';
@@ -98,6 +99,11 @@ export interface GroupRoundProps {
    * FillBlank's { accepted, message } contract. A skip submits an empty word.
    */
   submitWord: (blankIndex: number, word: string) => Promise<{ accepted: boolean; message?: string }>;
+  /**
+   * group-play/06: skip an idle player, sending spark words to fill what they owed.
+   * Supplied to the HOST only; everyone else sees no skip control.
+   */
+  onSkipPlayer?: (nickname: string, sparkWords: string[]) => Promise<{ ok: boolean; error: string | null }>;
   /**
    * reveal-delight/03 (AC-04): the nickname wearing the Golden Guardian crown this
    * round (the previous round's funniest-word winner), or null. Passed straight to
@@ -177,6 +183,7 @@ export function GroupRound({
   assignedBlankIndices,
   collectProgress,
   submitWord,
+  onSkipPlayer,
   crownedNickname,
   roomCode,
   familySafe,
@@ -246,6 +253,7 @@ export function GroupRound({
         progress={collectProgress}
         myWords={myWordsRef.current}
         crownedNickname={crownedNickname}
+        onSkipPlayer={onSkipPlayer && ((nickname) => onSkipPlayer(nickname, pickSparkWords(template)))}
         onLeave={onLeave}
       />
     );

@@ -1678,13 +1678,7 @@ public sealed class Room
             LastActiveUtc = DateTimeOffset.UtcNow;
 
             // Auto-resolve once every present player has voted (AC-03).
-            var everyPresentVoted =
-                _players.Count > 0 &&
-                _players.All(p => _round.GoldenGuardianVotes.ContainsKey(p.ConnectionId));
-            if (everyPresentVoted)
-            {
-                ResolveGoldenGuardian();
-            }
+            ResolveGoldenGuardianIfAllVotedLocked();
 
             return BuildVoteResult(accepted: true, resolved: _round.GoldenGuardianResolved);
         }
@@ -1715,6 +1709,42 @@ public sealed class Room
                 LastActiveUtc = DateTimeOffset.UtcNow;
             }
             return BuildVoteResult(accepted: true, resolved: _round.GoldenGuardianResolved);
+        }
+    }
+
+    /// <summary>
+    /// Re-evaluates an OPEN Golden Guardian vote after a player leaves during the
+    /// reveal. Without this, "N of M voted" keeps counting someone who has gone, and a
+    /// vote where everyone still present has already voted would never resolve.
+    /// Reports Accepted=false when there is no open vote to refresh.
+    /// </summary>
+    /// <returns>The refreshed "N of M" figures plus any resolution, for the hub to broadcast.</returns>
+    public GoldenGuardianVoteResult RefreshGoldenGuardianAfterLeave()
+    {
+        lock (_gate)
+        {
+            if (_round is null ||
+                !string.Equals(_round.Phase, "reveal", StringComparison.Ordinal) ||
+                _round.GoldenGuardianResolved)
+            {
+                return BuildVoteResult(accepted: false, resolved: false);
+            }
+
+            ResolveGoldenGuardianIfAllVotedLocked();
+            return BuildVoteResult(accepted: true, resolved: _round.GoldenGuardianResolved);
+        }
+    }
+
+    /// <summary>
+    /// Resolves the vote once every present player has voted (AC-03). Must be called
+    /// under <see cref="_gate"/> with a non-null round in the reveal phase.
+    /// </summary>
+    private void ResolveGoldenGuardianIfAllVotedLocked()
+    {
+        if (_players.Count > 0 &&
+            _players.All(p => _round!.GoldenGuardianVotes.ContainsKey(p.ConnectionId)))
+        {
+            ResolveGoldenGuardian();
         }
     }
 
@@ -2031,24 +2061,90 @@ public sealed class Room
             {
                 [blankIndex] = new Submission(word, owner.Nickname, owner.Variant),
             };
-            _round.Submissions = next;
-            LastActiveUtc = DateTimeOffset.UtcNow;
+            return CommitSubmissionsLocked(next);
+        }
+    }
 
-            // The round is complete once every ASSIGNED blank index (across all
-            // players) has a submission. Advance the phase to "reveal" ATOMICALLY
-            // here (under the same lock) so a submission racing this one cannot slip
-            // in after completion - the phase guard at the top rejects it, and only
-            // the ONE call that fills the last blank sees RoundComplete.
-            var complete = _round.Assignments
-                .SelectMany(a => a.BlankIndices)
-                .All(next.ContainsKey);
-            if (complete)
+    /// <summary>
+    /// Fills every blank ONE idle player still owes so the round can finish without
+    /// them (group-play/06, "Skip an idle carver"). AUTHORITATIVE under the room lock.
+    ///
+    /// Why fill rather than leave gaps: a skipped blank reads as a hole in the
+    /// sentence, and an idle player can owe half the story. The caller passes one
+    /// already-safety-vetted filler word per blank index (the template's own spark
+    /// words); a missing filler falls back to the same EMPTY placeholder a player's
+    /// own skip records, so reveal alignment always holds.
+    ///
+    /// Fillers are recorded with an EMPTY nickname + variant because nobody carved
+    /// them: the reveal shows no "carved by" chip, the crew recap does not credit the
+    /// idle player, and a winning filler crowns no one. Words the player DID submit
+    /// are never touched. The player keeps their seat and their assignment, so if
+    /// they wake up before the round completes their own word simply overwrites the
+    /// filler through <see cref="RecordSubmission"/>.
+    ///
+    /// Host-only is ENFORCED by the caller (the hub checks <see cref="IsHost"/>).
+    /// </summary>
+    /// <param name="targetNickname">The idle player's in-room nickname (unique per room, case-insensitive).</param>
+    /// <param name="fillers">Already-vetted filler words keyed by blank index.</param>
+    /// <returns>
+    /// Rejected when there is no prompting round, no such player, or nothing left to
+    /// fill; otherwise Recorded, or RoundComplete when this was the last hold-up.
+    /// </returns>
+    public SubmitOutcome SkipPlayer(string targetNickname, IReadOnlyDictionary<int, string> fillers)
+    {
+        lock (_gate)
+        {
+            if (_round is null || !string.Equals(_round.Phase, "prompting", StringComparison.Ordinal))
             {
-                _round.Phase = "reveal";
+                return SubmitOutcome.Rejected;
             }
 
-            return complete ? SubmitOutcome.RoundComplete : SubmitOutcome.Recorded;
+            var assignment = _round.Assignments.FirstOrDefault(a =>
+                string.Equals(a.Nickname, targetNickname, StringComparison.OrdinalIgnoreCase));
+            var outstanding = assignment?.BlankIndices
+                .Where(index => !_round.Submissions.ContainsKey(index))
+                .ToArray() ?? [];
+            if (outstanding.Length == 0)
+            {
+                return SubmitOutcome.Rejected;
+            }
+
+            var next = new Dictionary<int, Submission>(_round.Submissions);
+            foreach (var index in outstanding)
+            {
+                var word = fillers.TryGetValue(index, out var filler) ? filler : string.Empty;
+                next[index] = new Submission(word, string.Empty, string.Empty);
+            }
+
+            return CommitSubmissionsLocked(next);
         }
+    }
+
+    /// <summary>
+    /// Swaps in an updated submission store and advances the round to "reveal" when
+    /// every ASSIGNED blank is now filled. The ONE completion rule, shared by
+    /// <see cref="RecordSubmission"/> and <see cref="SkipPlayer"/>, so exactly one
+    /// caller ever sees RoundComplete. Must be called under <see cref="_gate"/> with
+    /// a non-null prompting round.
+    /// </summary>
+    private SubmitOutcome CommitSubmissionsLocked(Dictionary<int, Submission> next)
+    {
+        _round!.Submissions = next;
+        LastActiveUtc = DateTimeOffset.UtcNow;
+
+        // Advance the phase ATOMICALLY here (under the same lock) so a submission
+        // racing this one cannot slip in after completion - the callers' phase guard
+        // rejects it.
+        var complete = _round.Assignments
+            .SelectMany(a => a.BlankIndices)
+            .All(next.ContainsKey);
+        if (!complete)
+        {
+            return SubmitOutcome.Recorded;
+        }
+
+        _round.Phase = "reveal";
+        return SubmitOutcome.RoundComplete;
     }
 
     /// <summary>

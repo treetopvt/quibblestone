@@ -26,6 +26,7 @@ competition - grounds the Golden Guardian award's "light, no scoring" stance).
 | 02 | #57 | Word-by-word "carving" reveal animation | Complete |
 | 03 | #58 | "Golden Guardian" funniest-word award | Complete |
 | 04 | #105 | Show who submitted each word on the reveal (group play) | Complete |
+| 05 | TBD | Reveal pacing and sound | Complete |
 | 06 | TBD | Playful end-of-round awards | Complete (off by default) |
 
 ## Dependencies
