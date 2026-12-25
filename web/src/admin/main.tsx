@@ -42,6 +42,7 @@ import { OperationsPanel } from './OperationsPanel';
 import { ADMIN_TABS, type AdminTab } from './adminTabs';
 import { getOperatorSession, type OperatorSessionResult } from './operatorClient';
 import { theme } from '../theme';
+import '../fonts';
 import './fontawesome';
 
 /** The shell's session-check phase: still checking, signed in, or not signed in. */

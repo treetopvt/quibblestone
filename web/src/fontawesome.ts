@@ -30,7 +30,7 @@ import {
   faCircleQuestion,
   faHouse,
   faShareNodes,
-  // Home + Lobby icons (session-engine/01): the gold "Create a game" CTA (plus),
+  // Home + Lobby icons (session-engine/01): the "Create a game" button (plus),
   // the outlined-purple "Join a game" button (login arrow), the "No account
   // needed" reassurance check, and the Lobby host indicator (crown).
   faPlus,
